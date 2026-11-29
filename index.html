@@ -58,7 +58,7 @@
 
   <!-- 네비게이션 탭 -->
   <nav class="max-w-7xl w-full mx-auto px-4 pt-4 pb-2">
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
       <button id="tab-freeai" onclick="switchTab('freeai')" class="tab-active py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
         <span>✨ AI 답변기 (사주·타로·꿈)</span>
       </button>
@@ -68,11 +68,14 @@
       <button id="tab-manseryeok" onclick="switchTab('manseryeok')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
         <span>🧭 정밀 만세력</span>
       </button>
+      <button id="tab-cardnews" onclick="switchTab('cardnews')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>🎨 카드뉴스 제작기</span>
+      </button>
       <button id="tab-journal" onclick="switchTab('journal')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
         <span>📋 상담·매출 일지</span>
       </button>
-      <button id="tab-competitor" onclick="switchTab('competitor')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5 col-span-2 sm:col-span-1">
-        <span>👥 경쟁사 추적</span>
+      <button id="tab-competitor" onclick="switchTab('competitor')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>🏆 인기 TOP 5 벤치마킹</span>
       </button>
     </div>
   </nav>
@@ -580,53 +583,110 @@
       </div>
     </section>
 
-    <!-- ==================== 5. 경쟁사 추적 & 역공 분석기 ==================== -->
+    <!-- ==================== 5. 실시간 채널별 인기 TOP 5 벤치마킹 ==================== -->
     <section id="section-competitor" class="hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-6 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">👥 경쟁사 상품·후기 역공 분석기</h2>
-              <p class="text-xs text-slate-500">경쟁사 캡처(Ctrl+V)를 올리면 30초 사주 노트의 차별화 전략을 뽑아줍니다</p>
-            </div>
-            <button onclick="clearImages('comp')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">사진 비우기</button>
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">🏆 채널별 실시간 인기 TOP 5 벤치마킹</h2>
+            <p class="text-xs text-slate-500">매일 클릭 한 번으로 당근 · 지식iN · 엑스퍼트 상위 5개 팀의 트렌드와 역공 전략을 조회합니다</p>
           </div>
-          <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-dashed border-slate-300">
-            <span class="text-xs font-bold text-slate-700">경쟁사 캡처 첨부 (Ctrl+V 가능, 최대 5장)</span>
-            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-indigo-900 text-white text-xs font-bold">
-              + 캡처 선택
-              <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event, 'comp')" />
-            </label>
-          </div>
-          <div id="compImagePreview" class="flex flex-wrap gap-2"></div>
-          <textarea id="compNoteInput" rows="3" onpaste="handlePasteImage(event, 'comp')" placeholder="경쟁사 가격대, 주력 상품 특징, 고객 불만 후기 메모를 적거나 Ctrl+V로 캡처를 붙여넣으세요." class="w-full rounded-xl border border-slate-300 p-3 text-xs outline-none"></textarea>
-          <button id="btnAnalyzeComp" onclick="analyzeCompetitor()" class="w-full py-3 rounded-xl gold-gradient text-white text-xs font-extrabold">
-            🔍 경쟁사 약점 파악 &amp; 역공 차별화 전략 생성
-          </button>
-          <textarea id="compOutputBox" rows="8" placeholder="분석 결과가 여기에 표시됩니다." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed outline-none"></textarea>
+          <span id="top5DateBadge" class="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold"></span>
         </div>
 
-        <div class="lg:col-span-6 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-3">
-          <h3 class="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-2.5">📈 경쟁사 단골 · 후기 증감 추이 기록</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <input id="cName" type="text" placeholder="경쟁사명" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-            <input id="cFollowers" type="number" placeholder="단골/찜 수" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-            <input id="cReviews" type="number" placeholder="후기 수" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-            <button onclick="addCompetitorRow()" class="rounded-lg bg-slate-900 text-white text-xs font-bold py-1.5">+ 기록</button>
+        <!-- 채널 선택 & 즉시 조회 버튼 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="btnTop5Daangn" onclick="fetchDailyTop5('daangn')" class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
+            <span>🥕 당근 동네생활 · 비즈프로필 TOP 5 조회</span>
+          </button>
+          <button id="btnTop5Kin" onclick="fetchDailyTop5('kin')" class="py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
+            <span>🟢 네이버 지식iN 답변가 TOP 5 조회</span>
+          </button>
+          <button id="btnTop5Expert" onclick="fetchDailyTop5('expert')" class="py-3 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 text-indigo-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
+            <span>💎 네이버 엑스퍼트 운세 TOP 5 조회</span>
+          </button>
+        </div>
+
+        <!-- TOP 5 카드 브리핑 결과 영역 -->
+        <div id="top5CardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="col-span-full bg-slate-50 border border-dashed border-slate-300 rounded-xl p-8 text-center text-xs text-slate-500">
+            위 채널 버튼 중 하나를 누르면 오늘 날짜 기준 상위 5개 팀의 주력 상품·가격대·후킹 전략과 '30초 사주 노트'의 역공 전략이 자동으로 브리핑됩니다.
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700">
-                  <th class="py-2 px-2.5">날짜</th>
-                  <th class="py-2 px-2.5">경쟁사</th>
-                  <th class="py-2 px-2.5 text-right">단골수</th>
-                  <th class="py-2 px-2.5 text-right">후기수</th>
-                  <th class="py-2 px-2.5 text-center">삭제</th>
-                </tr>
-              </thead>
-              <tbody id="competitorTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
+        </div>
+
+        <!-- 오늘 바로 써먹는 역공 카피 제안 박스 -->
+        <div id="top5ActionBox" class="hidden bg-indigo-950 text-white rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">⚡ 오늘의 TOP 5 역공 소식글·답변 후킹 문구 (자동 추천)</span>
+            <button onclick="copyTop5Hook()" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition">
+              📋 추천 문구 복사
+            </button>
+          </div>
+          <p id="top5HookText" class="text-xs text-indigo-100 leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 1080×1080 카드뉴스 4장 세트 제작기 ==================== -->
+    <section id="section-cardnews" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">🎨 1080×1080 당근·블로그·인스타 카드뉴스 4장 세트</h2>
+          <p class="text-xs text-slate-500 mt-0.5">프로필에 설정된 닉네임이 자동 반영되며, 클릭 즉시 고해상도 PNG 이미지로 저장됩니다</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+            <button id="cnThemeNavy" onclick="setCardNewsTheme('navy')" class="px-3 py-1.5 rounded-lg bg-indigo-900 text-white transition">딥네이비·골드</button>
+            <button id="cnThemeWarm" onclick="setCardNewsTheme('warm')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">웜아이보리·다크</button>
+          </div>
+          <button id="btnDownloadAllCards" onclick="downloadAllCardNews()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+            <span>📥</span> 4장 전체 PNG 일괄 다운로드
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 justify-items-center">
+        <!-- 1장 -->
+        <div class="w-full max-w-[420px] bg-white rounded-2xl p-3.5 border border-slate-200 card-shadow space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">1장 · 메인 썸네일 (시선 고정)</span>
+            <button onclick="downloadSingleCardNews(1)" class="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold">⬇️ 1장 PNG 저장</button>
+          </div>
+          <div class="w-full aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+            <canvas id="cnPreview1" width="1080" height="1080" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- 2장 -->
+        <div class="w-full max-w-[420px] bg-white rounded-2xl p-3.5 border border-slate-200 card-shadow space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">2장 · 진행 방식 (채팅 전환 유도)</span>
+            <button onclick="downloadSingleCardNews(2)" class="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold">⬇️ 2장 PNG 저장</button>
+          </div>
+          <div class="w-full aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+            <canvas id="cnPreview2" width="1080" height="1080" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- 3장 -->
+        <div class="w-full max-w-[420px] bg-white rounded-2xl p-3.5 border border-slate-200 card-shadow space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">3장 · 가격표 &amp; 단골 쿠폰 앵커링</span>
+            <button onclick="downloadSingleCardNews(3)" class="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold">⬇️ 3장 PNG 저장</button>
+          </div>
+          <div class="w-full aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+            <canvas id="cnPreview3" width="1080" height="1080" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- 4장 -->
+        <div class="w-full max-w-[420px] bg-white rounded-2xl p-3.5 border border-slate-200 card-shadow space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">4장 · 결과물 미리보기 (신뢰 완성)</span>
+            <button onclick="downloadSingleCardNews(4)" class="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold">⬇️ 4장 PNG 저장</button>
+          </div>
+          <div class="w-full aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+            <canvas id="cnPreview4" width="1080" height="1080" class="w-full h-full block"></canvas>
           </div>
         </div>
       </div>
@@ -679,7 +739,6 @@
 
     let journalRows = JSON.parse(localStorage.getItem('saju30_journal') || '[]');
     let journalFilter = 'all';
-    let competitorRows = JSON.parse(localStorage.getItem('saju30_competitors') || '[]');
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -704,22 +763,26 @@
       updateApiBadge();
       restoreDraftState();
       renderJournalTable();
-      renderCompetitorTable();
       updateEmailDraftPreview();
+      renderAllCardNewsPreviews();
       const todayStr = new Date().toISOString().slice(0, 10);
       const jDateEl = document.getElementById('jDate');
       if (jDateEl) jDateEl.value = todayStr;
+      const top5Badge = document.getElementById('top5DateBadge');
+      if (top5Badge) top5Badge.textContent = `📅 조회 기준일: ${todayStr}`;
+      restoreSavedTop5();
     });
 
     // ==================== 탭 전환 ====================
     function switchTab(tabName) {
-      ['freeai', 'paidai', 'manseryeok', 'journal', 'competitor'].forEach(t => {
+      ['freeai', 'paidai', 'manseryeok', 'cardnews', 'journal', 'competitor'].forEach(t => {
         document.getElementById('section-' + t).classList.toggle('hidden', t !== tabName);
         const btn = document.getElementById('tab-' + t);
         btn.className = (t === tabName)
           ? 'tab-active py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5'
           : 'tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5';
       });
+      if (tabName === 'cardnews') renderAllCardNewsPreviews();
     }
 
     // ==================== 프로필 & API 모달 ====================
@@ -747,6 +810,7 @@
       }
       updateApiBadge();
       updateEmailDraftPreview();
+      renderAllCardNewsPreviews();
       closeApiModal();
       showToast('프로필 및 API 설정이 저장되었습니다.');
     }
@@ -1533,7 +1597,10 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       localStorage.setItem('saju30_journal', JSON.stringify(journalRows));
       renderJournalTable();
     }
+
     function renderJournalTable() {
+      const tbody = document.getElementById('journalTableBody');
+      if (!tbody) return;
       const now = new Date();
       const filtered = journalRows.filter(r => {
         if (journalFilter === 'all') return true;
@@ -1558,7 +1625,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       document.getElementById('kpiNetProfit').textContent = `${net.toLocaleString()}원`;
       document.getElementById('kpiRoas').textContent = `${roas}%`;
 
-      document.getElementById('journalTableBody').innerHTML = filtered.map(r => `
+      tbody.innerHTML = filtered.map(r => `
         <tr class="hover:bg-slate-50">
           <td class="py-2 px-3">${r.date}</td>
           <td onclick="editJournalCell(${r.id}, 'channel')" class="py-2 px-3 font-semibold cursor-pointer">${r.channel}</td>
@@ -1570,6 +1637,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
         </tr>
       `).join('');
     }
+
     function downloadJournalCSV() {
       const csv = '\uFEFF날짜,채널,주문건수,매출액,광고비,순수익\n' + journalRows.map(r => `${r.date},${r.channel},${r.orders},${r.revenue},${r.adSpend},${r.revenue - r.adSpend}`).join('\n');
       const a = document.createElement('a');
@@ -1578,55 +1646,104 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       a.click();
     }
 
-    // ==================== 5. 경쟁사 추적 ====================
-    async function analyzeCompetitor() {
-      const note = document.getElementById('compNoteInput').value.trim();
-      const imgs = imageStore.comp;
-      if (!note && imgs.length === 0) return showToast('경쟁사 캡처 이미지나 메모를 입력해 주세요.');
-      const btn = document.getElementById('btnAnalyzeComp');
+    // ==================== 5. 채널별 실시간 인기 TOP 5 벤치마킹 ====================
+    async function fetchDailyTop5(channelKey) {
+      const channelInfo = {
+        daangn: { name: '당근 동네생활 · 비즈프로필 운세/사주', btnId: 'btnTop5Daangn' },
+        kin: { name: '네이버 지식iN 사주·타로·신점 답변가', btnId: 'btnTop5Kin' },
+        expert: { name: '네이버 엑스퍼트 운세·사주·타로 클래스', btnId: 'btnTop5Expert' }
+      }[channelKey];
+
+      const btn = document.getElementById(channelInfo.btnId);
+      const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.textContent = '⏳ 경쟁사 약점과 차별화 전략을 분석 중...';
+      btn.textContent = '⏳ 오늘의 상위 5개 팀 트렌드 조회 중...';
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const counselorName = getCounselorName();
+
+      const prompt = `
+당신은 대한민국 운세·사주·타로 온라인 마케팅 데이터 분석가입니다.
+오늘 날짜(${todayStr}) 기준 '${channelInfo.name}' 분야에서 현재 가장 인기 있고 전환율이 높은 상위 5개 팀(유형별 대표 포지셔닝 1위~5위)의 트렌드를 분석하고, 우리 브랜드 '[30초 사주 노트](상담가: ${counselorName})'가 이를 역공할 수 있는 전략을 아래 JSON 형식으로만 정확히 출력하세요. 마크다운 코드블록(\`\`\`)이나 부가 설명 없이 순수 JSON만 반환하세요.
+
+{
+  "teams": [
+    {
+      "rank": 1,
+      "teamType": "상위 팀 유형 및 대표 컨셉명",
+      "mainProduct": "주력 상품 및 대표 가격대",
+      "hookStrategy": "고객을 끌어당기는 핵심 후킹 멘트/장치",
+      "weakness": "고객 입장에서 느끼는 아쉬운 빈틈",
+      "counterAttack": "'30초 사주 노트'의 구체적 역공 포인트"
+    }
+  ],
+  "todayHookCopy": "오늘 바로 당근 소식글이나 지식iN 프로필에 복사해 올릴 수 있는 3~4줄짜리 강력한 역공 홍보 문구 (별표 기호 없이 작성)"
+}
+`;
+
       try {
-        const res = await callGeminiAPI(`경쟁 사주/타로 상담 채널의 캡처 및 메모를 분석해 1) 상대방의 소구점 2) 고객이 아쉬워하는 빈틈 3) '[30초 사주 노트]'가 이길 수 있는 역공 상품·멘트 전략을 별표(**) 없는 순수 텍스트로 정리해 주세요.\n\n메모: ${note}`, imgs);
-        document.getElementById('compOutputBox').value = res;
-        showToast('경쟁사 분석이 완료되었습니다.');
+        const raw = await callGeminiAPI(prompt, []);
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+
+        const cacheData = { date: todayStr, channel: channelKey, data: parsed };
+        localStorage.setItem('saju30_daily_top5', JSON.stringify(cacheData));
+        renderTop5Cards(parsed, channelInfo.name);
+        showToast(`${channelInfo.name} TOP 5 브리핑이 업데이트되었습니다!`);
       } catch (e) {
-        alert(e.message);
+        alert('조회 중 오류가 발생했습니다: ' + e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = '🔍 경쟁사 약점 파악 & 역공 차별화 전략 생성';
+        btn.innerHTML = origHtml;
       }
     }
-    function addCompetitorRow() {
-      const name = document.getElementById('cName').value.trim();
-      if (!name) return showToast('경쟁사명을 입력해 주세요.');
-      competitorRows.unshift({
-        id: Date.now(),
-        date: new Date().toISOString().slice(0, 10),
-        name,
-        followers: Number(document.getElementById('cFollowers').value || 0),
-        reviews: Number(document.getElementById('cReviews').value || 0)
-      });
-      localStorage.setItem('saju30_competitors', JSON.stringify(competitorRows));
-      ['cName', 'cFollowers', 'cReviews'].forEach(id => document.getElementById(id).value = '');
-      renderCompetitorTable();
-      showToast('경쟁사 기록이 추가되었습니다.');
-    }
-    function deleteCompetitorRow(id) {
-      competitorRows = competitorRows.filter(r => r.id !== id);
-      localStorage.setItem('saju30_competitors', JSON.stringify(competitorRows));
-      renderCompetitorTable();
-    }
-    function renderCompetitorTable() {
-      document.getElementById('competitorTableBody').innerHTML = competitorRows.map(r => `
-        <tr>
-          <td class="py-2 px-2.5">${r.date}</td>
-          <td class="py-2 px-2.5 font-bold">${r.name}</td>
-          <td class="py-2 px-2.5 text-right">${r.followers.toLocaleString()}</td>
-          <td class="py-2 px-2.5 text-right">${r.reviews.toLocaleString()}</td>
-          <td class="py-2 px-2.5 text-center"><button onclick="deleteCompetitorRow(${r.id})" class="text-rose-500 font-bold">✕</button></td>
-        </tr>
+
+    function renderTop5Cards(parsed, channelTitle) {
+      const container = document.getElementById('top5CardsContainer');
+      const teams = parsed.teams || [];
+      container.innerHTML = teams.map(t => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-900 text-amber-300 text-xs font-black">TOP ${t.rank}</span>
+              <span class="text-[11px] text-slate-400 font-semibold">${channelTitle}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">${t.teamType}</h4>
+            <div class="text-xs bg-white p-2.5 rounded-xl border border-slate-200 space-y-1">
+              <p><strong class="text-indigo-900">주력 상품:</strong> ${t.mainProduct}</p>
+              <p><strong class="text-slate-700">후킹 전략:</strong> ${t.hookStrategy}</p>
+            </div>
+          </div>
+          <div class="text-xs bg-amber-50/90 border border-amber-200 p-2.5 rounded-xl space-y-1">
+            <p class="text-rose-700"><strong>빈틈:</strong> ${t.weakness}</p>
+            <p class="text-indigo-950 font-semibold"><strong>⚡ 역공 포인트:</strong> ${t.counterAttack}</p>
+          </div>
+        </div>
       `).join('');
+
+      if (parsed.todayHookCopy) {
+        document.getElementById('top5HookText').textContent = parsed.todayHookCopy;
+        document.getElementById('top5ActionBox').classList.remove('hidden');
+      }
+    }
+
+    function restoreSavedTop5() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('saju30_daily_top5') || 'null');
+        if (!saved || !saved.data) return;
+        const labels = {
+          daangn: '당근 동네생활 · 비즈프로필 운세/사주',
+          kin: '네이버 지식iN 사주·타로·신점 답변가',
+          expert: '네이버 엑스퍼트 운세·사주·타로 클래스'
+        };
+        renderTop5Cards(saved.data, labels[saved.channel] || '인기 채널');
+      } catch (e) {}
+    }
+
+    function copyTop5Hook() {
+      const txt = document.getElementById('top5HookText').textContent;
+      if (!txt) return;
+      navigator.clipboard.writeText(txt).then(() => showToast('오늘의 TOP 5 역공 홍보 문구가 복사되었습니다!'));
     }
 
     // ==================== 전체 데이터 백업 ====================
@@ -1636,13 +1753,449 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
         exportedAt: new Date().toISOString(),
         nickname: getCounselorName(),
         trustPitch: getTrustPitch(),
-        journalRows,
-        competitorRows
+        journalRows
       };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
       a.download = `30초사주노트_전체백업_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
+    }
+
+    // ==================== 6. 1080x1080 카드뉴스 4장 세트 렌더링 & 다운로드 ====================
+    let cardNewsTheme = 'navy';
+
+    function setCardNewsTheme(theme) {
+      cardNewsTheme = theme;
+      document.getElementById('cnThemeNavy').className = theme === 'navy'
+        ? 'px-3 py-1.5 rounded-lg bg-indigo-900 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('cnThemeWarm').className = theme === 'warm'
+        ? 'px-3 py-1.5 rounded-lg bg-amber-600 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      renderAllCardNewsPreviews();
+    }
+
+    function cnRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawCardNewsOnCanvas(canvas, cardIndex) {
+      if (!canvas) return;
+      const nick = getCounselorName();
+      const ctx = canvas.getContext('2d');
+      const fontStack = "'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif";
+
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      if (cardNewsTheme === 'navy') {
+        bg.addColorStop(0, '#0b1120');
+        bg.addColorStop(0.55, '#172038');
+        bg.addColorStop(1, '#1e1b4b');
+      } else {
+        bg.addColorStop(0, '#1c1917');
+        bg.addColorStop(0.55, '#292524');
+        bg.addColorStop(1, '#451a03');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(960, 100, 260, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+
+      if (cardIndex === 1) {
+        cnRoundRect(ctx, 76, 76, 540, 66, 33);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(114, 109, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `700 27px ${fontStack}`;
+        ctx.fillText('30초 사주 노트 · 비대면 정밀 상담', 138, 93);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.font = `800 26px ${fontStack}`;
+        ctx.fillText('01 / 04', 910, 94);
+
+        cnRoundRect(ctx, 76, 265, 100, 10, 5);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 84px ${fontStack}`;
+        ctx.fillText('방문·전화 없이', 76, 310);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('글로 받는 인생 지도', 76, 412);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.86)';
+        ctx.font = `500 34px ${fontStack}`;
+        ctx.fillText('어려운 한자 용어는 100% 빼고,', 76, 550);
+        ctx.fillText('내 삶에 필요한 움직일 타이밍만 짚어드립니다.', 76, 602);
+
+        cnRoundRect(ctx, 76, 745, 928, 250, 32);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        cnRoundRect(ctx, 118, 792, 148, 48, 14);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 24px ${fontStack}`;
+        ctx.fillText('핵심 혜택', 142, 803);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `800 30px ${fontStack}`;
+        ctx.fillText('어려운 한자 0% · 쉬운 비유 풀이', 286, 800);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('내 인생 흐름 PDF 북 + 맞춤 심층 해설 이메일', 118, 882);
+
+      } else if (cardIndex === 2) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 26px ${fontStack}`;
+        ctx.fillText('HOW IT WORKS · 진행 절차', 76, 76);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('02 / 04', 910, 76);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 64px ${fontStack}`;
+        ctx.fillText('복잡하지 않아요,', 76, 130);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('딱 3단계', 76, 212);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('로 끝납니다', 316, 212);
+
+        cnRoundRect(ctx, 76, 335, 928, 175, 28);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        cnRoundRect(ctx, 112, 372, 74, 74, 18);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('1', 138, 390);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('채팅으로 생년월일·고민 한 줄 남기기', 214, 374);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `700 28px ${fontStack}`;
+        ctx.fillText('(먼저 핵심 결론을 가볍게 짚어드려요)', 214, 434);
+
+        cnRoundRect(ctx, 76, 535, 928, 145, 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        cnRoundRect(ctx, 112, 570, 74, 74, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('2', 138, 588);
+        ctx.fillText('나에게 맞는 구성·일정 확인 후 결제', 214, 588);
+
+        cnRoundRect(ctx, 76, 705, 928, 175, 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        cnRoundRect(ctx, 112, 742, 74, 74, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('3', 138, 760);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('[30초 사주 노트]', 214, 744);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('PDF 북 +', 515, 744);
+        ctx.fillText('별도 심층 해설 이메일 발송', 214, 804);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(76, 935);
+        ctx.lineTo(1004, 935);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.font = `600 26px ${fontStack}`;
+        ctx.fillText('100% 비대면 채팅 · 평생 소장 PDF 제공', 76, 962);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 28px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(nick, 1004, 960);
+        ctx.textAlign = 'left';
+
+      } else if (cardIndex === 3) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 25px ${fontStack}`;
+        ctx.fillText('PRICE & COUPON · 프로그램 안내', 76, 68);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('03 / 04', 910, 68);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 54px ${fontStack}`;
+        ctx.fillText('필요한 분석만', 76, 120);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('합리적으로', 415, 120);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('선택하세요', 690, 120);
+
+        cnRoundRect(ctx, 68, 215, 944, 305, 32);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 40px ${fontStack}`;
+        ctx.fillText('스탠다드 종합형', 108, 252);
+
+        cnRoundRect(ctx, 815, 250, 156, 48, 24);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 25px ${fontStack}`;
+        ctx.fillText('★ BEST', 842, 261);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = `700 27px ${fontStack}`;
+        ctx.fillText('정상가 29,000원 − 단골 쿠폰 10,000원', 108, 314);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `800 32px ${fontStack}`;
+        ctx.fillText('최종 할인가', 108, 384);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 66px ${fontStack}`;
+        ctx.fillText('19,000원', 295, 360);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(108, 445);
+        ctx.lineTo(972, 445);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `700 25px ${fontStack}`;
+        ctx.fillText('(종합 PDF 북 + 12개월 월별 행동 캘린더 + 별도 심층 이메일)', 108, 466);
+
+        const items = [
+          { title: '라이트 핵심형', desc: '맨 앞 3쪽 요약 + 핵심 고민 1가지 해법', price: '9,900원' },
+          { title: '프리미엄 마스터 북', desc: '향후 5년 시간의 지도 + 대운·개운 처방', price: '29,000원' },
+          { title: '2인 궁합 · 자녀 종합', desc: '연인·부부 케미 처방 / 우리 아이 기질·진로', price: '29,000원' }
+        ];
+        items.forEach((it, idx) => {
+          const y = 550 + idx * 155;
+          cnRoundRect(ctx, 68, y, 944, 134, 24);
+          ctx.fillStyle = 'rgba(255,255,255,0.07)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `900 30px ${fontStack}`;
+          ctx.fillText(it.title, 104, y + 26);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          ctx.font = `500 24px ${fontStack}`;
+          ctx.fillText(it.desc, 104, y + 74);
+
+          ctx.fillStyle = '#fde68a';
+          ctx.font = `900 36px ${fontStack}`;
+          ctx.textAlign = 'right';
+          ctx.fillText(it.price, 976, y + 46);
+          ctx.textAlign = 'left';
+        });
+
+      } else if (cardIndex === 4) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 25px ${fontStack}`;
+        ctx.fillText('PREVIEW · 실제 결과물 구성', 76, 68);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('04 / 04', 910, 68);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 58px ${fontStack}`;
+        ctx.fillText('공장형 자동 풀이가', 76, 120);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('아닙니다', 580, 120);
+
+        cnRoundRect(ctx, 68, 225, 385, 675, 28);
+        const bookGrad = ctx.createLinearGradient(68, 225, 453, 900);
+        bookGrad.addColorStop(0, '#1e1b4b');
+        bookGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = bookGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 19px ${fontStack}`;
+        ctx.fillText('PREMIUM REPORT', 102, 265);
+
+        cnRoundRect(ctx, 102, 305, 56, 6, 3);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 44px ${fontStack}`;
+        ctx.fillText('30초', 102, 340);
+        ctx.fillText('사주 노트', 102, 398);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(102, 485);
+        ctx.lineTo(418, 485);
+        ctx.moveTo(102, 745);
+        ctx.lineTo(418, 745);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `700 24px ${fontStack}`;
+        ctx.fillText('《나를 이해하고', 102, 525);
+        ctx.fillText('가장 현명한 선택을', 102, 568);
+        ctx.fillText('준비하는 인생 정밀', 102, 611);
+        ctx.fillText('감정서》', 102, 654);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.font = `700 21px ${fontStack}`;
+        ctx.fillText('소장용 PDF 북', 102, 815);
+
+        cnRoundRect(ctx, 345, 808, 74, 38, 8);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 19px ${fontStack}`;
+        ctx.fillText('PDF', 362, 817);
+
+        cnRoundRect(ctx, 482, 225, 530, 675, 36);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e1b4b';
+        ctx.font = `900 24px ${fontStack}`;
+        ctx.fillText('📱 별도 심층 해설 이메일', 514, 260);
+
+        const rows = [
+          { t: '1. 맞춤 심층 해설', d: '타고난 기질과 현재 상황 정밀 해석', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
+          { t: '2. 사주·주역·타로 교차 검증', d: '망설이는 선택의 명쾌한 결론', bg: '#fffbeb', bd: '#fde68a', tc: '#78350f' },
+          { t: '3. 월별 행동 캘린더', d: '움직일 달과 쉬어갈 달 콕 집어 안내', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
+          { t: '4. 2027년 새해 흐름', d: '다가오는 한 해 미리 준비할 핵심 포인트', bg: '#eef2ff', bd: '#c7d2fe', tc: '#1e1b4b' }
+        ];
+        rows.forEach((r, idx) => {
+          const ry = 320 + idx * 138;
+          cnRoundRect(ctx, 512, ry, 470, 120, 20);
+          ctx.fillStyle = r.bg;
+          ctx.fill();
+          ctx.strokeStyle = r.bd;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = r.tc;
+          ctx.font = `900 24px ${fontStack}`;
+          ctx.fillText(r.t, 534, ry + 22);
+
+          ctx.fillStyle = '#334155';
+          ctx.font = `600 21px ${fontStack}`;
+          ctx.fillText(r.d, 534, ry + 66);
+        });
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(68, 940);
+        ctx.lineTo(1012, 940);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = `700 25px ${fontStack}`;
+        ctx.fillText('지금 채팅으로 생년월일과 고민 한 줄을 남겨주세요', 68, 968);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 28px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(nick, 1012, 965);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function renderAllCardNewsPreviews() {
+      for (let i = 1; i <= 4; i++) {
+        drawCardNewsOnCanvas(document.getElementById(`cnPreview${i}`), i);
+      }
+    }
+
+    function downloadSingleCardNews(idx) {
+      const titles = ['메인썸네일', '진행방식3단계', '가격표단골쿠폰', '결과물미리보기'];
+      const canvas = document.getElementById(`cnPreview${idx}`);
+      if (!canvas) return;
+      drawCardNewsOnCanvas(canvas, idx);
+      canvas.toBlob(blob => {
+        if (!blob) return showToast('이미지 생성 중 오류가 발생했습니다.');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `30초사주노트_카드뉴스_${idx}장_${titles[idx - 1]}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(`✅ ${idx}장 (${titles[idx - 1]}) PNG 저장 완료!`);
+      }, 'image/png', 1.0);
+    }
+
+    async function downloadAllCardNews() {
+      const btn = document.getElementById('btnDownloadAllCards');
+      btn.disabled = true;
+      btn.textContent = '⏳ 4장 이미지 저장 중...';
+      try {
+        for (let i = 1; i <= 4; i++) {
+          downloadSingleCardNews(i);
+          await new Promise(r => setTimeout(r, 450));
+        }
+        showToast('🎉 카드뉴스 4장 세트 다운로드가 완료되었습니다!');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>📥</span> 4장 전체 PNG 일괄 다운로드';
+      }
     }
   </script>
 </body>
