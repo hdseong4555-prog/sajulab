@@ -356,16 +356,88 @@
           <textarea id="compOutputBox" rows="11" placeholder="경쟁사 분석 결과와 바로 써먹을 수 있는 역공 소개글 초안이 여기에 표시됩니다. 생성 후 자유롭게 터치하여 수정할 수 있습니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
       </div>
+
+      <!-- 경쟁사 추적 기록표 -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <h3 class="font-bold text-slate-900 text-base">📈 경쟁사 단골·후기 증감 추이 기록</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-7 gap-2">
+          <input type="date" id="compDate" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <select id="compPlatform" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <option value="당근">당근</option>
+            <option value="엑스퍼트">엑스퍼트</option>
+            <option value="크몽">크몽</option>
+          </select>
+          <input type="text" id="compName" placeholder="경쟁 업체명" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <input type="number" id="compRegulars" placeholder="단골수" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <input type="number" id="compReviews" placeholder="후기수" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <input type="number" id="compPrice" placeholder="대표가격(원)" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <div class="flex gap-1.5 col-span-2 sm:col-span-1">
+            <input type="text" id="compNote" placeholder="특이사항" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+            <button onclick="addCompetitorRow()" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold whitespace-nowrap">+추가</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold">
+                <th class="py-2.5 px-3">기록일</th>
+                <th class="py-2.5 px-3">채널</th>
+                <th class="py-2.5 px-3">업체명</th>
+                <th class="py-2.5 px-3">단골수</th>
+                <th class="py-2.5 px-3">후기수</th>
+                <th class="py-2.5 px-3">대표가격</th>
+                <th class="py-2.5 px-3">특이사항 메모</th>
+                <th class="py-2.5 px-3 text-center">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="competitorTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. AI 사주 답변기 (유입용) 탭 ==================== -->
+    <section id="section-freeai" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">질문 찾기 바로가기</span>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+            <a href="https://kin.naver.com/qna/list.naver?dirId=030101" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700">지식iN 사주풀이 최신 질문 ↗</a>
+            <button onclick="copyUrl('https://kin.naver.com/qna/list.naver?dirId=030101')" class="px-2 py-1.5 bg-white text-slate-500 border-l border-slate-200">복사</button>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+            <a href="https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9D%B4%EC%A7%81" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700">이직/신년운세 미답변 ↗</a>
+            <button onclick="copyUrl('https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9D%B4%EC%A7%81')" class="px-2 py-1.5 bg-white text-slate-500 border-l border-slate-200">복사</button>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+            <a href="https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9E%AC%ED%9A%8C" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700">연애/재회 미답변 ↗</a>
+            <button onclick="copyUrl('https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9E%AC%ED%9A%8C')" class="px-2 py-1.5 bg-white text-slate-500 border-l border-slate-200">복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">✨ 문의 전환율 극대화 AI 사주 답변기</h3>
+              <p class="text-xs text-slate-500 mt-0.5">질문 본문 + 만세력 캡처 이미지를 최대 5장까지 한 번에 올리면 별표(*) 없는 순수 텍스트 답변을 생성합니다.</p>
+            </div>
+            <button type="button" onclick="resetFreeAiAll()" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 text-xs font-bold whitespace-nowrap">🔄 전체 초기화</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+            <button id="mode-kin" onclick="setFreeChannelMode('kin')" class="py-2 rounded-lg bg-white text-blue-600 shadow-sm">네이버 지식iN 답변형</button>
+            <button id="mode-daangn" onclick="setFreeChannelMode('daangn')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900">당근 동네생활 댓글형</button>
+          </div>
+
           <div class="border border-dashed border-blue-300 bg-blue-50/40 rounded-xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <label class="font-bold text-blue-700 cursor-pointer hover:underline flex items-center gap-1 py-1">
                 <span>🖼️</span> 사진 선택 또는 Ctrl+V (최대 5장)
                 <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event, 'free')" />
               </label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="clearImages('free')" class="px-2.5 py-1.5 rounded-lg bg-white border border-blue-200 text-slate-600 hover:text-red-600 font-semibold">🖼️ 사진 비우기</button>
-                <button type="button" onclick="resetFreeAiAll()" class="px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 font-bold">🔄 전체 초기화</button>
-              </div>
+              <button type="button" onclick="clearImages('free')" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-slate-600 hover:text-red-600 font-semibold">🖼️ 사진 비우기</button>
             </div>
             <div id="freeImagePreview" class="flex flex-wrap gap-2"></div>
           </div>
@@ -402,69 +474,6 @@
             </div>
           </div>
           <textarea id="freeOutputBox" rows="15" oninput="saveDraftState()" placeholder="별표(**)나 특수기호 없이 바로 지식iN·당근에 붙여넣을 수 있는 맞춤형 답변이 출력됩니다. 생성 후 모바일·PC에서 자유롭게 수정 가능합니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. AI 사주 답변기 (유입용) 탭 ==================== -->
-    <section id="section-freeai" class="hidden space-y-4">
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">질문 찾기 바로가기</span>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
-            <a href="https://kin.naver.com/qna/list.naver?dirId=030101" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700">지식iN 사주풀이 최신 질문 ↗</a>
-            <button onclick="copyUrl('https://kin.naver.com/qna/list.naver?dirId=030101')" class="px-2 py-1.5 bg-white text-slate-500 border-l border-slate-200">복사</button>
-          </div>
-          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
-            <a href="https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9D%B4%EC%A7%81" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700">이직/신년운세 미답변 ↗</a>
-            <button onclick="copyUrl('https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9D%B4%EC%A7%81')" class="px-2 py-1.5 bg-white text-slate-500 border-l border-slate-200">복사</button>
-          </div>
-          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
-            <a href="https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9E%AC%ED%9A%8C" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700">연애/재회 미답변 ↗</a>
-            <button onclick="copyUrl('https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9E%AC%ED%9A%8C')" class="px-2 py-1.5 bg-white text-slate-500 border-l border-slate-200">복사</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div>
-            <h3 class="font-bold text-slate-900 text-base">✨ 문의 전환율 극대화 AI 사주 답변기</h3>
-            <p class="text-xs text-slate-500 mt-0.5">질문 본문 + 만세력 캡처 이미지를 최대 5장까지 한 번에 올리면 별표(*) 없는 순수 텍스트 답변을 생성합니다.</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl text-xs font-bold">
-            <button id="mode-kin" onclick="setFreeChannelMode('kin')" class="py-2 rounded-lg bg-white text-blue-600 shadow-sm">네이버 지식iN 답변형</button>
-            <button id="mode-daangn" onclick="setFreeChannelMode('daangn')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900">당근 동네생활 댓글형</button>
-          </div>
-
-          <div class="border border-dashed border-blue-300 bg-blue-50/40 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <label class="font-bold text-blue-700 cursor-pointer hover:underline flex items-center gap-1">
-                <span>🖼️</span> 사진 여러 장 선택 또는 입력창에서 Ctrl+V (최대 5장)
-                <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event, 'free')" />
-              </label>
-              <button onclick="clearImages('free')" class="text-slate-400 hover:text-red-500">전체 삭제</button>
-            </div>
-            <div id="freeImagePreview" class="flex flex-wrap gap-2"></div>
-          </div>
-
-          <textarea id="freeInputText" rows="7" onpaste="handlePasteImage(event, 'free')" placeholder="여기에 지식iN/당근 질문 글을 붙여넣거나, 캡처한 화면(질문 + 만세력표)을 Ctrl+V로 연달아 붙여넣으세요." class="w-full text-sm border border-slate-300 rounded-xl p-3.5 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-
-          <button id="freeGenerateBtn" onclick="generateFreeSajuAnswer()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm">
-            🪄 전환율 높은 답변 생성하기
-          </button>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <h3 class="font-bold text-slate-900 text-base">생성된 순수 텍스트 답변</h3>
-              <span id="freeStatusBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold"></span>
-            </div>
-            <button onclick="copyText('freeOutputBox')" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">📋 전체 복사하기</button>
-          </div>
-          <textarea id="freeOutputBox" rows="15" placeholder="별표(**)나 특수기호 없이 바로 지식iN·당근에 붙여넣을 수 있는 맞춤형 답변이 출력됩니다. 생성 후 모바일·PC에서 자유롭게 수정 가능합니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
       </div>
     </section>
@@ -520,6 +529,21 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">내담자 성함 / 호칭</label>
+              <input type="text" id="paidClientName" oninput="saveDraftState()" placeholder="예: 김지현 님" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">성별 / 양·음력</label>
+              <input type="text" id="paidClientGender" oninput="saveDraftState()" placeholder="예: 여성 / 양력" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">생년월일시</label>
+            <input type="text" id="paidBirthInfo" oninput="saveDraftState()" placeholder="예: 1994년 8월 14일 오전 9시 30분 (출생시간 모름 등)" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+
+          <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-bold text-indigo-700">🧭 만세력 원국 & 대운 데이터 (자동 연동 또는 직접 입력)</label>
               <div class="flex items-center gap-1">
@@ -552,37 +576,6 @@
               </div>
             </div>
             <textarea id="paidQuestions" rows="4" oninput="saveDraftState()" onpaste="handlePasteImage(event, 'paid')" placeholder="1. 올해 하반기 이직운과 적합한 직무 방향&#10;2. 현재 만나는 사람과의 궁합 및 결혼 시기&#10;3. 향후 3년 재물운 흐름과 주의할 점" class="w-full text-xs border border-slate-300 rounded-xl p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-          </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">성별 / 양·음력</label>
-              <input type="text" id="paidClientGender" placeholder="예: 여성 / 양력" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">생년월일시</label>
-            <input type="text" id="paidBirthInfo" placeholder="예: 1994년 8월 14일 오전 9시 30분 (출생시간 모름 등)" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-indigo-700 mb-1">🧭 만세력 원국 & 대운 데이터 (자동 연동 또는 직접 입력)</label>
-            <textarea id="paidManseryeokData" rows="3" placeholder="만세력 탭에서 [유료 정밀 감정서 바로 작성]을 누르면 정확한 사주 8글자, 십성, 오행, 대운 흐름이 이곳에 자동 입력됩니다." class="w-full text-xs bg-indigo-50/40 border border-indigo-200 rounded-lg p-2.5 text-slate-800 leading-relaxed focus:outline-none"></textarea>
-          </div>
-
-          <div class="border border-dashed border-amber-300 bg-amber-50/30 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <label class="font-bold text-amber-800 cursor-pointer hover:underline">
-                🖼️ 만세력 원국·대운 캡처 첨부 (Ctrl+V 가능, 최대 5장)
-                <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event, 'paid')" />
-              </label>
-              <button onclick="clearImages('paid')" class="text-slate-400 hover:text-red-500">비우기</button>
-            </div>
-            <div id="paidImagePreview" class="flex flex-wrap gap-2"></div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">내담자 핵심 고민 & 질문 (2~4가지)</label>
-            <textarea id="paidQuestions" rows="4" onpaste="handlePasteImage(event, 'paid')" placeholder="1. 올해 하반기 이직운과 적합한 직무 방향&#10;2. 현재 만나는 사람과의 궁합 및 결혼 시기&#10;3. 향후 3년 재물운 흐름과 주의할 점" class="w-full text-xs border border-slate-300 rounded-xl p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
           </div>
 
           <!-- 차별화 시그니처 옵션 -->
@@ -1692,6 +1685,9 @@
         const drafts = {
           freeInputText: document.getElementById('freeInputText')?.value || '',
           freeOutputBox: document.getElementById('freeOutputBox')?.value || '',
+          paidClientName: document.getElementById('paidClientName')?.value || '',
+          paidClientGender: document.getElementById('paidClientGender')?.value || '',
+          paidBirthInfo: document.getElementById('paidBirthInfo')?.value || '',
           paidManseryeokData: document.getElementById('paidManseryeokData')?.value || '',
           paidQuestions: document.getElementById('paidQuestions')?.value || ''
         };
@@ -1706,24 +1702,12 @@
         const drafts = JSON.parse(raw);
         if (drafts.freeInputText) document.getElementById('freeInputText').value = drafts.freeInputText;
         if (drafts.freeOutputBox) document.getElementById('freeOutputBox').value = drafts.freeOutputBox;
+        if (drafts.paidClientName) document.getElementById('paidClientName').value = drafts.paidClientName;
+        if (drafts.paidClientGender) document.getElementById('paidClientGender').value = drafts.paidClientGender;
+        if (drafts.paidBirthInfo) document.getElementById('paidBirthInfo').value = drafts.paidBirthInfo;
         if (drafts.paidManseryeokData) document.getElementById('paidManseryeokData').value = drafts.paidManseryeokData;
         if (drafts.paidQuestions) document.getElementById('paidQuestions').value = drafts.paidQuestions;
       } catch (e) {}
-    }
-
-    function renderImagePreview(bucketName) {
-      const container = document.getElementById(`${bucketName}ImagePreview`);
-      container.innerHTML = '';
-      imageBuckets[bucketName].forEach((img, idx) => {
-        const div = document.createElement('div');
-        div.className = 'relative w-16 h-16 rounded-lg border border-slate-300 overflow-hidden bg-white shadow-sm';
-        div.innerHTML = `
-          <img src="${img.dataUrl}" class="w-full h-full object-cover" />
-          <span class="absolute top-0.5 left-0.5 bg-slate-900/80 text-white text-[10px] px-1 rounded">${idx + 1}</span>
-          <button onclick="removeImageFromBucket('${bucketName}', ${idx})" class="absolute top-0.5 right-0.5 bg-red-500 text-white w-4 h-4 rounded-full text-[10px] flex items-center justify-center">×</button>
-        `;
-        container.appendChild(div);
-      });
     }
 
     // ==================== 마크다운 기호 100% 제거 정제기 ====================
