@@ -444,7 +444,7 @@
       <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-1">
           <div class="text-xs font-extrabold text-amber-900">💬 유료 상담 3단계 상품 안내 & 결제 유도 멘트 (복사해서 채팅방 전송)</div>
-          <p class="text-xs text-amber-800">① 라이트 핵심형(19,000원: 한쪽요약+10년연표+질문2개) ② 스탠다드 종합형(29,000원: 기질+직업/재물/연애+12개월 캘린더) ③ 프리미엄 마스터북(39,000원: 5년 시간지도+인생대운+개운법 PDF책자)</p>
+          <p class="text-xs text-amber-800">① 라이트 핵심형(9,900원: 한쪽요약+10년연표+질문1개) ② 스탠다드 종합형(19,000원: 기질+직업/재물/연애+12개월 캘린더) ③ 프리미엄 마스터북(29,000원: 5년 시간지도+인생대운+개운법 PDF책자)</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="copyPriceMenuScript()" class="text-xs font-bold px-3 py-2 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 whitespace-nowrap">
@@ -461,25 +461,25 @@
         <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div>
             <h3 class="font-bold text-slate-900 text-base">📜 유료 상담 상품 단계 & 내담자 입력</h3>
-            <p class="text-xs text-slate-500 mt-0.5">결제된 상품 등급(19,000원 / 29,000원 / 39,000원)을 선택하면 그 구성에 맞춰 감정서를 작성합니다.</p>
+            <p class="text-xs text-slate-500 mt-0.5">결제된 상품 등급(9,900원 / 19,000원 / 29,000원)을 선택하면 그 구성에 맞춰 감정서를 작성합니다.</p>
           </div>
 
           <!-- 3단계 상품 선택 카드 -->
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="tier-btn-19000" onclick="selectPaidTier('19000')" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-amber-400 transition">
+            <button type="button" id="tier-btn-9900" onclick="selectPaidTier('9900')" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-amber-400 transition">
               <div class="text-[10px] font-bold text-slate-500">입문·핵심</div>
-              <div class="text-sm font-extrabold text-slate-900 mt-0.5">19,000원</div>
-              <div class="text-[10px] text-slate-600 mt-1 leading-tight">맨 앞 3쪽 요약<br>(요약·연표·질문2)</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">9,900원</div>
+              <div class="text-[10px] text-slate-600 mt-1 leading-tight">맨 앞 3쪽 요약<br>(요약·연표·질문1)</div>
             </button>
-            <button type="button" id="tier-btn-29000" onclick="selectPaidTier('29000')" class="p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50/60 text-left relative transition">
+            <button type="button" id="tier-btn-19000" onclick="selectPaidTier('19000')" class="p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50/60 text-left relative transition">
               <span class="absolute -top-2 right-1.5 bg-amber-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">BEST</span>
               <div class="text-[10px] font-bold text-amber-800">주력·종합</div>
-              <div class="text-sm font-extrabold text-slate-900 mt-0.5">29,000원</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">19,000원</div>
               <div class="text-[10px] text-slate-700 mt-1 leading-tight">3쪽 요약 + 1~2장<br>+ 12개월 캘린더</div>
             </button>
-            <button type="button" id="tier-btn-39000" onclick="selectPaidTier('39000')" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-amber-400 transition">
+            <button type="button" id="tier-btn-29000" onclick="selectPaidTier('29000')" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-amber-400 transition">
               <div class="text-[10px] font-bold text-indigo-700">프리미엄 북</div>
-              <div class="text-sm font-extrabold text-slate-900 mt-0.5">39,000원</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">29,000원</div>
               <div class="text-[10px] text-slate-600 mt-1 leading-tight">3쪽 요약 + 1~4장<br>풀코스 + 표지 PDF</div>
             </button>
           </div>
@@ -521,8 +521,24 @@
             <textarea id="paidQuestions" rows="4" onpaste="handlePasteImage(event, 'paid')" placeholder="1. 올해 하반기 이직운과 적합한 직무 방향&#10;2. 현재 만나는 사람과의 궁합 및 결혼 시기&#10;3. 향후 3년 재물운 흐름과 주의할 점" class="w-full text-xs border border-slate-300 rounded-xl p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
           </div>
 
+          <!-- 차별화 시그니처 옵션 -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="text-[11px] font-bold text-slate-700">✨ 차별화 시그니처 추가 옵션</div>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="optJuyeokCross" checked class="rounded text-amber-600 focus:ring-amber-500" />
+              <span>☯️ 사주 원국 + 주역 점괘 크로스 검증 해법 포함</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="optPartnerChemi" onchange="togglePartnerBox()" class="rounded text-amber-600 focus:ring-amber-500" />
+              <span>💞 상대방(연인·배우자·동료) 궁합·케미 처방전 추가</span>
+            </label>
+            <div id="partnerInputBox" class="hidden pt-1.5 space-y-1.5 border-t border-slate-200">
+              <input type="text" id="paidPartnerInfo" placeholder="상대방 관계 및 생년월일시 (예: 남자친구 / 1992.05.10 양력 / 시간모름)" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white" />
+            </div>
+          </div>
+
           <button id="paidGenerateBtn" onclick="generatePaidReport()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm">
-            📑 [29,000원 스탠다드 종합형] 감정서 생성하기
+            📑 [19,000원 스탠다드 종합형] 감정서 생성하기
           </button>
         </div>
 
@@ -544,7 +560,7 @@
             <!-- 프리미엄 네이비·골드 표지 헤더 -->
             <div class="print-cover-page bg-slate-900 text-amber-100 p-6 sm:p-8 border-b-4 border-amber-500 space-y-3">
               <div class="flex items-center justify-between text-[11px] tracking-widest text-amber-400 font-bold">
-                <span id="reportTierBadge">STANDARD EDITION · 29,000원 종합 감정서</span>
+                <span id="reportTierBadge">STANDARD EDITION · 19,000원 종합 감정서</span>
                 <span id="reportBrandRight">사주랩 명리상담실</span>
               </div>
               <h2 id="reportTitleHeader" class="text-2xl font-extrabold text-white tracking-tight">맞춤형 사주 명리 정밀 감정서</h2>
@@ -625,7 +641,7 @@
     let competitors = [];
     let currentFilter = 'thisMonth';
     let freeChannelMode = 'kin';
-    let selectedPaidTier = '29000';
+    let selectedPaidTier = '19000';
 
     const imageBuckets = {
       free: [],
@@ -1647,25 +1663,25 @@ ${trustMsg}
 
     // ==================== 4. 유료 정밀 감정서 (3단계 상품) ====================
     const PAID_TIER_CONFIG = {
-      '19000': {
+      '9900': {
         name: '라이트 핵심형',
-        price: '19,000원',
-        badge: 'LIGHT EDITION · 19,000원 핵심 요약 감정서',
+        price: '9,900원',
+        badge: 'LIGHT EDITION · 9,900원 핵심 요약 감정서',
         toc: [
           '• 맨 앞 1쪽: 한 쪽 요약 (내 사주 핵심 정의)',
           '• 맨 앞 2쪽: 향후 10년 인생 연표',
-          '• 맨 앞 3쪽: 물으신 핵심 질문 2가지 명쾌한 해법'
+          '• 맨 앞 3쪽: 물으신 핵심 질문 1가지 명쾌한 해법'
         ],
-        promptRule: `[상품 등급: 19,000원 라이트 핵심형 - 맨 앞 3쪽 핵심 요약 구성]
+        promptRule: `[상품 등급: 9,900원 라이트 핵심형 - 맨 앞 3쪽 핵심 요약 구성]
 바쁜 내담자가 핵심만 빠르게 파악할 수 있도록 아래 3가지 섹션으로 밀도 있게 작성하세요.
 [1쪽. 한 쪽 요약] 내 사주 일간과 원국의 핵심 기질을 비유적 한 줄 제목으로 정의하고, 지금 대운의 위치, 움직일 해와 멈출 해, 올해 당장 집중할 일을 정리하세요.
 [2쪽. 향후 10년 인생 연표] 올해부터 향후 10년간의 연도별 핵심 흐름을 연도마다 한 줄씩 명확한 연표로 정리하세요.
 [3쪽. 물으신 것에 답합니다] 내담자가 질문한 핵심 고민에 대해 결론부터 명쾌하게 답하고, 구체적인 행동 지침을 제시하세요.`
       },
-      '29000': {
+      '19000': {
         name: '스탠다드 종합형',
-        price: '29,000원',
-        badge: 'STANDARD EDITION · 29,000원 종합 감정서',
+        price: '19,000원',
+        badge: 'STANDARD EDITION · 19,000원 종합 감정서',
         toc: [
           '• 맨 앞: 한 쪽 요약 & 10년 연표',
           '• 맨 앞: 물으신 것에 답합니다',
@@ -1673,7 +1689,7 @@ ${trustMsg}
           '• 2장: 직업·재물·인연·건강 흐름',
           '• 3장: 향후 12개월 월별 행동 캘린더'
         ],
-        promptRule: `[상품 등급: 29,000원 스탠다드 종합형 - 맨 앞 3쪽 + 본문 1~2장 + 12개월 캘린더]
+        promptRule: `[상품 등급: 19,000원 스탠다드 종합형 - 맨 앞 3쪽 + 본문 1~2장 + 12개월 캘린더]
 아래 목차 순서대로 풍성하고 깊이 있게 작성하세요.
 [맨 앞 1쪽. 한 쪽 요약] 사주 핵심 기질 정의, 현재 대운 위치, 움직일 때와 멈출 때 요약.
 [맨 앞 2쪽. 향후 10년 인생 연표] 올해부터 10년간 연도별 핵심 키워드 요약.
@@ -1682,10 +1698,10 @@ ${trustMsg}
 [2장. 내 일상은 어떤 모양으로 흐르는가] 나에게 맞는 일과 일터, 돈에 대한 감각과 재물 관리법, 배우자·대인관계 인연, 타고난 체질과 건강 관리.
 [3장. 향후 12개월 월별 행동 캘린더] 앞으로 12개월을 매월 추진할 일과 주의할 점으로 구체적으로 정리.`
       },
-      '39000': {
+      '29000': {
         name: '프리미엄 마스터 북',
-        price: '39,000원',
-        badge: 'PREMIUM MASTER BOOK · 39,000원 인생 총람 감정서',
+        price: '29,000원',
+        badge: 'PREMIUM MASTER BOOK · 29,000원 인생 총람 감정서',
         toc: [
           '• 맨 앞: 한 쪽 요약 & 10년 연표',
           '• 맨 앞: 물으신 것에 답합니다',
@@ -1694,7 +1710,7 @@ ${trustMsg}
           '• 3장: 지금부터 5년 시간의 지도 & 월별 달력',
           '• 4장: 내 인생 전체의 큰 지도 & 맞춤형 개운법'
         ],
-        promptRule: `[상품 등급: 39,000원 프리미엄 마스터 북 - 한 권의 책 분량의 풀코스 정밀 감정서]
+        promptRule: `[상품 등급: 29,000원 프리미엄 마스터 북 - 한 권의 책 분량의 풀코스 정밀 감정서]
 내담자가 평생 소장하며 꺼내 볼 수 있도록 아래 모든 장을 매우 상세하고 깊이 있게 작성하세요.
 [맨 앞 1쪽. 한 쪽 요약] 내 사주를 상징하는 한 문장 정의, 현재 대운의 위치, 움직일 해와 멈출 해, 올해 반드시 해야 할 일.
 [맨 앞 2쪽. 향후 10년 인생 연표] 올해부터 10년간 연도별 핵심 사건과 흐름 한 줄 연표.
@@ -1708,7 +1724,7 @@ ${trustMsg}
 
     function selectPaidTier(tier) {
       selectedPaidTier = tier;
-      ['19000', '29000', '39000'].forEach(t => {
+      ['9900', '19000', '29000'].forEach(t => {
         const btn = document.getElementById(`tier-btn-${t}`);
         if (!btn) return;
         if (t === tier) {
@@ -1724,6 +1740,16 @@ ${trustMsg}
       document.getElementById('reportTocPreview').innerHTML = cfg.toc.map(item => `<div>${item}</div>`).join('');
     }
 
+    function togglePartnerBox() {
+      const checked = document.getElementById('optPartnerChemi').checked;
+      const box = document.getElementById('partnerInputBox');
+      if (checked) {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
     function copyPriceMenuScript() {
       const { nickname, trustMsg } = getCounselorProfile();
       const msg = `안녕하세요, ${nickname}입니다.
@@ -1731,16 +1757,16 @@ ${trustMsg}
 
 현재 진행 중인 1:1 정밀 사주 감정 프로그램 안내드립니다.
 
-1. [라이트 핵심형] 19,000원
-• 맨 앞 3쪽 핵심 요약 리포트 (한 쪽 요약 + 향후 10년 연표 + 핵심 질문 2가지 명쾌한 해법)
-• 가장 궁금한 선택지와 당장의 방향을 빠르게 확인하고 싶은 분께 추천합니다.
+1. [라이트 핵심형] 9,900원
+• 맨 앞 3쪽 핵심 요약 리포트 (한 쪽 요약 + 향후 10년 연표 + 핵심 질문 1가지 사주·주역 크로스 해법)
+• 가장 궁금한 선택지와 당장의 방향을 부담 없이 빠르게 확인하고 싶은 분께 추천합니다.
 
-2. [스탠다드 종합형 ★BEST] 29,000원
+2. [스탠다드 종합형 ★BEST] 19,000원
 • 라이트 구성 전체 포함
 • 1장. 타고난 기질과 강점 / 2장. 직업·재물·인연·건강 흐름
 • 3장. 향후 12개월 월별 행동 캘린더 제공
 
-3. [프리미엄 마스터 북] 39,000원
+3. [프리미엄 마스터 북] 29,000원
 • 스탠다드 구성 전체 포함
 • 3장. 지금부터 5년 상세 시간의 지도 + 4장. 인생 전체 대운 전성기 & 맞춤형 개운 처방전
 • 고급 표지가 포함된 PDF 책자 형태로 소장하실 수 있습니다.
@@ -1771,6 +1797,9 @@ ${trustMsg}
       const birth = document.getElementById('paidBirthInfo').value.trim();
       const manseryeokData = document.getElementById('paidManseryeokData').value.trim();
       const questions = document.getElementById('paidQuestions').value.trim();
+      const useJuyeok = document.getElementById('optJuyeokCross').checked;
+      const usePartner = document.getElementById('optPartnerChemi').checked;
+      const partnerInfo = document.getElementById('paidPartnerInfo').value.trim();
       const imgs = imageBuckets.paid;
 
       if (!birth && !manseryeokData && imgs.length === 0) {
@@ -1778,7 +1807,7 @@ ${trustMsg}
         return;
       }
 
-      const cfg = PAID_TIER_CONFIG[selectedPaidTier] || PAID_TIER_CONFIG['29000'];
+      const cfg = PAID_TIER_CONFIG[selectedPaidTier] || PAID_TIER_CONFIG['19000'];
       const btn = document.getElementById('paidGenerateBtn');
       const badge = document.getElementById('paidStatusBadge');
       const outEl = document.getElementById('paidOutputText');
@@ -1794,11 +1823,20 @@ ${trustMsg}
       document.getElementById('reportClientMeta').textContent = `${gender} · ${birth || '만세력 기준'} · ${nickname}`;
       document.getElementById('reportTrustQuote').textContent = `"${trustMsg}"`;
 
+      const extraSections = [];
+      if (useJuyeok) {
+        extraSections.push(`[부록 1. 사주 원국 + 주역 점괘 크로스 검증 해법] 내담자의 핵심 질문에 대해 사주 원국의 시기적 흐름과 주역 64괘의 현상적 징조를 교차 분석하여, 지금 당장 선택해야 할 방향과 피해야 할 함정을 명쾌하게 정리하세요.`);
+      }
+      if (usePartner) {
+        extraSections.push(`[부록 2. 상대방 궁합 및 관계 케미 처방전] 상대방 정보(${partnerInfo || '질문 내용에 언급된 상대방'})와 내담자 사주 원국의 오행 조화, 서로 끌리는 이유, 갈등이 생기는 결정적 포인트와 현실적인 관계 유지 처방전을 작성하세요.`);
+      }
+
       const prompt = `당신은 1:1 정밀 사주 상담을 진행하는 명리학 상담가 '${nickname}'입니다. 따뜻하면서도 통찰력 있고, 현실적인 방향을 제시하는 문체로 작성하세요.
 - 상담 철학: ${trustMsg}
 - 절대 '15년 경력', '몇 년차' 같은 경력 숫자를 쓰지 마세요.
 
 ${cfg.promptRule}
+${extraSections.join('\n')}
 
 [내담자 정보]
 - 성함: ${name}
