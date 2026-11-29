@@ -92,7 +92,7 @@
 
         <div class="flex items-center gap-2">
           <button onclick="openApiModal()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-1.5">
-            <span>🔑</span> API 키 설정 <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>⚙️</span> API 키 · 닉네임 설정 <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           </button>
           <button onclick="exportAllBackup()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium">
             💾 백업
@@ -545,23 +545,23 @@
             <div class="print-cover-page bg-slate-900 text-amber-100 p-6 sm:p-8 border-b-4 border-amber-500 space-y-3">
               <div class="flex items-center justify-between text-[11px] tracking-widest text-amber-400 font-bold">
                 <span id="reportTierBadge">STANDARD EDITION · 29,000원 종합 감정서</span>
-                <span>SAJULAB CONSULTING</span>
+                <span id="reportBrandRight">사주랩 명리상담실</span>
               </div>
               <h2 id="reportTitleHeader" class="text-2xl font-extrabold text-white tracking-tight">맞춤형 사주 명리 정밀 감정서</h2>
-              <p id="reportClientMeta" class="text-xs text-slate-300">사주랩(SajuLab) 명리상담실 · 바쁘면 맨 앞 세 쪽 요약부터 읽어주세요</p>
+              <p id="reportClientMeta" class="text-xs text-slate-300">바쁘면 맨 앞 세 쪽 요약부터 읽어주세요</p>
+              <p id="reportTrustQuote" class="text-xs text-amber-300/90 italic pt-1">"뜬구름 잡는 추상적인 풀이 대신, 사주 원국과 대운의 교차점에서 지금 당장 움직여야 할 현실적인 타이밍만 짚어드립니다."</p>
               <div id="reportTocPreview" class="pt-3 border-t border-slate-700/80 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] text-amber-200/90">
-                <div>• 맨 앞: 한 쪽 요약</div>
-                <div>• 맨 앞: 향후 10년 연표</div>
+                <div>• 맨 앞: 한 쪽 요약 &amp; 10년 연표</div>
                 <div>• 맨 앞: 물으신 것에 답합니다</div>
-                <div>• 1장: 나는 어떤 사람인가</div>
-                <div>• 2장: 직업·재물·인연 흐름</div>
-                <div>• 3장: 12개월 행동 캘린더</div>
+                <div>• 1장: 나는 어떤 사람인가 (기질·강점)</div>
+                <div>• 2장: 직업·재물·인연·건강 흐름</div>
+                <div>• 3장: 향후 12개월 월별 행동 캘린더</div>
               </div>
             </div>
 
-            <!-- 본문 영역 -->
-            <div class="p-6 bg-slate-50/40">
-              <div id="paidOutputText" class="text-sm text-slate-800 leading-7 whitespace-pre-wrap min-h-[360px]">좌측에서 상품 등급(19,000원 / 29,000원 / 39,000원)을 선택하고 내담자 정보를 입력한 뒤 생성 버튼을 누르세요.</div>
+            <!-- 감정서 본문 출력 영역 -->
+            <div class="p-6 sm:p-8 bg-white">
+              <div id="paidOutputText" class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap min-h-[340px]">내담자 정보와 만세력 데이터(또는 캡처 이미지)를 입력한 뒤 왼쪽의 [감정서 생성하기] 버튼을 누르면, 선택하신 상품 등급에 맞춘 맞춤형 정밀 감정서가 이곳에 작성됩니다.</div>
             </div>
           </div>
         </div>
@@ -570,18 +570,37 @@
 
   </main>
 
-  <!-- API 키 설정 모달 -->
+  <!-- API 키 & 상담가 닉네임 설정 모달 -->
   <div id="apiModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-slate-900 text-base">🔑 Google AI Studio API 키 설정</h3>
+        <h3 class="font-bold text-slate-900 text-base">⚙️ 상담가 닉네임 & API 키 설정</h3>
         <button onclick="closeApiModal()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Google AI Studio에서 발급받은 API 키(<code class="bg-slate-100 px-1 rounded">AIzaSy...</code>)를 입력하면 캡처 이미지(만세력) 판독 및 고품질 사주 풀이가 무제한 작동합니다. 키는 현재 브라우저에만 안전하게 저장됩니다.
-      </p>
-      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      <div class="flex justify-end gap-2">
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">활동 닉네임 (지식iN · 당근 · 엑스퍼트 활동명)</label>
+          <input type="text" id="counselorNickInput" placeholder="예: 청명사주, 별빛명리상담소" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">신뢰감을 주는 시그니처 한 줄 멘트</label>
+          <textarea id="counselorTrustInput" rows="2" placeholder="예: 뜬구름 잡는 추상적인 풀이 대신, 사주 원국과 대운의 교차점에서 지금 당장 움직여야 할 현실적인 타이밍만 짚어드립니다." class="w-full text-xs border border-slate-300 rounded-xl p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Google AI Studio API 키</label>
+          <p class="text-[11px] text-slate-500 mb-1.5 leading-relaxed">
+            Google AI Studio에서 발급받은 키(<code class="bg-slate-100 px-1 rounded">AIzaSy...</code>)를 입력하면 만세력 판독 및 사주 풀이가 작동합니다.
+          </p>
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
         <button onclick="closeApiModal()" class="text-xs px-4 py-2 rounded-lg border border-slate-300 text-slate-600">취소</button>
         <button onclick="saveApiKey()" class="text-xs font-bold px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">저장하기</button>
       </div>
@@ -596,6 +615,11 @@
     const STORAGE_LOGS = 'sajulab_daily_logs_v2';
     const STORAGE_COMPS = 'sajulab_competitors_v2';
     const STORAGE_API_KEY = 'sajulab_gemini_api_key';
+    const STORAGE_NICKNAME = 'sajulab_counselor_nickname';
+    const STORAGE_TRUST_MSG = 'sajulab_counselor_trust_msg';
+
+    const DEFAULT_NICKNAME = '사주랩 명리상담실';
+    const DEFAULT_TRUST_MSG = '뜬구름 잡는 추상적인 풀이 대신, 사주 원국과 대운의 교차점에서 지금 당장 움직여야 할 현실적인 타이밍만 짚어드립니다.';
 
     let dailyLogs = [];
     let competitors = [];
@@ -632,21 +656,41 @@
         document.getElementById('apiStatusDot').classList.replace('bg-amber-400', 'bg-emerald-500');
       }
 
+      const savedNick = localStorage.getItem(STORAGE_NICKNAME) || DEFAULT_NICKNAME;
+      const savedTrust = localStorage.getItem(STORAGE_TRUST_MSG) || DEFAULT_TRUST_MSG;
+      document.getElementById('counselorNickInput').value = savedNick;
+      document.getElementById('counselorTrustInput').value = savedTrust;
+      applyCounselorBranding(savedNick, savedTrust);
+
       loadInitialData();
       setPeriodFilter('thisMonth');
       renderCompetitorTable();
     });
+
+    function getCounselorProfile() {
+      return {
+        nickname: (localStorage.getItem(STORAGE_NICKNAME) || '').trim() || DEFAULT_NICKNAME,
+        trustMsg: (localStorage.getItem(STORAGE_TRUST_MSG) || '').trim() || DEFAULT_TRUST_MSG
+      };
+    }
+
+    function applyCounselorBranding(nick, trust) {
+      const brandRight = document.getElementById('reportBrandRight');
+      const trustQuote = document.getElementById('reportTrustQuote');
+      if (brandRight) brandRight.textContent = nick;
+      if (trustQuote) trustQuote.textContent = `"${trust}"`;
+    }
 
     function loadInitialData() {
       const rawLogs = localStorage.getItem(STORAGE_LOGS);
       if (rawLogs) {
         dailyLogs = JSON.parse(rawLogs);
       } else {
-        const y = new Date().getFullYear();
-        const m = String(new Date().getMonth() + 1).padStart(2, '0');
+        const now = new Date();
+        const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         dailyLogs = [
-          { id: 1, date: `${y}-${m}-27`, orders: 2, revenue: 60000, adCost: 24000, chats: 10, reviews: 2, regulars: 5, newCust: 2, repeatCust: 0, clicks: 48 },
-          { id: 2, date: `${y}-${m}-26`, orders: 1, revenue: 30000, adCost: 15000, chats: 4, reviews: 1, regulars: 2, newCust: 1, repeatCust: 0, clicks: 31 }
+          { id: 1, date: `${ym}-01`, orders: 2, revenue: 58000, adCost: 12000, chats: 6, reviews: 2, regulars: 3, newCust: 2, repeatCust: 0, clicks: 45 },
+          { id: 2, date: `${ym}-02`, orders: 3, revenue: 87000, adCost: 15000, chats: 8, reviews: 3, regulars: 4, newCust: 2, repeatCust: 1, clicks: 62 }
         ];
         saveLogs();
       }
@@ -1518,23 +1562,24 @@
 
       const btn = document.getElementById('freeGenerateBtn');
       const badge = document.getElementById('freeStatusBadge');
-      const outBox = document.getElementById('freeOutputBox');
-
-      btn.disabled = true;
-      btn.textContent = '⏳ 만세력 및 질문 분석 중...';
-      badge.classList.add('hidden');
+      const { nickname, trustMsg } = getCounselorProfile();
 
       const channelGuide = freeChannelMode === 'kin'
         ? `[채널: 네이버 지식iN 답변형]
-- 질문자의 핵심 고민에 깊이 공감하며 시작하세요.
+- 인사말에 자연스럽게 상담가 닉네임('${nickname}')을 밝히고, 신뢰감을 주는 시그니처 멘트('${trustMsg}')의 취지를 녹여 질문자의 핵심 고민에 깊이 공감하며 시작하세요.
 - 첨부된 만세력 이미지나 생년월일 정보가 있다면 일간, 오행, 2026년(병오년)~2027년(정미년) 세운 흐름을 정확히 짚어주세요.
 - 공개 답변에서는 큰 흐름과 핵심 주의점 1~2가지만 명쾌하게 알려주고, '태어난 시간(시주)과 대운의 교차점에 따라 정반대의 선택이 유리할 수 있으니 1:1 정밀 상담을 통해 구체적인 시기를 확인해 보시길 권합니다'처럼 자연스럽게 유료 상담 문의를 유도하세요.`
         : `[채널: 당근마켓 동네생활 댓글형]
 - 당근 커뮤니티 정책에 걸리지 않도록 절대 외부 링크, 전화번호, 오픈채팅 주소, 가격표를 적지 마세요.
 - 동네 이웃에게 따뜻한 조언을 건네듯 4~6줄 내외로 간결하고 다정하게 핵심 사주 흐름만 짚어주세요.
-- 마지막에는 '생년월일시 전체 흐름이 궁금하시면 제 프로필 눌러서 편하게 채팅 주세요'라고 자연스럽게 프로필 클릭만 유도하세요.`;
+- 마지막에는 '생년월일시 전체 흐름이 궁금하시면 제 프로필(${nickname}) 눌러서 편하게 채팅 주세요'라고 자연스럽게 프로필 클릭만 유도하세요.`;
 
-      const prompt = `당신은 15년 경력의 명리학 상담 전문가입니다. 아래 입력된 질문 내용과 첨부된 캡처 이미지(질문 본문 및 만세력 사주표)를 모두 읽고 맞춤형 답변을 작성하세요.
+      const prompt = `당신은 명리학 상담 전문가 '${nickname}'입니다. 아래 입력된 질문 내용과 첨부된 캡처 이미지(질문 본문 및 만세력 사주표)를 모두 읽고 맞춤형 답변을 작성하세요.
+
+[상담가 정체성 및 톤앤매너]
+- 활동명: ${nickname}
+- 핵심 철학: ${trustMsg}
+- 절대 '15년 경력', '몇 년차' 같은 식상한 경력 과시 멘트를 쓰지 마세요. 대신 정확하고 현실적인 통찰로 신뢰를 주세요.
 
 ${channelGuide}
 
@@ -1565,15 +1610,8 @@ ${rawText || '(첨부된 이미지 속 질문과 만세력표를 직접 읽고 �
     }
 
     function buildFallbackFreeAnswer(text) {
-      return `안녕하세요. 올려주신 고민의 흐름을 찬찬히 살펴보니, 지금 당장 혼자 성급히 결정을 내리기보다 현재 사주에 들어온 운의 교차점을 정확히 짚고 넘어가야 하는 중요한 시기에 서 계십니다.
-
-명리학적으로 2026년(병오년)에서 2027년(정미년)으로 넘어가는 길목은 기존 환경에서 불필요한 것을 덜어내고 새로운 판을 짜야 하는 전환기에 해당합니다. 지금 겪고 계신 답답함은 능력이 부족해서가 아니라, 내 사주 원국이 가진 본연의 기운과 현재 머물러 있는 환경의 계절이 잠시 어긋나 있기 때문에 생기는 자연스러운 신호입니다.
-
-📌 [지금 결정하기 전에 꼭 확인해야 할 2가지]
-1. 태어난 월(월지)과 시(시주)에 따라 지금 바로 변화를 주어야 유리한지, 아니면 귀인이 들어오는 특정 달까지 힘을 비축해야 하는지 정반대의 처방이 나옵니다.
-2. 현재 고민하시는 선택이 단기적인 기분 전환인지, 향후 3~5년 대운의 흐름을 타는 진짜 기회인지 구분하셔야 후회를 줄일 수 있습니다.
-
-공개 답변 특성상 생년월일시 전체를 알 수 없어 큰 흐름 위주로만 짚어드렸습니다. 태어난 시간까지 포함한 정확한 만세력 원국 풀이와 가장 유리한 행동 타이밍이 궁금하시다면, 프로필의 [1:1 정밀 상담]을 통해 생년월일시를 남겨주세요. 현실적인 방향을 명쾌하게 짚어드리겠습니다.`;
+      const { nickname, trustMsg } = getCounselorProfile();
+      return `안녕하세요, ${nickname}입니다. ${trustMsg}\n\n올려주신 고민의 흐름을 찬찬히 살펴보니, 지금 당장 혼자 성급히 결정을 내리기보다 현재 사주에 들어온 운의 교차점을 정확히 짚고 넘어가야 하는 중요한 시기에 서 계십니다.\n\n명리학적으로 2026년(병오년)에서 2027년(정미년)으로 넘어가는 길목은 기존 환경에서 불필요한 것을 덜어내고 새로운 판을 짜야 하는 전환기에 해당합니다. 지금 겪고 계신 답답함은 능력이 부족해서가 아니라, 내 사주 원국이 가진 본연의 기운과 현재 머물러 있는 환경의 계절이 잠시 어긋나 있기 때문에 생기는 자연스러운 신호입니다.\n\n📌 [지금 결정하기 전에 꼭 확인해야 할 2가지]\n1. 태어난 월(월지)과 시(시주)에 따라 지금 바로 변화를 주어야 유리한지, 아니면 귀인이 들어오는 특정 달까지 힘을 비축해야 하는지 정반대의 처방이 나옵니다.\n2. 현재 고민하시는 선택이 단기적인 기분 전환인지, 향후 3~5년 대운의 흐름을 타는 진짜 기회인지 구분하셔야 후회를 줄일 수 있습니다.\n\n공개 답변 특성상 생년월일시 전체를 알 수 없어 큰 흐름 위주로만 짚어드렸습니다. 태어난 시간까지 포함한 정확한 만세력 원국 풀이와 가장 유리한 행동 타이밍이 궁금하시다면, 프로필의 [1:1 정밀 상담]을 통해 생년월일시를 남겨주세요. 현실적인 방향을 명쾌하게 짚어드리겠습니다.`;
     }
 
     // ==================== 4. 유료 정밀 감정서 (3단계 상품) 생성기 ====================
@@ -1698,13 +1736,15 @@ ${rawText || '(첨부된 이미지 속 질문과 만세력표를 직접 읽고 �
     }
 
     function copyPriceMenuScript() {
-      const msg = `안녕하세요! 1:1 맞춤형 사주 명리 감정서 안내드립니다 🙏\n\n필요하신 깊이에 맞춰 3가지 구성 중 선택하실 수 있습니다.\n\n1️⃣ [라이트 핵심형 · 19,000원]\n• 바쁜 분들을 위한 '맨 앞 3쪽 요약본' (내 사주 한 줄 요약 + 향후 10년 연표 + 핵심 질문 2가지 명쾌한 해법)\n\n2️⃣ [스탠다드 종합형 · 29,000원] ★인기\n• 라이트 구성 전체 + 타고난 기질/적성 + 직업·재물·연애·건강 심층 분석 + 향후 12개월 월별 행동 캘린더\n\n3️⃣ [프리미엄 마스터 북 · 39,000원]\n• 스탠다드 구성 전체 + 지금부터 5년 시간의 지도 + 인생 대운 전성기 로드맵 + 맞춤형 개운법 & 소장용 PDF 북 제공\n\n원하시는 상품 번호(1번/2번/3번)를 알려주시면 바로 진행 안내 도와드리겠습니다!`;
+      const { nickname, trustMsg } = getCounselorProfile();
+      const msg = `안녕하세요, ${nickname}입니다 🙏\n${trustMsg}\n\n필요하신 깊이에 맞춰 3가지 구성 중 선택하실 수 있습니다.\n\n1️⃣ [라이트 핵심형 · 19,000원]\n• 바쁜 분들을 위한 '맨 앞 3쪽 요약본' (내 사주 한 줄 요약 + 향후 10년 연표 + 핵심 질문 2가지 명쾌한 해법)\n\n2️⃣ [스탠다드 종합형 · 29,000원] ★인기\n• 라이트 구성 전체 + 타고난 기질/적성 + 직업·재물·연애·건강 심층 분석 + 향후 12개월 월별 행동 캘린더\n\n3️⃣ [프리미엄 마스터 북 · 39,000원]\n• 스탠다드 구성 전체 + 지금부터 5년 시간의 지도 + 인생 대운 전성기 로드맵 + 맞춤형 개운법 & 소장용 PDF 북 제공\n\n원하시는 상품 번호(1번/2번/3번)를 알려주시면 바로 진행 안내 도와드리겠습니다!`;
       navigator.clipboard.writeText(msg);
-      showToast('3단계 상품 가격표 안내 멘트가 복사되었습니다.');
+      showToast('닉네임이 반영된 3단계 가격표 멘트가 복사되었습니다.');
     }
 
     function copyWelcomeScript() {
-      const msg = `결제해 주셔서 진심으로 감사합니다 🙏\n\n정밀 만세력 분석과 맞춤 감정서 작성을 위해 아래 3가지 정보를 남겨주세요.\n\n1. 성함(또는 닉네임) / 성별\n2. 생년월일시 (양력/음력·윤달 구분, 태어난 시간을 모르시면 '모름'으로 적어주세요)\n3. 가장 궁금하신 핵심 질문 (19,000원은 2가지 / 29,000원·39,000원은 3~4가지)\n\n남겨주신 내용을 바탕으로 정성껏 분석하여 전달해 드리겠습니다.`;
+      const { nickname } = getCounselorProfile();
+      const msg = `${nickname}를 믿고 결제해 주셔서 진심으로 감사합니다 🙏\n\n정밀 만세력 분석과 맞춤 감정서 작성을 위해 아래 3가지 정보를 남겨주세요.\n\n1. 성함(또는 닉네임) / 성별\n2. 생년월일시 (양력/음력·윤달 구분, 태어난 시간을 모르시면 '모름'으로 적어주세요)\n3. 가장 궁금하신 핵심 질문 (19,000원은 2가지 / 29,000원·39,000원은 3~4가지)\n\n남겨주신 내용을 바탕으로 정성껏 분석하여 전달해 드리겠습니다.`;
       navigator.clipboard.writeText(msg);
       showToast('결제 후 내담자 정보 요청 멘트가 복사되었습니다.');
     }
@@ -1722,6 +1762,7 @@ ${rawText || '(첨부된 이미지 속 질문과 만세력표를 직접 읽고 �
         return;
       }
 
+      const { nickname, trustMsg } = getCounselorProfile();
       const cfg = PAID_TIERS[selectedPaidTier];
       const btn = document.getElementById('paidGenerateBtn');
       const badge = document.getElementById('paidStatusBadge');
@@ -1731,10 +1772,14 @@ ${rawText || '(첨부된 이미지 속 질문과 만세력표를 직접 읽고 �
       btn.textContent = `⏳ [${cfg.label}] 감정서 집필 중...`;
       badge.classList.add('hidden');
 
+      document.getElementById('reportBrandRight').textContent = nickname;
       document.getElementById('reportTitleHeader').textContent = `${name} 맞춤형 사주 명리 정밀 감정서`;
-      document.getElementById('reportClientMeta').textContent = `${gender} · ${birth || '만세력 기준'} · 사주랩 명리상담실`;
+      document.getElementById('reportClientMeta').textContent = `${gender} · ${birth || '만세력 기준'} · ${nickname}`;
+      document.getElementById('reportTrustQuote').textContent = `"${trustMsg}"`;
 
-      const prompt = `당신은 1:1 정밀 사주 상담을 진행하는 최고 수준의 명리학 전문가입니다. 따뜻하면서도 통찰력 있고, 현실적인 방향을 제시하는 문체로 작성하세요.
+      const prompt = `당신은 1:1 정밀 사주 상담을 진행하는 명리학 상담가 '${nickname}'입니다. 다음 상담 철학을 바탕으로 따뜻하면서도 통찰력 있고, 현실적인 방향을 제시하는 문체로 작성하세요.
+- 상담 철학: ${trustMsg}
+- 절대 '15년 경력', '몇 년차' 같은 경력 숫자를 쓰지 마세요.
 
 ${cfg.promptRule}
 
@@ -1851,15 +1896,21 @@ ${text || '(첨부 이미지 참조)'}`;
     }
     function saveApiKey() {
       const key = document.getElementById('apiKeyInput').value.trim();
+      const nick = document.getElementById('counselorNickInput').value.trim() || DEFAULT_NICKNAME;
+      const trust = document.getElementById('counselorTrustInput').value.trim() || DEFAULT_TRUST_MSG;
+
       localStorage.setItem(STORAGE_API_KEY, key);
+      localStorage.setItem(STORAGE_NICKNAME, nick);
+      localStorage.setItem(STORAGE_TRUST_MSG, trust);
+      applyCounselorBranding(nick, trust);
+
       const dot = document.getElementById('apiStatusDot');
       if (key) {
         dot.classList.replace('bg-amber-400', 'bg-emerald-500');
-        showToast('API 키가 안전하게 저장되었습니다.');
       } else {
         dot.classList.replace('bg-emerald-500', 'bg-amber-400');
-        showToast('API 키가 초기화되었습니다.');
       }
+      showToast(`'${nick}' 설정 및 API 키가 저장되었습니다.`);
       closeApiModal();
     }
 
