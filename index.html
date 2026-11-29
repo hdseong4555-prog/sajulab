@@ -954,18 +954,29 @@
         parts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
       });
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: { temperature: 0.78, maxOutputTokens: 4096 }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || 'API 호출 중 오류가 발생했습니다.');
-      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      return rawText.replace(/\*\*/g, '').replace(/##+/g, '').trim();
+      const candidateModels = ['gemini-3.8-flash', 'gemini-3.0-flash', 'gemini-2.5-flash'];
+      let lastErrorMsg = 'API 호출 중 오류가 발생했습니다.';
+
+      for (const modelName of candidateModels) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { temperature: 0.78, maxOutputTokens: 4096 }
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          return rawText.replace(/\*\*/g, '').replace(/##+/g, '').trim();
+        }
+        lastErrorMsg = data.error?.message || lastErrorMsg;
+        if (!/no longer available|not found|not supported/i.test(lastErrorMsg)) {
+          throw new Error(lastErrorMsg);
+        }
+      }
+      throw new Error(lastErrorMsg);
     }
 
     // ==================== 1. 유입용 AI 답변기 (사주 · 타로 · 꿈해몽 + 연말 클로징) ====================
