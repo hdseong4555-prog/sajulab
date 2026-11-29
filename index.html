@@ -333,7 +333,7 @@
             <h3 class="font-bold text-slate-900 text-base">📊 벤치마킹 분석 결과</h3>
             <button onclick="copyText('compOutputBox')" class="text-xs px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50 font-medium">복사하기</button>
           </div>
-          <textarea id="compOutputBox" readonly rows="11" placeholder="경쟁사 분석 결과와 바로 써먹을 수 있는 역공 소개글 초안이 여기에 표시됩니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-slate-800 leading-relaxed focus:outline-none"></textarea>
+          <textarea id="compOutputBox" rows="11" placeholder="경쟁사 분석 결과와 바로 써먹을 수 있는 역공 소개글 초안이 여기에 표시됩니다. 생성 후 자유롭게 터치하여 수정할 수 있습니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
       </div>
 
@@ -433,7 +433,7 @@
             </div>
             <button onclick="copyText('freeOutputBox')" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">📋 전체 복사하기</button>
           </div>
-          <textarea id="freeOutputBox" readonly rows="15" placeholder="별표(**)나 특수기호 없이 바로 지식iN·당근에 붙여넣을 수 있는 맞춤형 답변이 출력됩니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 leading-relaxed focus:outline-none"></textarea>
+          <textarea id="freeOutputBox" rows="15" placeholder="별표(**)나 특수기호 없이 바로 지식iN·당근에 붙여넣을 수 있는 맞춤형 답변이 출력됩니다. 생성 후 모바일·PC에서 자유롭게 수정 가능합니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
       </div>
     </section>
@@ -561,7 +561,7 @@
 
             <!-- 감정서 본문 출력 영역 -->
             <div class="p-6 sm:p-8 bg-white">
-              <div id="paidOutputText" class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap min-h-[340px]">내담자 정보와 만세력 데이터(또는 캡처 이미지)를 입력한 뒤 왼쪽의 [감정서 생성하기] 버튼을 누르면, 선택하신 상품 등급에 맞춘 맞춤형 정밀 감정서가 이곳에 작성됩니다.</div>
+              <div id="paidOutputText" contenteditable="true" class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap min-h-[340px] focus:outline-none focus:ring-2 focus:ring-amber-300 rounded-lg p-1">내담자 정보와 만세력 데이터(또는 캡처 이미지)를 입력한 뒤 왼쪽의 [감정서 생성하기] 버튼을 누르면, 선택하신 상품 등급에 맞춘 맞춤형 정밀 감정서가 이곳에 작성됩니다. (생성 후 터치하여 직접 수정할 수 있습니다)</div>
             </div>
           </div>
         </div>
@@ -1327,7 +1327,7 @@
 
     function copyManseryeokSummary() {
       if (!lastComputedManseryeokText) return;
-      navigator.clipboard.writeText(lastComputedManseryeokText);
+      safeCopyToClipboard(lastComputedManseryeokText);
       showToast('만세력 명식 요약이 클립보드에 복사되었습니다.');
     }
 
@@ -1427,14 +1427,25 @@
     }
 
     function handlePasteImage(event, bucketName) {
-      const items = (event.clipboardData || window.clipboardData).items;
-      if (!items) return;
-      for (let i = 0; i < items.length; i++) {
-        if (items[i].type.indexOf('image') !== -1) {
-          const blob = items[i].getAsFile();
-          addImageFileToBucket(blob, bucketName);
+      try {
+        const clipboard = event.clipboardData || window.clipboardData;
+        if (!clipboard || !clipboard.items) return;
+        const items = clipboard.items;
+        let hasImage = false;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].kind === 'file' && items[i].type && items[i].type.indexOf('image') !== -1) {
+            const blob = items[i].getAsFile();
+            if (blob) {
+              addImageFileToBucket(blob, bucketName);
+              hasImage = true;
+            }
+          }
+        }
+        if (hasImage) {
           showToast('캡처 이미지가 첨부되었습니다.');
         }
+      } catch (e) {
+        // 모바일 브라우저 기본 텍스트 붙여넣기 방해 방지
       }
     }
 
@@ -1562,40 +1573,33 @@
 
       const btn = document.getElementById('freeGenerateBtn');
       const badge = document.getElementById('freeStatusBadge');
+      const outBox = document.getElementById('freeOutputBox');
       const { nickname, trustMsg } = getCounselorProfile();
 
+      btn.disabled = true;
+      btn.textContent = '⏳ 맞춤형 답변 생성 중...';
+      badge.classList.add('hidden');
+
       const channelGuide = freeChannelMode === 'kin'
-        ? `[채널: 네이버 지식iN 답변형]
-- 인사말에 자연스럽게 상담가 닉네임('${nickname}')을 밝히고, 신뢰감을 주는 시그니처 멘트('${trustMsg}')의 취지를 녹여 질문자의 핵심 고민에 깊이 공감하며 시작하세요.
-- 첨부된 만세력 이미지나 생년월일 정보가 있다면 일간, 오행, 2026년(병오년)~2027년(정미년) 세운 흐름을 정확히 짚어주세요.
-- 공개 답변에서는 큰 흐름과 핵심 주의점 1~2가지만 명쾌하게 알려주고, '태어난 시간(시주)과 대운의 교차점에 따라 정반대의 선택이 유리할 수 있으니 1:1 정밀 상담을 통해 구체적인 시기를 확인해 보시길 권합니다'처럼 자연스럽게 유료 상담 문의를 유도하세요.`
-        : `[채널: 당근마켓 동네생활 댓글형]
-- 당근 커뮤니티 정책에 걸리지 않도록 절대 외부 링크, 전화번호, 오픈채팅 주소, 가격표를 적지 마세요.
-- 동네 이웃에게 따뜻한 조언을 건네듯 4~6줄 내외로 간결하고 다정하게 핵심 사주 흐름만 짚어주세요.
-- 마지막에는 '생년월일시 전체 흐름이 궁금하시면 제 프로필(${nickname}) 눌러서 편하게 채팅 주세요'라고 자연스럽게 프로필 클릭만 유도하세요.`;
+        ? '네이버 지식iN 답변 형식: 첫 2줄에서 질문자의 현재 마음과 고민에 깊이 공감하고, 사주 원국의 핵심 흐름(일간과 현재 운의 작용)을 알기 쉽게 짚어준 뒤, 당장 피해야 할 행동 1가지와 실천할 방향 1가지를 제시하세요. 마지막 문단에서는 혼자 고민하기 어려운 세부 시기(월별 흐름)나 구체적 선택은 1:1 정밀 상담을 통해 명쾌하게 정리해 드린다고 자연스럽게 안내하며 상담가 닉네임을 밝히세요.'
+        : '당근 동네생활 댓글 형식: 이웃에게 다정하고 친근하게 건네는 말투로 핵심만 4~6문단으로 간결하게 작성하세요. 생년월일/만세력 흐름에서 보이는 가장 중요한 포인트 2가지를 짚어주고, 더 자세한 월별 흐름이나 궁합·이직 타이밍이 궁금하시면 편하게 채팅 주시라고 안내하세요.';
 
-      const prompt = `당신은 명리학 상담 전문가 '${nickname}'입니다. 아래 입력된 질문 내용과 첨부된 캡처 이미지(질문 본문 및 만세력 사주표)를 모두 읽고 맞춤형 답변을 작성하세요.
+      const prompt = `당신은 1:1 정밀 사주 상담을 진행하는 명리학 상담가 '${nickname}'입니다.
+- 상담 철학: ${trustMsg}
+- 절대 '15년 경력', '몇 년차' 같은 경력 숫자를 쓰지 마세요.
+- ${channelGuide}
 
-[상담가 정체성 및 톤앤매너]
-- 활동명: ${nickname}
-- 핵심 철학: ${trustMsg}
-- 절대 '15년 경력', '몇 년차' 같은 식상한 경력 과시 멘트를 쓰지 마세요. 대신 정확하고 현실적인 통찰로 신뢰를 주세요.
-
-${channelGuide}
-
-[출력 형식 엄수 규칙 - 매우 중요]
+[출력 형식 엄수 규칙]
 - 절대 마크다운 기호(*, **, #, ###, -, --- 등)를 단 하나도 사용하지 마세요.
-- 강조가 필요할 때는 별표 대신 작은따옴표(' ')나 대괄호([ ])를 사용하세요.
-- 항목을 나열할 때는 숫자(1., 2.)나 이모지(📌, ✅)를 사용하세요.
-- 만약 질문에 극심한 우울감이나 극단적 선택 암시가 있다면, 따뜻한 위로와 함께 전문 상담 도움 안내(자살예방상담전화 109)를 진정성 있게 포함하세요.
+- 제목이나 강조가 필요하면 대괄호([ ])나 줄바꿈만 사용하세요.
 
-[질문 입력 내용]
-${rawText || '(첨부된 이미지 속 질문과 만세력표를 직접 읽고 답변해 주세요)'}`;
+[질문자 입력 내용]
+${rawText || '(첨부된 만세력 및 질문 캡처 이미지 참조)'}`;
 
       try {
         const result = await callGeminiEngine(prompt, imgs);
         outBox.value = result;
-        badge.textContent = '✅ AI 맞춤형 분석 완료';
+        badge.textContent = '✅ AI 맞춤형 답변 완료';
         badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
         badge.classList.remove('hidden');
       } catch (err) {
@@ -1609,39 +1613,42 @@ ${rawText || '(첨부된 이미지 속 질문과 만세력표를 직접 읽고 �
       }
     }
 
-    function buildFallbackFreeAnswer(text) {
+    function buildFallbackFreeAnswer(rawText) {
       const { nickname, trustMsg } = getCounselorProfile();
-      return `안녕하세요, ${nickname}입니다. ${trustMsg}\n\n올려주신 고민의 흐름을 찬찬히 살펴보니, 지금 당장 혼자 성급히 결정을 내리기보다 현재 사주에 들어온 운의 교차점을 정확히 짚고 넘어가야 하는 중요한 시기에 서 계십니다.\n\n명리학적으로 2026년(병오년)에서 2027년(정미년)으로 넘어가는 길목은 기존 환경에서 불필요한 것을 덜어내고 새로운 판을 짜야 하는 전환기에 해당합니다. 지금 겪고 계신 답답함은 능력이 부족해서가 아니라, 내 사주 원국이 가진 본연의 기운과 현재 머물러 있는 환경의 계절이 잠시 어긋나 있기 때문에 생기는 자연스러운 신호입니다.\n\n📌 [지금 결정하기 전에 꼭 확인해야 할 2가지]\n1. 태어난 월(월지)과 시(시주)에 따라 지금 바로 변화를 주어야 유리한지, 아니면 귀인이 들어오는 특정 달까지 힘을 비축해야 하는지 정반대의 처방이 나옵니다.\n2. 현재 고민하시는 선택이 단기적인 기분 전환인지, 향후 3~5년 대운의 흐름을 타는 진짜 기회인지 구분하셔야 후회를 줄일 수 있습니다.\n\n공개 답변 특성상 생년월일시 전체를 알 수 없어 큰 흐름 위주로만 짚어드렸습니다. 태어난 시간까지 포함한 정확한 만세력 원국 풀이와 가장 유리한 행동 타이밍이 궁금하시다면, 프로필의 [1:1 정밀 상담]을 통해 생년월일시를 남겨주세요. 현실적인 방향을 명쾌하게 짚어드리겠습니다.`;
+      return `안녕하세요, ${nickname}입니다.
+올려주신 고민을 천천히 살펴보았습니다. 혼자서 방향을 결정하기엔 마음속에 여러 가지 변수가 겹쳐 많이 답답하셨을 텐데요.
+
+사주 원국과 현재 들어온 운의 흐름을 함께 살펴보면, 지금은 무작정 새로운 판을 크게 벌이기보다는 지금까지 쌓아온 기반을 점검하고 내실을 다져야 하는 시기에 가깝습니다. 특히 조급한 마음으로 주변 말에 휩쓸려 결정하면 오히려 에너지가 분산될 수 있으니 한 템포 숨을 고르시는 것이 좋습니다.
+
+[지금 당장 기억하실 핵심 포인트]
+1. 중요한 결정이나 문서 이동은 감정이 앞서는 날을 피하고 충분히 조건을 비교한 뒤 움직이세요.
+2. 본인의 기운이 살아나는 시기를 정확히 맞추면 같은 노력을 들여도 결과가 훨씬 수월하게 따라옵니다.
+
+${trustMsg}
+생년월일시와 함께 현재 가장 고민되시는 선택지 1~2가지를 알려주시면, 앞으로 1년과 대운의 흐름까지 짚어 명쾌하게 정리해 드리겠습니다.`;
     }
 
-    // ==================== 4. 유료 정밀 감정서 (3단계 상품) 생성기 ====================
-    const PAID_TIERS = {
+    // ==================== 4. 유료 정밀 감정서 (3단계 상품) ====================
+    const PAID_TIER_CONFIG = {
       '19000': {
-        label: '19,000원 라이트 핵심형',
-        badge: 'LITE EDITION · 19,000원 핵심 요약 감정서',
+        name: '라이트 핵심형',
+        price: '19,000원',
+        badge: 'LIGHT EDITION · 19,000원 핵심 요약 감정서',
         toc: [
-          '• 맨 앞 1쪽: 한 쪽 요약 (내 사주 한 줄 정의)',
-          '• 맨 앞 2쪽: 향후 10년 인생 연표 (2026~2035)',
-          '• 맨 앞 3쪽: 물으신 것에 답합니다 (핵심 질문 2가지)'
+          '• 맨 앞 1쪽: 한 쪽 요약 (내 사주 핵심 정의)',
+          '• 맨 앞 2쪽: 향후 10년 인생 연표',
+          '• 맨 앞 3쪽: 물으신 핵심 질문 2가지 명쾌한 해법'
         ],
-        promptRule: `[상품 등급: 19,000원 라이트 핵심형 - "바쁘면 이 세 쪽만 읽으셔도 됩니다" 구성]
-분량은 1,800~2,200자 내외로 군더더기 없이 핵심만 날카롭고 명쾌하게 짚어주세요.
-반드시 아래 3개 섹션만 작성하세요:
-[맨 앞 1쪽: 한 쪽 요약]
-- 내 사주를 상징하는 감성적인 한 줄 비유(예: '한여름 한낮의 촛불')와 핵심 기질 설명
-- 지금 지나고 있는 대운의 위치(몇 번째 해인지, 어떤 계절인지)
-- 움직여야 할 해와 멈춰야 할 해 구분
-- 2026년 올해 당장 실행하면 좋은 일 1가지
-
-[맨 앞 2쪽: 향후 10년 인생 연표 (2026~2035)]
-- 2026년부터 2035년까지 연도별로 한 줄씩 핵심 키워드와 행동 지침을 연표 형태로 정리 (예: 2026 (33세): 다가올 해들의 첫 줄을 적어두는 해...)
-
-[맨 앞 3쪽: 물으신 것에 답합니다]
-- 내담자가 적은 핵심 질문(최대 2가지)에 대해 결론부터 두괄식으로 명확히 답하고 시기적 근거를 제시하세요.`
+        promptRule: `[상품 등급: 19,000원 라이트 핵심형 - 맨 앞 3쪽 핵심 요약 구성]
+바쁜 내담자가 핵심만 빠르게 파악할 수 있도록 아래 3가지 섹션으로 밀도 있게 작성하세요.
+[1쪽. 한 쪽 요약] 내 사주 일간과 원국의 핵심 기질을 비유적 한 줄 제목으로 정의하고, 지금 대운의 위치, 움직일 해와 멈출 해, 올해 당장 집중할 일을 정리하세요.
+[2쪽. 향후 10년 인생 연표] 올해부터 향후 10년간의 연도별 핵심 흐름을 연도마다 한 줄씩 명확한 연표로 정리하세요.
+[3쪽. 물으신 것에 답합니다] 내담자가 질문한 핵심 고민에 대해 결론부터 명쾌하게 답하고, 구체적인 행동 지침을 제시하세요.`
       },
       '29000': {
-        label: '29,000원 스탠다드 종합형',
-        badge: 'STANDARD EDITION · 29,000원 종합 정밀 감정서',
+        name: '스탠다드 종합형',
+        price: '29,000원',
+        badge: 'STANDARD EDITION · 29,000원 종합 감정서',
         toc: [
           '• 맨 앞: 한 쪽 요약 & 10년 연표',
           '• 맨 앞: 물으신 것에 답합니다',
@@ -1649,135 +1656,128 @@ ${rawText || '(첨부된 이미지 속 질문과 만세력표를 직접 읽고 �
           '• 2장: 직업·재물·인연·건강 흐름',
           '• 3장: 향후 12개월 월별 행동 캘린더'
         ],
-        promptRule: `[상품 등급: 29,000원 스탠다드 종합형 - 가장 만족도가 높은 주력 종합 리포트]
-분량은 3,200~4,000자 이상으로 깊이 있고 체계적으로 작성하세요.
-반드시 아래 목차를 모두 충실히 작성하세요:
-[맨 앞 1쪽: 한 쪽 요약]
-- 내 사주를 상징하는 한 줄 정의, 현재 대운의 계절, 움직일 해와 멈출 해, 2026년 핵심 실행 과제
-
-[맨 앞 2쪽: 향후 10년 인생 연표 (2026~2035)]
-- 2026~2035년 연도별 핵심 운세 흐름 한 줄 요약표
-
-[맨 앞 3쪽: 물으신 것에 답합니다]
-- 내담자가 적은 질문 각각에 대해 명확한 결론과 타이밍 해법 제시
-
-[1장. 나는 어떤 사람인가]
-- 일간과 월지, 십성 구조를 바탕으로 타고난 성격과 강점, 결정 앞에서의 패턴, 스트레스 반응과 회복법 분석
-
-[2장. 내 일상은 어떤 모양으로 흐르는가]
-- 나에게 맞는 일과 직업 적성, 돈에 대한 감각과 재물 관리법, 연애·배우자 및 대인관계 인연법, 타고난 체질과 건강 관리 포인트
-
-[3장. 향후 12개월 월별 행동 캘린더]
-- 올해~내년 주요 분기 및 핵심 월별로 언제 움직이고 언제 지켜야 하는지 구체적인 행동 지침 제시`
+        promptRule: `[상품 등급: 29,000원 스탠다드 종합형 - 맨 앞 3쪽 + 본문 1~2장 + 12개월 캘린더]
+아래 목차 순서대로 풍성하고 깊이 있게 작성하세요.
+[맨 앞 1쪽. 한 쪽 요약] 사주 핵심 기질 정의, 현재 대운 위치, 움직일 때와 멈출 때 요약.
+[맨 앞 2쪽. 향후 10년 인생 연표] 올해부터 10년간 연도별 핵심 키워드 요약.
+[맨 앞 3쪽. 물으신 것에 답합니다] 내담자 핵심 질문에 대한 결론 우선 상세 해법.
+[1장. 나는 어떤 사람인가] 타고난 성격과 기질, 일과 결정 앞에서 보이는 방식, 스트레스 반응과 회복법.
+[2장. 내 일상은 어떤 모양으로 흐르는가] 나에게 맞는 일과 일터, 돈에 대한 감각과 재물 관리법, 배우자·대인관계 인연, 타고난 체질과 건강 관리.
+[3장. 향후 12개월 월별 행동 캘린더] 앞으로 12개월을 매월 추진할 일과 주의할 점으로 구체적으로 정리.`
       },
       '39000': {
-        label: '39,000원 프리미엄 마스터 북',
-        badge: 'PREMIUM MASTER BOOK · 39,000원 전자책형 풀코스 감정서',
+        name: '프리미엄 마스터 북',
+        price: '39,000원',
+        badge: 'PREMIUM MASTER BOOK · 39,000원 인생 총람 감정서',
         toc: [
-          '• 맨 앞 1쪽: 한 쪽 요약',
-          '• 맨 앞 2쪽: 향후 15년 인생 연표',
-          '• 맨 앞 3쪽: 물으신 것에 답합니다',
+          '• 맨 앞: 한 쪽 요약 & 10년 연표',
+          '• 맨 앞: 물으신 것에 답합니다',
           '• 1장: 나는 어떤 사람인가 (심층 기질)',
-          '• 2장: 내 일상은 어떤 모양으로 흐르는가',
-          '• 3장: 지금부터 5년, 시간의 지도',
-          '• 4장: 내 인생 전체의 큰 지도 & 개운법'
+          '• 2장: 직업·재물·배우자·자녀·건강',
+          '• 3장: 지금부터 5년 시간의 지도 & 월별 달력',
+          '• 4장: 내 인생 전체의 큰 지도 & 맞춤형 개운법'
         ],
-        promptRule: `[상품 등급: 39,000원 프리미엄 마스터 북 - 한 권의 책처럼 소장하는 최고급 풀코스 감정서]
-분량은 4,500자 이상으로 압도적인 디테일과 따뜻한 통찰을 담아 한 권의 책처럼 집필하세요.
-반드시 아래 7개 파트를 모두 빠짐없이 충실히 작성하세요:
-[맨 앞 1쪽: 한 쪽 요약]
-- 내 사주를 상징하는 감성적 한 줄 정의, 현재 대운의 위치, 움직일 해와 멈출 해, 2026년 올해 반드시 해야 할 일
-
-[맨 앞 2쪽: 향후 15년 인생 연표 (2026~2040)]
-- 2026년부터 2040년까지 대운 교차점을 포함한 연도별 한 줄 연표
-
-[맨 앞 3쪽: 물으신 것에 답합니다]
-- 내담자가 적은 모든 질문에 대해 결론 우선 제시 + 시기별·상황별 입체적 해법
-
-[1장. 나는 어떤 사람인가]
-- 타고난 성격과 기질(일간·월지 심층 해석)
-- 사람·일·결정 앞에서 보이는 고유한 방식
-- 스트레스 반응과 나만의 에너지 회복 방법
-
-[2장. 내 일상은 어떤 모양으로 흐르는가]
-- 나에게 맞는 일과 일터(직업·사업 적성)
-- 돈에 대한 생각과 재물을 모으는 방식
-- 사람을 사귀는 방식, 배우자·자녀·가족·동료와의 인연법
-- 타고난 체질과 주의해야 할 건강 포인트
-
-[3장. 지금부터 5년, 시간의 지도]
-- 지금 나는 인생의 어떤 계절을 지나고 있는가
-- 다가오는 5년(2026~2030년)의 핵심 달력과 월별 흐름
-- 적극적으로 움직일 때와 잠시 멈추어 내실을 다질 때
-
-[4장. 내 인생 전체의 큰 지도]
-- 나는 언제 활짝 피는 사람인가 (인생 전성기 대운 분석)
-- 내 어려움을 피하고 길목을 건너는 법
-- 사주의 균형을 맞추고 운을 내 편으로 쓰는 맞춤형 개운법(컬러, 공간, 습관, 처세술)`
+        promptRule: `[상품 등급: 39,000원 프리미엄 마스터 북 - 한 권의 책 분량의 풀코스 정밀 감정서]
+내담자가 평생 소장하며 꺼내 볼 수 있도록 아래 모든 장을 매우 상세하고 깊이 있게 작성하세요.
+[맨 앞 1쪽. 한 쪽 요약] 내 사주를 상징하는 한 문장 정의, 현재 대운의 위치, 움직일 해와 멈출 해, 올해 반드시 해야 할 일.
+[맨 앞 2쪽. 향후 10년 인생 연표] 올해부터 10년간 연도별 핵심 사건과 흐름 한 줄 연표.
+[맨 앞 3쪽. 물으신 것에 답합니다] 내담자가 질문한 모든 고민에 대해 사주 원국과 대운 근거를 들어 명쾌한 결론과 현실적 대안을 제시.
+[1장. 나는 어떤 사람인가] 타고난 기질과 숨겨진 무기, 사람·일·결정 앞에서 보이는 패턴, 슬럼프 극복과 회복 루틴.
+[2장. 내 일상은 어떤 모양으로 흐르는가] 천직과 사업/직장 적성, 재물이 모이는 구조와 새는 구멍, 배우자·연애 인연, 자녀·가족·동료 관계, 취약한 건강 부위.
+[3장. 지금부터 5년, 시간의 지도] 현재 내가 지나고 있는 계절, 향후 5년 연도별 상세 전략 및 향후 12개월 월별 행동 지침.
+[4장. 내 인생 전체의 큰 지도] 인생의 황금기(전성기) 시기, 다가올 위기를 기회로 바꾸는 길목 대처법, 부족한 오행을 채우는 생활 개운법(색상, 습관, 환경).`
       }
     };
 
-    function selectPaidTier(tierKey) {
-      selectedPaidTier = tierKey;
-      const tiers = ['19000', '29000', '39000'];
-      tiers.forEach(t => {
+    function selectPaidTier(tier) {
+      selectedPaidTier = tier;
+      ['19000', '29000', '39000'].forEach(t => {
         const btn = document.getElementById(`tier-btn-${t}`);
-        if (t === tierKey) {
-          btn.className = 'p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50/70 text-left relative transition shadow-sm';
+        if (!btn) return;
+        if (t === tier) {
+          btn.className = 'p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50/60 text-left relative transition';
         } else {
-          btn.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-amber-400 relative transition';
+          btn.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-amber-400 transition';
         }
       });
 
-      const cfg = PAID_TIERS[tierKey];
-      document.getElementById('paidGenerateBtn').textContent = `📑 [${cfg.label}] 감정서 생성하기`;
+      const cfg = PAID_TIER_CONFIG[tier];
+      document.getElementById('paidGenerateBtn').textContent = `📑 [${cfg.price} ${cfg.name}] 감정서 생성하기`;
       document.getElementById('reportTierBadge').textContent = cfg.badge;
-      document.getElementById('reportTocPreview').innerHTML = cfg.toc.map(line => `<div>${line}</div>`).join('');
+      document.getElementById('reportTocPreview').innerHTML = cfg.toc.map(item => `<div>${item}</div>`).join('');
     }
 
     function copyPriceMenuScript() {
       const { nickname, trustMsg } = getCounselorProfile();
-      const msg = `안녕하세요, ${nickname}입니다 🙏\n${trustMsg}\n\n필요하신 깊이에 맞춰 3가지 구성 중 선택하실 수 있습니다.\n\n1️⃣ [라이트 핵심형 · 19,000원]\n• 바쁜 분들을 위한 '맨 앞 3쪽 요약본' (내 사주 한 줄 요약 + 향후 10년 연표 + 핵심 질문 2가지 명쾌한 해법)\n\n2️⃣ [스탠다드 종합형 · 29,000원] ★인기\n• 라이트 구성 전체 + 타고난 기질/적성 + 직업·재물·연애·건강 심층 분석 + 향후 12개월 월별 행동 캘린더\n\n3️⃣ [프리미엄 마스터 북 · 39,000원]\n• 스탠다드 구성 전체 + 지금부터 5년 시간의 지도 + 인생 대운 전성기 로드맵 + 맞춤형 개운법 & 소장용 PDF 북 제공\n\n원하시는 상품 번호(1번/2번/3번)를 알려주시면 바로 진행 안내 도와드리겠습니다!`;
-      navigator.clipboard.writeText(msg);
-      showToast('닉네임이 반영된 3단계 가격표 멘트가 복사되었습니다.');
+      const msg = `안녕하세요, ${nickname}입니다.
+${trustMsg}
+
+현재 진행 중인 1:1 정밀 사주 감정 프로그램 안내드립니다.
+
+1. [라이트 핵심형] 19,000원
+• 맨 앞 3쪽 핵심 요약 리포트 (한 쪽 요약 + 향후 10년 연표 + 핵심 질문 2가지 명쾌한 해법)
+• 가장 궁금한 선택지와 당장의 방향을 빠르게 확인하고 싶은 분께 추천합니다.
+
+2. [스탠다드 종합형 ★BEST] 29,000원
+• 라이트 구성 전체 포함
+• 1장. 타고난 기질과 강점 / 2장. 직업·재물·인연·건강 흐름
+• 3장. 향후 12개월 월별 행동 캘린더 제공
+
+3. [프리미엄 마스터 북] 39,000원
+• 스탠다드 구성 전체 포함
+• 3장. 지금부터 5년 상세 시간의 지도 + 4장. 인생 전체 대운 전성기 & 맞춤형 개운 처방전
+• 고급 표지가 포함된 PDF 책자 형태로 소장하실 수 있습니다.
+
+원하시는 상품 번호(1~3번)를 말씀해 주시면 바로 진행 안내 도와드리겠습니다.`;
+      safeCopyToClipboard(msg);
+      showToast('3단계 가격표 안내 멘트가 복사되었습니다.');
     }
 
     function copyWelcomeScript() {
       const { nickname } = getCounselorProfile();
-      const msg = `${nickname}를 믿고 결제해 주셔서 진심으로 감사합니다 🙏\n\n정밀 만세력 분석과 맞춤 감정서 작성을 위해 아래 3가지 정보를 남겨주세요.\n\n1. 성함(또는 닉네임) / 성별\n2. 생년월일시 (양력/음력·윤달 구분, 태어난 시간을 모르시면 '모름'으로 적어주세요)\n3. 가장 궁금하신 핵심 질문 (19,000원은 2가지 / 29,000원·39,000원은 3~4가지)\n\n남겨주신 내용을 바탕으로 정성껏 분석하여 전달해 드리겠습니다.`;
-      navigator.clipboard.writeText(msg);
-      showToast('결제 후 내담자 정보 요청 멘트가 복사되었습니다.');
+      const msg = `결제 확인되었습니다. 믿고 맡겨주셔서 감사합니다. (${nickname})
+
+정밀한 만세력 분석을 위해 아래 4가지 정보를 남겨주세요.
+1. 성함(또는 닉네임) / 성별
+2. 생년월일 (양력 / 음력 / 윤달 여부 표기)
+3. 태어난 시간 (모르시면 '시간 모름'으로 적어주세요)
+4. 가장 집중적으로 풀이받고 싶은 질문 2~3가지
+
+남겨주시면 원국과 대운을 정밀하게 살핀 뒤, 정성껏 작성한 감정서를 전달해 드리겠습니다.`;
+      safeCopyToClipboard(msg);
+      showToast('결제 후 정보요청 멘트가 복사되었습니다.');
     }
 
     async function generatePaidReport() {
       const name = document.getElementById('paidClientName').value.trim() || '내담자 님';
-      const gender = document.getElementById('paidClientGender').value.trim() || '미입력';
+      const gender = document.getElementById('paidClientGender').value.trim() || '미기재';
       const birth = document.getElementById('paidBirthInfo').value.trim();
       const manseryeokData = document.getElementById('paidManseryeokData').value.trim();
       const questions = document.getElementById('paidQuestions').value.trim();
       const imgs = imageBuckets.paid;
 
-      if (!birth && !manseryeokData && !questions && imgs.length === 0) {
-        showToast('내담자 생년월일시, 만세력 데이터, 또는 캡처 이미지를 입력해 주세요.');
+      if (!birth && !manseryeokData && imgs.length === 0) {
+        showToast('생년월일시, 만세력 데이터, 또는 만세력 캡처 이미지 중 하나 이상 입력해 주세요.');
         return;
       }
 
-      const { nickname, trustMsg } = getCounselorProfile();
-      const cfg = PAID_TIERS[selectedPaidTier];
+      const cfg = PAID_TIER_CONFIG[selectedPaidTier] || PAID_TIER_CONFIG['29000'];
       const btn = document.getElementById('paidGenerateBtn');
       const badge = document.getElementById('paidStatusBadge');
       const outEl = document.getElementById('paidOutputText');
+      const { nickname, trustMsg } = getCounselorProfile();
 
       btn.disabled = true;
-      btn.textContent = `⏳ [${cfg.label}] 감정서 집필 중...`;
+      btn.textContent = '⏳ 정밀 감정서 집필 중 (약 10~20초 소요)...';
       badge.classList.add('hidden');
 
+      document.getElementById('reportTierBadge').textContent = cfg.badge;
       document.getElementById('reportBrandRight').textContent = nickname;
       document.getElementById('reportTitleHeader').textContent = `${name} 맞춤형 사주 명리 정밀 감정서`;
       document.getElementById('reportClientMeta').textContent = `${gender} · ${birth || '만세력 기준'} · ${nickname}`;
       document.getElementById('reportTrustQuote').textContent = `"${trustMsg}"`;
 
-      const prompt = `당신은 1:1 정밀 사주 상담을 진행하는 명리학 상담가 '${nickname}'입니다. 다음 상담 철학을 바탕으로 따뜻하면서도 통찰력 있고, 현실적인 방향을 제시하는 문체로 작성하세요.
+      const prompt = `당신은 1:1 정밀 사주 상담을 진행하는 명리학 상담가 '${nickname}'입니다. 따뜻하면서도 통찰력 있고, 현실적인 방향을 제시하는 문체로 작성하세요.
 - 상담 철학: ${trustMsg}
 - 절대 '15년 경력', '몇 년차' 같은 경력 숫자를 쓰지 마세요.
 
@@ -1790,7 +1790,7 @@ ${cfg.promptRule}
 - 정밀 만세력 원국 및 대운 데이터:
 ${manseryeokData || '(첨부된 만세력 캡처 이미지 참조)'}
 - 내담자 핵심 질문:
-${questions || '전반적인 사주 원국, 2026~2027년 운세, 재물/직업/연애운 심층 풀이'}
+${questions || '전반적인 사주 원국, 올해와 내년 운세, 재물/직업/연애운 심층 풀이'}
 
 [출력 형식 엄수 규칙]
 - 절대 마크다운 기호(*, **, #, ###, -, --- 등)를 단 하나도 사용하지 마세요.
@@ -1800,29 +1800,18 @@ ${questions || '전반적인 사주 원국, 2026~2027년 운세, 재물/직업/�
       try {
         const result = await callGeminiEngine(prompt, imgs);
         outEl.textContent = result;
-        badge.textContent = `✅ ${cfg.label} 생성 완료`;
+        badge.textContent = `✅ ${cfg.name} 작성 완료`;
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
         badge.classList.remove('hidden');
+        showToast('유료 정밀 감정서가 완성되었습니다.');
       } catch (err) {
         badge.textContent = err.message === 'NO_API_KEY' ? '⚠️ 상단 API 키 설정 필요' : `⚠️ ${err.message}`;
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
         badge.classList.remove('hidden');
-        outEl.textContent = `[맨 앞 1쪽: 한 쪽 요약]
-• 나의 사주 한 줄 정의: 고요한 호수 위에 비친 달빛처럼, 겉으로는 차분하고 단단하지만 내면에는 깊은 통찰과 기획력을 품은 사람입니다.
-• 지금 대운의 위치: 현재 지나고 계신 대운은 기존의 틀을 정리하고 새로운 무대로 도약하기 직전의 전환기입니다.
-• 움직일 해와 멈출 해: 2026년은 내실을 다지고 기반을 정리하는 해이며, 2027년과 2029년이 본격적으로 움직여 성과를 거두는 해입니다.
-• 올해 하면 좋은 일: 그동안 쌓아온 경력과 결과물을 문서나 포트폴리오로 정리해 두시면 다음 대운의 강력한 무기가 됩니다.
-
-[맨 앞 2쪽: 향후 10년 인생 연표 (2026~2035)]
-• 2026년: 다가올 도약을 위해 불필요한 것을 덜어내고 첫 줄을 적어두는 해
-• 2027년: 문서운과 귀인운이 열리며 실질적인 결과물을 만들어내는 해
-• 2028년: 내 실력이 주변에 인정받고 손에 잡히는 성취가 들어오는 해
-• 2029년: 새로운 대운의 문이 열리며 환경과 역할이 크게 확장되는 해
-• 2030년: 넓히기보다 새로 자리 잡은 터전에 단단히 뿌리를 내리는 해
-
-[맨 앞 3쪽: 물으신 것에 답합니다]
-질문하신 고민의 핵심은 '타이밍'과 '선택의 기준'에 있습니다. 상단 🔑 API 키 설정을 완료하시면 내담자님의 실제 만세력 원국과 질문에 맞춘 3단계 맞춤형 풀이가 자동으로 생성됩니다.`;
+        showToast('API 키 설정을 확인해 주세요.');
       } finally {
         btn.disabled = false;
-        btn.textContent = `📑 [${cfg.label}] 감정서 생성하기`;
+        btn.textContent = `📑 [${cfg.price} ${cfg.name}] 감정서 생성하기`;
       }
     }
 
@@ -1872,8 +1861,30 @@ ${text || '(첨부 이미지 참조)'}`;
     }
 
     // ==================== 유틸리티 및 모달 ====================
+    function safeCopyToClipboard(text) {
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
     function copyUrl(url) {
-      navigator.clipboard.writeText(url);
+      safeCopyToClipboard(url);
       showToast('주소가 클립보드에 복사되었습니다.');
     }
 
@@ -1884,7 +1895,7 @@ ${text || '(첨부 이미지 참조)'}`;
         showToast('복사할 내용이 없습니다.');
         return;
       }
-      navigator.clipboard.writeText(val);
+      safeCopyToClipboard(val);
       showToast('클립보드에 복사되었습니다.');
     }
 
