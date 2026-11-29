@@ -324,7 +324,7 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div>
             <h3 class="font-bold text-slate-900 text-base">🎯 AI 경쟁사 벤치마킹 분석기</h3>
-            <p class="text-xs text-slate-500 mt-0.5">경쟁사 프로필 캡처(Ctrl+V) 또는 소개글·상품설명을 붙여넣으면 핵심 후킹 전략과 역공 홍보문구를 추출합니다.</p>
+            <p class="text-xs text-slate-500 mt-0.5">경쟁사 프로필 캡처(Ctrl+V) 또는 소개글·답변 샘플을 붙여넣으면 핵심 후킹 전략과 역공 홍보문구를 추출합니다.</p>
           </div>
           <div class="flex items-center justify-between">
             <label class="text-xs font-semibold text-blue-600 cursor-pointer hover:underline py-1">
@@ -338,7 +338,7 @@
             </div>
           </div>
           <div id="compImagePreview" class="flex flex-wrap gap-2"></div>
-          <textarea id="compInputText" rows="5" onpaste="handlePasteImage(event, 'comp')" placeholder="경쟁사 소개글, 가격표, 베스트 후기 내용을 붙여넣거나 화면 캡처 후 Ctrl+V를 누르세요." class="w-full text-sm border border-slate-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <textarea id="compInputText" rows="5" onpaste="handlePasteImage(event, 'comp')" placeholder="경쟁사 소개글, 답변 샘플, 가격표, 베스트 후기 내용을 붙여넣거나 화면 캡처 후 Ctrl+V를 누르세요." class="w-full text-sm border border-slate-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
           <button onclick="analyzeCompetitor()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
             🔍 경쟁사 전략 분석 & 내 채널 역공 문구 생성
           </button>
@@ -421,7 +421,7 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <h3 class="font-bold text-slate-900 text-base">✨ 문의 전환율 극대화 AI 사주 답변기</h3>
-              <p class="text-xs text-slate-500 mt-0.5">질문 본문 + 만세력 캡처 이미지를 최대 5장까지 한 번에 올리면 별표(*) 없는 순수 텍스트 답변을 생성합니다.</p>
+              <p class="text-xs text-slate-500 mt-0.5">어려운 한자 용어 없이 따뜻한 자연 비유와 두괄식 결론, 현실 행동 처방으로 마음을 사로잡는 답변을 작성합니다.</p>
             </div>
             <button type="button" onclick="resetFreeAiAll()" class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 text-xs font-bold whitespace-nowrap">🔄 전체 초기화</button>
           </div>
@@ -473,7 +473,7 @@
               <button type="button" onclick="copyText('freeOutputBox')" class="text-xs px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 font-bold text-blue-700">📋 전체 복사</button>
             </div>
           </div>
-          <textarea id="freeOutputBox" rows="15" oninput="saveDraftState()" placeholder="별표(**)나 특수기호 없이 바로 지식iN·당근에 붙여넣을 수 있는 맞춤형 답변이 출력됩니다. 생성 후 모바일·PC에서 자유롭게 수정 가능합니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
+          <textarea id="freeOutputBox" rows="15" oninput="saveDraftState()" placeholder="별표(**)나 어려운 한자 없이 바로 지식iN·당근에 붙여넣을 수 있는 따뜻한 맞춤형 답변이 출력됩니다. 생성 후 모바일·PC에서 자유롭게 수정 가능합니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 leading-relaxed focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
       </div>
     </section>
@@ -529,12 +529,23 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">내담자 성함 / 호칭</label>
-              <input type="text" id="paidClientName" oninput="saveDraftState()" placeholder="예: 김지현 님" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">내담자 성함 / 닉네임</label>
+              <input type="text" id="paidClientName" oninput="saveDraftState()" placeholder="예: 김지현" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">성별 / 양·음력</label>
               <input type="text" id="paidClientGender" oninput="saveDraftState()" placeholder="예: 여성 / 양력" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">생년월일시</label>
+              <input type="text" id="paidBirthInfo" oninput="saveDraftState()" placeholder="예: 1994년 8월 14일 오전 9시 30분" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">고객 이메일 (PDF 발송용)</label>
+              <input type="email" id="paidClientEmail" oninput="saveDraftState()" placeholder="예: client@naver.com" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
             </div>
           </div>
 
@@ -619,7 +630,7 @@
           <!-- 인쇄 및 PDF 북 출력 대상 영역 -->
           <div id="printReportArea" class="flex-1 border border-slate-200 rounded-xl overflow-hidden bg-white">
             <!-- 프리미엄 네이비·골드 표지 헤더 -->
-          <div class="bg-slate-900 text-amber-100 p-6 sm:p-8 border-b-4 border-amber-500 space-y-3 print-cover-page">
+            <div class="bg-slate-900 text-amber-100 p-6 sm:p-8 border-b-4 border-amber-500 space-y-3 print-cover-page">
               <div class="flex items-center justify-between text-[11px] tracking-widest text-amber-400 font-bold">
                 <span id="reportTierBadge">STANDARD EDITION · 19,000원 종합 감정서</span>
                 <span id="reportBrandRight">30초 사주 노트</span>
@@ -639,6 +650,29 @@
             <!-- 감정서 본문 출력 영역 -->
             <div class="p-6 sm:p-8 bg-white">
               <div id="paidOutputText" contenteditable="true" class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap min-h-[340px] focus:outline-none focus:ring-2 focus:ring-amber-300 rounded-lg p-1">내담자 정보와 만세력 데이터(또는 캡처 이미지)를 입력한 뒤 왼쪽의 [감정서 생성하기] 버튼을 누르면, 선택하신 상품 등급에 맞춘 맞춤형 정밀 감정서가 이곳에 작성됩니다. (생성 후 터치하여 직접 수정할 수 있습니다)</div>
+            </div>
+          </div>
+
+          <!-- 유료 고객 PDF 이메일 발송 도우미 패널 -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-extrabold text-slate-800">📧 유료 고객 PDF 이메일 발송 도우미</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">PDF 저장 시 파일명이 <strong id="previewPdfFileName" class="text-slate-700">내담자_사주풀이_오늘날짜.pdf</strong>로 자동 지정됩니다.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="copyPaidEmailSubject()" class="text-xs px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-slate-700">📋 메일 제목 복사</button>
+                <button type="button" onclick="copyPaidEmailBody()" class="text-xs px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-slate-700">📋 메일 본문 복사</button>
+                <button type="button" onclick="openPaidClientMailApp()" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm">✉️ 메일 앱 바로 열기</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+              <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2">
+                <span class="text-[11px] font-bold text-slate-500 whitespace-nowrap">제목</span>
+                <input type="text" id="paidEmailSubjectInput" class="w-full text-xs text-slate-800 font-medium focus:outline-none" />
+              </div>
+              <textarea id="paidEmailBodyInput" rows="5" class="w-full text-xs bg-white border border-slate-200 rounded-lg p-3 text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
             </div>
           </div>
         </div>
@@ -742,6 +776,7 @@
 
       loadInitialData();
       restoreDraftState();
+      updatePaidEmailDraft();
       setPeriodFilter('thisMonth');
       renderCompetitorTable();
     });
@@ -1400,7 +1435,9 @@
 [일간 및 오행] 일간 ${STEMS_HANGUL[dayStem]}(${STEMS_ELEM[dayStem]}), 오행분포(목${counts['목']} 화${counts['화']} 토${counts['토']} 금${counts['금']} 수${counts['수']}), 부족오행: ${missingElems.length ? missingElems.join(',') : '없음'}
 [대운 흐름(${daeunNum}대운 ${isForward ? '순행' : '역행'})] ${daeunStr}`;
 
-      document.getElementById('msResultContainer').classList.remove('hidden');
+      const resultBox = document.getElementById('msResultContainer');
+      resultBox.classList.remove('hidden');
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       showToast('정밀 만세력 원국이 산출되었습니다.');
     }
 
@@ -1529,9 +1566,7 @@
         if (hasImage) {
           showToast('캡처 이미지가 첨부되었습니다.');
         }
-      } catch (e) {
-        // 모바일 브라우저 기본 텍스트 붙여넣기 방해 방지
-      }
+      } catch (e) {}
     }
 
     function addImageFileToBucket(file, bucketName) {
@@ -1645,10 +1680,12 @@
       document.getElementById('paidClientName').value = '';
       document.getElementById('paidClientGender').value = '';
       document.getElementById('paidBirthInfo').value = '';
+      document.getElementById('paidClientEmail').value = '';
       document.getElementById('paidPartnerInfo').value = '';
       imageBuckets.paid = [];
       renderImagePreview('paid');
       document.getElementById('paidStatusBadge').classList.add('hidden');
+      updatePaidEmailDraft();
       saveDraftState();
       showToast('유료 정밀 감정서 입력과 사진이 모두 초기화되었습니다.');
     }
@@ -1667,9 +1704,7 @@
             return;
           }
         }
-      } catch (e) {
-        // 모바일 브라우저 권한 팝업 차단 시 입력창에 포커스 유도
-      }
+      } catch (e) {}
       el.focus();
       showToast('입력창을 한 번 더 터치해 [붙여넣기]를 눌러주세요.');
     }
@@ -1688,12 +1723,14 @@
     const STORAGE_DRAFTS = 'sajulab_mobile_drafts_v1';
     function saveDraftState() {
       try {
+        updatePaidEmailDraft();
         const drafts = {
           freeInputText: document.getElementById('freeInputText')?.value || '',
           freeOutputBox: document.getElementById('freeOutputBox')?.value || '',
           paidClientName: document.getElementById('paidClientName')?.value || '',
           paidClientGender: document.getElementById('paidClientGender')?.value || '',
           paidBirthInfo: document.getElementById('paidBirthInfo')?.value || '',
+          paidClientEmail: document.getElementById('paidClientEmail')?.value || '',
           paidManseryeokData: document.getElementById('paidManseryeokData')?.value || '',
           paidQuestions: document.getElementById('paidQuestions')?.value || ''
         };
@@ -1711,9 +1748,77 @@
         if (drafts.paidClientName) document.getElementById('paidClientName').value = drafts.paidClientName;
         if (drafts.paidClientGender) document.getElementById('paidClientGender').value = drafts.paidClientGender;
         if (drafts.paidBirthInfo) document.getElementById('paidBirthInfo').value = drafts.paidBirthInfo;
+        if (drafts.paidClientEmail) document.getElementById('paidClientEmail').value = drafts.paidClientEmail;
         if (drafts.paidManseryeokData) document.getElementById('paidManseryeokData').value = drafts.paidManseryeokData;
         if (drafts.paidQuestions) document.getElementById('paidQuestions').value = drafts.paidQuestions;
       } catch (e) {}
+    }
+
+    function getCleanClientBaseName() {
+      const raw = (document.getElementById('paidClientName')?.value || '').trim();
+      const cleaned = raw.replace(/\s*님$/, '').trim();
+      return cleaned || '내담자';
+    }
+
+    function getPaidPdfFileName() {
+      const baseName = getCleanClientBaseName().replace(/[\\/:*?"<>|]/g, '');
+      return `${baseName}_사주풀이_${getTodayStr()}`;
+    }
+
+    function updatePaidEmailDraft() {
+      const subjectEl = document.getElementById('paidEmailSubjectInput');
+      const bodyEl = document.getElementById('paidEmailBodyInput');
+      const previewFileEl = document.getElementById('previewPdfFileName');
+      if (!subjectEl || !bodyEl) return;
+
+      const baseName = getCleanClientBaseName();
+      const pdfFileName = getPaidPdfFileName();
+      const cfg = PAID_TIER_CONFIG[selectedPaidTier] || PAID_TIER_CONFIG['19000'];
+      const { nickname, trustMsg } = getCounselorProfile();
+
+      if (previewFileEl) {
+        previewFileEl.textContent = `${pdfFileName}.pdf`;
+      }
+
+      subjectEl.value = `[${DEFAULT_BRAND_NAME}] ${baseName} 님의 맞춤형 사주 정밀 감정서(${cfg.name}) 전달드립니다.`;
+      bodyEl.value = `안녕하세요, ${baseName} 님. '${nickname}'입니다.
+믿고 소중한 사주 풀이를 맡겨주셔서 진심으로 감사드립니다.
+
+요청하신 [${cfg.name}] 맞춤형 정밀 감정서를 PDF 책자 파일(${pdfFileName}.pdf)로 첨부해 보내드립니다.
+바쁘실 때는 맨 앞의 핵심 요약과 10년 흐름표부터 먼저 살펴보시고, 중요한 결정을 앞두실 때마다 천천히 꺼내어 참고해 주세요.
+
+${trustMsg}
+
+감정서를 읽어보신 뒤 궁금한 점이나 추가로 짚어보고 싶은 부분이 있으시면 언제든 편하게 문의 남겨주세요.
+${baseName} 님의 앞날에 따뜻하고 든든한 흐름이 함께하기를 진심으로 응원하겠습니다.
+
+감사합니다.
+${nickname} 드림`;
+    }
+
+    function copyPaidEmailSubject() {
+      const val = document.getElementById('paidEmailSubjectInput')?.value || '';
+      if (!val.trim()) return;
+      safeCopyToClipboard(val);
+      showToast('이메일 제목이 복사되었습니다.');
+    }
+
+    function copyPaidEmailBody() {
+      const val = document.getElementById('paidEmailBodyInput')?.value || '';
+      if (!val.trim()) return;
+      safeCopyToClipboard(val);
+      showToast('이메일 본문 안내문이 복사되었습니다.');
+    }
+
+    function openPaidClientMailApp() {
+      const toEmail = (document.getElementById('paidClientEmail')?.value || '').trim();
+      const subject = document.getElementById('paidEmailSubjectInput')?.value || '';
+      const body = document.getElementById('paidEmailBodyInput')?.value || '';
+      const pdfFileName = getPaidPdfFileName();
+
+      const mailtoUrl = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      showToast(`메일 작성 창을 엽니다. 방금 저장한 [${pdfFileName}.pdf] 파일을 첨부해 주세요!`);
+      window.location.href = mailtoUrl;
     }
 
     // ==================== 마크다운 기호 100% 제거 정제기 ====================
@@ -1815,22 +1920,25 @@
       outBox.value = '⏳ 사주 원국과 질문 의도를 분석하여 맞춤형 답변을 작성하고 있습니다...';
 
       const channelGuide = freeChannelMode === 'kin'
-        ? `네이버 지식iN 답변 형식 (반드시 아래 4단계의 따뜻하고 풍성한 대화형 흐름을 지키세요):
-1. [진심 어린 공감] 글쓴이의 사연과 고민에 담긴 답답하고 막막한 마음을 먼저 따뜻하게 어루만지며 깊이 공감하는 인사로 시작하세요. (최소 3~4문장 이상 다정하게)
-2. [사주 원국 및 운세 풀이] 딱딱한 요약 나열식이 아니라, 옆에서 조근조근 이야기해 주듯 사주 원국의 기질(일간과 오행의 특징)과 현재 들어온 운의 흐름을 이해하기 쉽게 풀어 설명하세요.
-3. [현실적인 방향 제시] 지금 시기에 마음을 다잡고 실천하면 좋은 방향과 조심해야 할 부분을 부드럽고 명확하게 안내하세요.
-4. [훈훈한 응원 & 상담 연결] 글쓴이의 앞날을 진심으로 응원하는 따뜻하고 훈훈한 격려의 말로 여운을 남긴 뒤, 혼자 해결하기 어려운 세부 월별 흐름이나 구체적인 선택지는 '${nickname}'의 1:1 정밀 사주 노트를 통해 명쾌하게 정리해 드리겠다고 자연스럽게 안내하며 마무리하세요.`
-        : `당근 동네생활 댓글 형식: 이웃에게 다정하고 따뜻하게 건네는 말투로 작성하세요. 먼저 글쓴이의 고민에 진심으로 공감하고 위로한 뒤, 생년월일/만세력 흐름에서 보이는 핵심 풀이를 이해하기 쉽게 풀어주고, 마지막에는 기운을 북돋아 주는 훈훈한 응원 멘트와 함께 더 자세한 풀이가 필요하시면 편하게 채팅 주시라고 안내하세요.`;
+        ? `네이버 지식iN 답변 형식 (반드시 아래 6단계의 따뜻하고 명쾌한 스토리텔링 흐름을 지키세요):
+1. [따뜻한 도입 & 깊이 있는 공감] "보내주신 명식과 사연 기준으로 살펴봤어요."로 부드럽게 시작한 뒤, 질문자가 혼자 마음 쓰며 고민했을 심정을 따뜻하게 어루만지며 공감하세요.
+2. [두괄식 핵심 결론] "결론부터 말씀드리면 ~"으로 시작하여 질문자가 가장 궁금해하는 답을 한 문장으로 먼저 명쾌하게 던져주세요.
+3. [자연 물상 비유로 풀어주는 사주 원국] '을목, 병화, 편관, 자오충' 같은 한자나 전문 용어를 절대 쓰지 마세요! 대신 "이른 봄에 핀 꽃나무인데 주변에 물이 많고 햇볕이 부족한 모습이에요", "한여름 한가운데 뜬 해라서 불 기운이 든든해요"처럼 머릿속에 그림이 그려지는 쉬운 한글 물상 비유로 기질과 인연·운의 흐름을 설명하세요.
+4. [현실 속 갈등/막힘의 결정적 이유] 실제 일상에서 부딪히는 현실적인 말투나 행동 패턴(예: 계획이나 돈 이야기에서 한 사람은 차분히 따지고 한 사람은 답답해 말을 줄이는 모습 등)을 정확히 짚어주세요.
+5. [시기의 흐름 & 지금 당장 해볼 행동] 내년과 내후년(또는 향후 몇 개월)의 흐름을 '준비하기 좋은 때'로 짚어주고, 오늘 당장 실천할 수 있는 구체적인 대화법·행동 처방을 제시하세요.
+6. [훈훈한 격려 & 담백한 마무리] 질문자의 앞날을 진심으로 응원하는 훈훈한 문장으로 마무리한 뒤, 한 줄 띄우고 맨 마지막 줄에 '${nickname}'만 깔끔하게 적으세요.`
+        : `당근 동네생활 댓글 형식: 어려운 한자 용어 없이 부드러운 '~해요'체로 작성하세요. 먼저 질문자의 고민에 깊이 공감하고, 두괄식으로 핵심 결론을 짚어준 뒤, 자연 비유로 사주 흐름과 오늘 해볼 행동을 다정하게 알려주고 훈훈하게 응원하며 '${nickname}'으로 마무리하세요.`;
 
-      const prompt = `당신은 내담자의 마음을 깊이 헤아리고 따뜻한 통찰을 전하는 명리학 상담가 '${nickname}'입니다.
+      const prompt = `당신은 어려운 명리 용어 대신 따뜻한 자연 비유와 명쾌한 현실 처방으로 신뢰받는 상담가 '${nickname}'입니다.
 - 상담 철학: ${trustMsg}
 - 절대 '15년 경력', '몇 년차' 같은 경력 숫자를 쓰지 마세요.
-- 기계적인 요약이나 건조한 보고서 말투를 피하고, 사람이 직접 진심을 담아 써 내려간 것처럼 따뜻하고 공감 능력이 뛰어난 문체로 풍성하게 작성하세요.
+- 문체 규칙: 딱딱한 '~입니다/~습니다' 대신, 옆에서 조근조근 다정하게 이야기해 주는 부드러운 구어체('~해요', '~예요', '~거예요')를 일관되게 사용하세요.
+- 명리 한자 용어(갑을병정, 비겁, 식상, 재성, 관성, 인성, 충, 합 등)를 직접 쓰지 말고, 반드시 자연의 모습(봄날의 꽃나무, 한여름의 태양, 촉촉한 땅, 단단한 바위, 흐르는 강물 등)과 일상 언어로 번역해서 풀어주세요.
 - ${channelGuide}
 
 [출력 형식 엄수 규칙]
 - 절대 마크다운 기호(*, **, #, ###, -, --- 등)를 단 하나도 사용하지 마세요.
-- 문단 구분을 명확히 하여 읽기 편하게 작성하세요.
+- 문단과 문단 사이는 한 줄씩 여유 있게 띄워 모바일에서도 읽기 편하게 작성하세요.
 
 [질문자 입력 내용]
 ${rawText || '(첨부된 만세력 및 질문 캡처 이미지 참조)'}`;
@@ -1841,6 +1949,7 @@ ${rawText || '(첨부된 만세력 및 질문 캡처 이미지 참조)'}`;
         badge.textContent = '✅ AI 맞춤형 답변 완료';
         badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
         badge.classList.remove('hidden');
+        saveDraftState();
         showToast('맞춤형 답변이 생성되었습니다.');
       } catch (err) {
         if (err.message === 'NO_API_KEY') {
@@ -1861,18 +1970,20 @@ ${rawText || '(첨부된 만세력 및 질문 캡처 이미지 참조)'}`;
     }
 
     function buildFallbackFreeAnswer(rawText) {
-      const { nickname, trustMsg } = getCounselorProfile();
-      return `안녕하세요, ${nickname}입니다.
-올려주신 고민을 천천히 살펴보았습니다. 혼자서 방향을 결정하기엔 마음속에 여러 가지 변수가 겹쳐 많이 답답하셨을 텐데요.
+      const { nickname } = getCounselorProfile();
+      return `보내주신 사연 기준으로 살펴봤어요. 혼자서 방향을 결정하기엔 마음속에 여러 가지 생각이 겹쳐 많이 쓰이셨을 것 같아요.
 
-사주 원국과 현재 들어온 운의 흐름을 함께 살펴보면, 지금은 무작정 새로운 판을 크게 벌이기보다는 지금까지 쌓아온 기반을 점검하고 내실을 다져야 하는 시기에 가깝습니다. 특히 조급한 마음으로 주변 말에 휩쓸려 결정하면 오히려 에너지가 분산될 수 있으니 한 템포 숨을 고르시는 것이 좋습니다.
+결론부터 말씀드리면 지금 흐름이 막혀서 끝나는 운은 아니에요. 오히려 그동안 쌓아온 바탕을 정리하고 다음 단계로 넘어가기 위해 속도를 조절하는 구간에 가까워요.
 
-[지금 당장 기억하실 핵심 포인트]
-1. 중요한 결정이나 문서 이동은 감정이 앞서는 날을 피하고 충분히 조건을 비교한 뒤 움직이세요.
-2. 본인의 기운이 살아나는 시기를 정확히 맞추면 같은 노력을 들여도 결과가 훨씬 수월하게 따라옵니다.
+원국을 보면 생각은 깊고 세심하지만 마음을 밖으로 꺼내 표현하는 데 시간이 걸리는 모습이에요. 주변 환경에 물 기운이 많아 고민이 꼬리를 물기 쉬운데, 이럴 때일수록 머릿속 생각만으로는 답이 잘 나오지 않아요.
 
-${trustMsg}
-생년월일시와 함께 현재 가장 고민되시는 선택지 1~2가지를 알려주시면, 앞으로 1년과 대운의 흐름까지 짚어 명쾌하게 정리해 드리겠습니다.`;
+걸리는 부분은 조급함이에요. 한 번에 모든 결론을 내리려 하면 오히려 마음이 지치고 상대나 상황과 부딪히기 쉬워요.
+
+지금 해 보실 일은 큰 결정을 한 번에 묻기보다, 당장 이번 달에 할 수 있는 작은 선택 하나부터 차분히 정리해 보는 거예요. 흐름이 열리는 시기가 다가오고 있으니 너무 조급해하지 않으셔도 돼요.
+
+지금까지 잘 버텨 온 시간 자체가 단단한 바탕이에요. 스스로의 속도를 믿고 한 걸음씩 나아가시면 좋은 결과로 이어질 거예요.
+
+${nickname}`;
     }
 
     // ==================== 4. 유료 정밀 감정서 (3단계 상품) ====================
@@ -1952,6 +2063,7 @@ ${trustMsg}
       document.getElementById('paidGenerateBtn').textContent = `📑 [${cfg.price} ${cfg.name}] 감정서 생성하기`;
       document.getElementById('reportTierBadge').textContent = cfg.badge;
       document.getElementById('reportTocPreview').innerHTML = cfg.toc.map(item => `<div>${item}</div>`).join('');
+      updatePaidEmailDraft();
     }
 
     function togglePartnerBox() {
@@ -2042,13 +2154,15 @@ ${trustMsg}
         extraSections.push(`[부록 1. 사주 원국 + 주역 점괘 크로스 검증 해법] 내담자의 핵심 질문에 대해 사주 원국의 시기적 흐름과 주역 64괘의 현상적 징조를 교차 분석하여, 지금 당장 선택해야 할 방향과 피해야 할 함정을 명쾌하게 정리하세요.`);
       }
       if (usePartner) {
-        extraSections.push(`[부록 2. 상대방 궁합 및 관계 케미 처방전] 상대방 정보(${partnerInfo || '질문 내용에 언급된 상대방'})와 내담자 사주 원국의 오행 조화, 서로 끌리는 이유, 갈등이 생기는 결정적 포인트와 현실적인 관계 유지 처방전을 작성하세요.`);
+        extraSections.push(`[부록 2. 상대방 궁합 및 관계 케미 처방전] 상대방 정보(${partnerInfo || '질문 내용에 언급된 상대방'})와 내담자 사주 원국의 오행 조화(두 사람을 자연 물상으로 비유), 서로 끌리는 이유, 갈등이 생기는 결정적 포인트와 현실적인 관계 유지 처방전을 작성하세요.`);
       }
-      const prompt = `당신은 내담자의 마음을 깊이 헤아리고 따뜻한 통찰을 전하는 명리학 상담가 '${nickname}'입니다.
+
+      const prompt = `당신은 어려운 명리 한자 용어 대신 따뜻한 자연 비유와 명쾌한 현실 처방으로 신뢰받는 상담가 '${nickname}'입니다.
 - 상담 철학: ${trustMsg}
 - 절대 '15년 경력', '몇 년차' 같은 경력 숫자를 쓰지 마세요.
-- 건조한 보고서나 요약 나열식을 피하고, 내담자 한 사람을 위해 정성껏 편지를 쓰듯 따뜻하게 공감하면서도 핵심 시기와 현실적인 대안을 명쾌하게 짚어주는 문체로 작성하세요.
-- 감정서의 시작 부분에는 내담자의 사연과 고민에 깊이 공감하는 따뜻한 인사말을 넣고, 마지막에는 내담자의 앞날을 진심으로 축복하고 응원하는 훈훈한 마무리 편지를 반드시 포함하세요.
+- 문체 규칙: 내담자 한 사람을 위해 옆에서 다정하게 이야기해 주듯 부드러운 구어체('~해요', '~예요', '~거예요')와 따뜻한 경어체를 조화롭게 사용하세요.
+- 명리 한자 용어(편관, 상관, 자오충, 조후 등)를 남발하지 말고, 반드시 자연의 모습(이른 봄의 꽃나무, 한여름의 태양, 촉촉한 대지, 단단한 바위 등)과 일상 언어로 쉽게 풀어서 설명하세요.
+- 감정서의 시작 부분에는 내담자의 사연과 고민에 깊이 공감하는 따뜻한 인사말과 두괄식 핵심 결론을 넣고, 마지막에는 내담자의 앞날을 진심으로 축복하고 응원하는 훈훈한 마무리 편지와 '${nickname}' 서명을 반드시 포함하세요.
 
 ${cfg.promptRule}
 ${extraSections.join('\n')}
@@ -2098,10 +2212,10 @@ ${questions || '전반적인 사주 원국, 올해와 내년 운세, 재물/직�
       const outBox = document.getElementById('compOutputBox');
       outBox.value = '⏳ 경쟁사 강점 및 역공 전략 분석 중...';
 
-      const prompt = `당신은 사주·운세 비즈니스 마케팅 전문가입니다. 아래 경쟁사 프로필 내용과 캡처 이미지를 분석하여 다음 4가지 항목으로 정리해 주세요.
+      const prompt = `당신은 사주·운세 비즈니스 마케팅 전문가입니다. 아래 경쟁사 프로필 또는 답변 샘플과 캡처 이미지를 분석하여 다음 4가지 항목으로 정리해 주세요.
 
-[1. 경쟁사의 핵심 후킹 포인트]
-[2. 가격 및 상품 유도 구조 분석]
+[1. 경쟁사의 핵심 후킹 포인트 및 문체 분석]
+[2. 고객 신뢰를 얻는 설득 구조 분석]
 [3. 내 채널(당근/엑스퍼트/지식iN)에 바로 적용할 벤치마킹 실행안 3가지]
 [4. 경쟁사보다 더 매력적으로 보이게 만드는 내 채널 역공 소개글 초안]
 
@@ -2115,18 +2229,18 @@ ${text || '(첨부 이미지 참조)'}`;
         outBox.value = res;
       } catch (err) {
         outBox.value = `[1. 경쟁사의 핵심 후킹 포인트]
-고객의 막연한 불안을 '구체적인 시기(몇 월)'와 '실행 지침'으로 해소해 준다는 점을 강조하고 있습니다.
+어려운 한자 용어를 완전히 배제하고 자연 비유(꽃나무, 해 등)와 부드러운 구어체(~해요)를 사용하여 내담자가 단번에 이해하고 공감하게 만드는 전략을 사용하고 있습니다.
 
-[2. 가격 및 상품 유도 구조 분석]
-저가 체험 상담이나 할인 쿠폰으로 첫 채팅 문의를 유도한 뒤, 심층 정밀 감정서(고단가 상품)로 업셀링하는 구조입니다.
+[2. 고객 신뢰를 얻는 설득 구조 분석]
+공감 → 두괄식 결론 → 비유적 원인 풀이 → 현실 갈등 패턴 적중 → 당장 실행할 대화법 처방 → 훈훈한 격려 순서로 심리적 저항감을 낮추고 있습니다.
 
 [3. 내 채널 벤치마킹 실행안 3가지]
-1. 프로필 상단에 '답변 속도'와 '구체적 행동 지침 제공' 문구 배치
-2. 신규 단골 전용 첫 상담 할인 쿠폰 세팅
-3. 상담 후 5점 후기 작성 시 다음 달 미니 운세 서비스 제공
+1. 답변에서 한자 명리 용어를 빼고 자연 물상 비유와 일상 대화 패턴으로 번역해 설명하기
+2. 결론을 두 번째 문단에 먼저 제시하여 끝까지 읽게 만들기
+3. 막연한 기다림 대신 오늘 당장 써먹을 현실 행동 1가지를 처방해 주기
 
 [4. 내 채널 역공 소개글 초안]
-뜬구름 잡는 추상적인 풀이는 하지 않습니다. 생년월일시 원국과 대운의 교차점을 분석해 지금 당장 움직여야 할 시기와 피해야 할 선택을 명쾌하게 짚어드립니다.`;
+어려운 한자 풀이 대신, 지금 내 삶에 필요한 핵심만 30초 만에 명쾌하게 짚어드립니다. 원국과 대운의 교차점에서 지금 움직여야 할 시기와 현실적인 해법을 따뜻하게 정리해 드릴게요.`;
       }
     }
 
@@ -2175,11 +2289,20 @@ ${text || '(첨부 이미지 참조)'}`;
         showToast('먼저 [감정서 생성하기] 버튼으로 감정서를 작성해 주세요.');
         return;
       }
-      showToast('인쇄 창에서 대상을 [PDF로 저장]으로 선택하세요.');
+
+      const originalTitle = document.title;
+      const pdfFileName = getPaidPdfFileName();
+      document.title = pdfFileName;
+
+      showToast(`파일명이 [${pdfFileName}.pdf]로 자동 지정됩니다. [PDF로 저장]을 선택하세요.`);
       try {
         window.print();
       } catch (e) {
         showToast('브라우저 우측 상단 메뉴(⋮)에서 [공유 > 인쇄/PDF 저장]을 눌러주세요.');
+      } finally {
+        setTimeout(() => {
+          document.title = originalTitle;
+        }, 1500);
       }
     }
 
@@ -2198,6 +2321,7 @@ ${text || '(첨부 이미지 참조)'}`;
       localStorage.setItem(STORAGE_NICKNAME, nick);
       localStorage.setItem(STORAGE_TRUST_MSG, trust);
       applyCounselorBranding(nick, trust);
+      updatePaidEmailDraft();
 
       const dot = document.getElementById('apiStatusDot');
       if (key) {
