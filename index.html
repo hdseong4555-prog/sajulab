@@ -1908,124 +1908,463 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       a.click();
     }
 
-    // ==================== 5. 채널별 실시간 인기 TOP 5 벤치마킹 ====================
-    const CHANNEL_DIRECT_LINKS = {
-      daangn: {
-        name: '당근 동네생활 · 비즈프로필 운세/사주',
-        btnId: 'btnTop5Daangn',
-        url: 'https://www.daangn.com/kr/local-profile/?category=%EC%9A%B4%EC%84%B8%2F%EC%82%AC%EC%A3%BC',
-        searchBase: 'https://www.daangn.com/kr/search/'
-      },
-      kin: {
-        name: '네이버 지식iN 사주·타로·신점 답변가',
-        btnId: 'btnTop5Kin',
-        url: 'https://kin.naver.com/qna/list.naver?dirId=100402',
-        searchBase: 'https://kin.naver.com/search/list.naver?query='
-      },
-      expert: {
-        name: '네이버 엑스퍼트 운세·사주·타로 클래스',
-        btnId: 'btnTop5Expert',
-        url: 'https://m.expert.naver.com/mobile/expert/category/home?categoryId=100000105',
-        searchBase: 'https://m.expert.naver.com/mobile/expert/search?keyword='
-      }
-    };
-
-    async function fetchDailyTop5(channelKey) {
-      const channelInfo = CHANNEL_DIRECT_LINKS[channelKey];
-
-      const btn = document.getElementById(channelInfo.btnId);
-      const origHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.textContent = '⏳ 오늘의 상위 5개 팀 트렌드 조회 중...';
-
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const counselorName = getCounselorName();
-
-      const prompt = `
-당신은 대한민국 운세·사주·타로 온라인 마케팅 데이터 분석가입니다.
-오늘 날짜(${todayStr}) 기준 '${channelInfo.name}' 분야에서 현재 가장 인기 있고 전환율이 높은 상위 5개 팀(유형별 대표 포지셔닝 1위~5위)의 트렌드를 분석하고, 우리 브랜드 '[30초 사주 노트](상담가: ${counselorName})'가 이를 역공할 수 있는 전략을 아래 JSON 형식으로만 정확히 출력하세요. 마크다운 코드블록(\`\`\`)이나 부가 설명 없이 순수 JSON만 반환하세요.
-
-{
-  "teams": [
-    {
-      "rank": 1,
-      "teamType": "상위 팀 유형 및 대표 컨셉명",
-      "searchKeyword": "해당 플랫폼에서 이 유형을 바로 검색해볼 핵심 키워드 1개",
-      "mainProduct": "주력 상품 및 대표 가격대",
-      "hookStrategy": "고객을 끌어당기는 핵심 후킹 멘트/장치",
-      "weakness": "고객 입장에서 느끼는 아쉬운 빈틈",
-      "counterAttack": "'30초 사주 노트'의 구체적 역공 포인트"
-    }
-  ],
-  "todayHookCopy": "오늘 바로 당근 소식글이나 지식iN 프로필에 복사해 올릴 수 있는 3~4줄짜리 강력한 역공 홍보 문구 (별표 기호 없이 작성)"
-}
-`;
-
-      try {
-        const raw = await callGeminiAPI(prompt, []);
-        const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-        const parsed = JSON.parse(cleaned);
-
-        const cacheData = { date: todayStr, channel: channelKey, data: parsed };
-        localStorage.setItem('saju30_daily_top5', JSON.stringify(cacheData));
-        renderTop5Cards(parsed, channelKey);
-        showToast(`${channelInfo.name} TOP 5 브리핑이 업데이트되었습니다!`);
-      } catch (e) {
-        alert('조회 중 오류가 발생했습니다: ' + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = origHtml;
-      }
-    }
-
-    function renderTop5Cards(parsed, channelKey) {
-      const container = document.getElementById('top5CardsContainer');
-      const info = CHANNEL_DIRECT_LINKS[channelKey] || CHANNEL_DIRECT_LINKS.daangn;
-      const teams = parsed.teams || [];
-      container.innerHTML = teams.map(t => {
-        const kw = encodeURIComponent(t.searchKeyword || '사주풀이');
-        const directSearchUrl = `${info.searchBase}${kw}`;
-        return `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-indigo-900 text-amber-300 text-xs font-black">TOP ${t.rank}</span>
-              <a href="${directSearchUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] px-2 py-0.5 rounded bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold transition">
-                🔗 채널에서 사례 보기 ↗
-              </a>
-            </div>
-            <h4 class="text-sm font-extrabold text-slate-900">${t.teamType}</h4>
-            <div class="text-xs bg-white p-2.5 rounded-xl border border-slate-200 space-y-1">
-              <p><strong class="text-indigo-900">주력 상품:</strong> ${t.mainProduct}</p>
-              <p><strong class="text-slate-700">후킹 전략:</strong> ${t.hookStrategy}</p>
-            </div>
-          </div>
-          <div class="text-xs bg-amber-50/90 border border-amber-200 p-2.5 rounded-xl space-y-1">
-            <p class="text-rose-700"><strong>빈틈:</strong> ${t.weakness}</p>
-            <p class="text-indigo-950 font-semibold"><strong>⚡ 역공 포인트:</strong> ${t.counterAttack}</p>
-          </div>
-        </div>
-      `;
-      }).join('');
-
-      if (parsed.todayHookCopy) {
-        document.getElementById('top5HookText').textContent = parsed.todayHookCopy;
-        document.getElementById('top5ActionBox').classList.remove('hidden');
-      }
-    }
-
-    function restoreSavedTop5() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('saju30_daily_top5') || 'null');
-        if (!saved || !saved.data) return;
-        renderTop5Cards(saved.data, saved.channel || 'daangn');
-      } catch (e) {}
-    }
-
+    // ==================== 5. TOP 5 역공 홍보 문구 복사 ====================
     function copyTop5Hook() {
       const txt = document.getElementById('top5HookText').textContent;
       if (!txt) return;
       navigator.clipboard.writeText(txt).then(() => showToast('오늘의 TOP 5 역공 홍보 문구가 복사되었습니다!'));
+    }
+
+    // ==================== 6. 1080×1080 카드뉴스 4장 세트 렌더링 & 다운로드 ====================
+    let cardNewsTheme = 'navy';
+
+    function setCardNewsTheme(theme) {
+      cardNewsTheme = theme;
+      const navyBtn = document.getElementById('cnThemeNavy');
+      const warmBtn = document.getElementById('cnThemeWarm');
+      if (navyBtn && warmBtn) {
+        if (theme === 'navy') {
+          navyBtn.className = 'px-3 py-1.5 rounded-lg bg-indigo-900 text-white transition';
+          warmBtn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        } else {
+          warmBtn.className = 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 transition';
+          navyBtn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        }
+      }
+      renderAllCardNewsPreviews();
+    }
+
+    function drawCnRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawCardNewsOnCanvas(canvas, cardIndex) {
+      if (!canvas) return;
+      const nick = getCounselorName();
+      const ctx = canvas.getContext('2d');
+      const fontStack = "'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      if (cardNewsTheme === 'navy') {
+        bg.addColorStop(0, '#0b1120');
+        bg.addColorStop(0.55, '#172038');
+        bg.addColorStop(1, '#1e1b4b');
+      } else {
+        bg.addColorStop(0, '#1c1917');
+        bg.addColorStop(0.55, '#292524');
+        bg.addColorStop(1, '#451a03');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(960, 100, 260, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+
+      if (cardIndex === 1) {
+        drawCnRoundRect(ctx, 76, 76, 540, 66, 33);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(114, 109, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `700 27px ${fontStack}`;
+        ctx.fillText('30초 사주 노트 · 비대면 정밀 상담', 138, 93);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.font = `800 26px ${fontStack}`;
+        ctx.fillText('01 / 04', 910, 94);
+
+        drawCnRoundRect(ctx, 76, 265, 100, 10, 5);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 84px ${fontStack}`;
+        ctx.fillText('방문·전화 없이', 76, 310);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('글로 받는 인생 지도', 76, 412);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.86)';
+        ctx.font = `500 34px ${fontStack}`;
+        ctx.fillText('어려운 한자 용어는 100% 빼고,', 76, 550);
+        ctx.fillText('내 삶에 필요한 움직일 타이밍만 짚어드립니다.', 76, 602);
+
+        drawCnRoundRect(ctx, 76, 745, 928, 250, 32);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        drawCnRoundRect(ctx, 118, 792, 148, 48, 14);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 24px ${fontStack}`;
+        ctx.fillText('핵심 혜택', 142, 803);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `800 30px ${fontStack}`;
+        ctx.fillText('어려운 한자 0% · 쉬운 비유 풀이', 286, 800);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('내 인생 흐름 PDF 북 + 맞춤 심층 해설 이메일', 118, 882);
+
+      } else if (cardIndex === 2) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 26px ${fontStack}`;
+        ctx.fillText('HOW IT WORKS · 진행 절차', 76, 76);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('02 / 04', 910, 76);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 64px ${fontStack}`;
+        ctx.fillText('복잡하지 않아요,', 76, 130);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('딱 3단계', 76, 212);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('로 끝납니다', 316, 212);
+
+        drawCnRoundRect(ctx, 76, 335, 928, 175, 28);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        drawCnRoundRect(ctx, 112, 372, 74, 74, 18);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('1', 138, 390);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('채팅으로 생년월일·고민 한 줄 남기기', 214, 374);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `700 28px ${fontStack}`;
+        ctx.fillText('(먼저 핵심 결론을 가볍게 짚어드려요)', 214, 434);
+
+        drawCnRoundRect(ctx, 76, 535, 928, 145, 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawCnRoundRect(ctx, 112, 570, 74, 74, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('2', 138, 588);
+        ctx.fillText('나에게 맞는 구성·일정 확인 후 결제', 214, 588);
+
+        drawCnRoundRect(ctx, 76, 705, 928, 175, 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawCnRoundRect(ctx, 112, 742, 74, 74, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('3', 138, 760);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('[30초 사주 노트]', 214, 744);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('PDF 북 +', 515, 744);
+        ctx.fillText('별도 심층 해설 이메일 발송', 214, 804);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(76, 935);
+        ctx.lineTo(1004, 935);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.font = `600 26px ${fontStack}`;
+        ctx.fillText('100% 비대면 채팅 · 평생 소장 PDF 제공', 76, 962);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 28px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(nick, 1004, 960);
+        ctx.textAlign = 'left';
+
+      } else if (cardIndex === 3) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 25px ${fontStack}`;
+        ctx.fillText('PRICE & COUPON · 프로그램 안내', 76, 68);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('03 / 04', 910, 68);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 54px ${fontStack}`;
+        ctx.fillText('필요한 분석만', 76, 120);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('합리적으로', 415, 120);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('선택하세요', 690, 120);
+
+        drawCnRoundRect(ctx, 68, 215, 944, 305, 32);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 40px ${fontStack}`;
+        ctx.fillText('스탠다드 종합형', 108, 252);
+
+        drawCnRoundRect(ctx, 815, 250, 156, 48, 24);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 25px ${fontStack}`;
+        ctx.fillText('★ BEST', 842, 261);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = `700 27px ${fontStack}`;
+        ctx.fillText('정상가 29,000원 − 단골 쿠폰 10,000원', 108, 314);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `800 32px ${fontStack}`;
+        ctx.fillText('최종 할인가', 108, 384);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 66px ${fontStack}`;
+        ctx.fillText('19,000원', 295, 360);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(108, 445);
+        ctx.lineTo(972, 445);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `700 25px ${fontStack}`;
+        ctx.fillText('(종합 PDF 북 + 12개월 월별 행동 캘린더 + 별도 심층 이메일)', 108, 466);
+
+        const items = [
+          { title: '라이트 핵심형', desc: '맨 앞 3쪽 요약 + 핵심 고민 1가지 해법', price: '9,900원' },
+          { title: '프리미엄 마스터 북', desc: '향후 5년 시간의 지도 + 대운·개운 처방', price: '29,000원' },
+          { title: '2인 궁합 · 자녀 종합', desc: '연인·부부 케미 처방 / 우리 아이 기질·진로', price: '29,000원' }
+        ];
+        items.forEach((it, idx) => {
+          const y = 550 + idx * 155;
+          drawCnRoundRect(ctx, 68, y, 944, 134, 24);
+          ctx.fillStyle = 'rgba(255,255,255,0.07)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `900 30px ${fontStack}`;
+          ctx.fillText(it.title, 104, y + 26);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          ctx.font = `500 24px ${fontStack}`;
+          ctx.fillText(it.desc, 104, y + 74);
+
+          ctx.fillStyle = '#fde68a';
+          ctx.font = `900 36px ${fontStack}`;
+          ctx.textAlign = 'right';
+          ctx.fillText(it.price, 976, y + 46);
+          ctx.textAlign = 'left';
+        });
+
+      } else if (cardIndex === 4) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 25px ${fontStack}`;
+        ctx.fillText('PREVIEW · 실제 결과물 구성', 76, 68);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('04 / 04', 910, 68);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 58px ${fontStack}`;
+        ctx.fillText('공장형 자동 풀이가', 76, 120);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('아닙니다', 580, 120);
+
+        drawCnRoundRect(ctx, 68, 225, 385, 675, 28);
+        const bookGrad = ctx.createLinearGradient(68, 225, 453, 900);
+        bookGrad.addColorStop(0, '#1e1b4b');
+        bookGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = bookGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 19px ${fontStack}`;
+        ctx.fillText('PREMIUM REPORT', 102, 265);
+
+        drawCnRoundRect(ctx, 102, 305, 56, 6, 3);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 44px ${fontStack}`;
+        ctx.fillText('30초', 102, 340);
+        ctx.fillText('사주 노트', 102, 398);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(102, 485);
+        ctx.lineTo(418, 485);
+        ctx.moveTo(102, 745);
+        ctx.lineTo(418, 745);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `700 24px ${fontStack}`;
+        ctx.fillText('《나를 이해하고', 102, 525);
+        ctx.fillText('가장 현명한 선택을', 102, 568);
+        ctx.fillText('준비하는 인생 정밀', 102, 611);
+        ctx.fillText('감정서》', 102, 654);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.font = `700 21px ${fontStack}`;
+        ctx.fillText('소장용 PDF 북', 102, 815);
+
+        drawCnRoundRect(ctx, 345, 808, 74, 38, 8);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 19px ${fontStack}`;
+        ctx.fillText('PDF', 362, 817);
+
+        drawCnRoundRect(ctx, 482, 225, 530, 675, 36);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e1b4b';
+        ctx.font = `900 24px ${fontStack}`;
+        ctx.fillText('📱 별도 심층 해설 이메일', 514, 260);
+
+        const rows = [
+          { t: '1. 맞춤 심층 해설', d: '타고난 기질과 현재 상황 정밀 해석', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
+          { t: '2. 사주·주역·타로 교차 검증', d: '망설이는 선택의 명쾌한 결론', bg: '#fffbeb', bd: '#fde68a', tc: '#78350f' },
+          { t: '3. 월별 행동 캘린더', d: '움직일 달과 쉬어갈 달 콕 집어 안내', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
+          { t: '4. 2027년 새해 흐름', d: '다가오는 한 해 미리 준비할 핵심 포인트', bg: '#eef2ff', bd: '#c7d2fe', tc: '#1e1b4b' }
+        ];
+        rows.forEach((r, idx) => {
+          const ry = 320 + idx * 138;
+          drawCnRoundRect(ctx, 512, ry, 470, 120, 20);
+          ctx.fillStyle = r.bg;
+          ctx.fill();
+          ctx.strokeStyle = r.bd;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = r.tc;
+          ctx.font = `900 24px ${fontStack}`;
+          ctx.fillText(r.t, 534, ry + 22);
+
+          ctx.fillStyle = '#334155';
+          ctx.font = `600 21px ${fontStack}`;
+          ctx.fillText(r.d, 534, ry + 66);
+        });
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(68, 940);
+        ctx.lineTo(1012, 940);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = `700 25px ${fontStack}`;
+        ctx.fillText('지금 채팅으로 생년월일과 고민 한 줄을 남겨주세요', 68, 968);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 28px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(nick, 1012, 965);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function renderAllCardNewsPreviews() {
+      for (let i = 1; i <= 4; i++) {
+        const c = document.getElementById(`cnPreview${i}`);
+        if (c) drawCardNewsOnCanvas(c, i);
+      }
+    }
+
+    function downloadSingleCardNews(idx) {
+      const titles = ['메인썸네일', '진행방식3단계', '가격표단골쿠폰', '결과물미리보기'];
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = 1080;
+      offCanvas.height = 1080;
+      drawCardNewsOnCanvas(offCanvas, idx);
+
+      return new Promise((resolve) => {
+        offCanvas.toBlob(blob => {
+          if (!blob) return resolve();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `30초사주노트_카드뉴스_${idx}장_${titles[idx - 1]}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          showToast(`✅ ${idx}장 (${titles[idx - 1]}) PNG 저장 완료!`);
+          resolve();
+        }, 'image/png', 1.0);
+      });
+    }
+
+    async function downloadAllCardNews() {
+      const btn = document.getElementById('btnDownloadAllCards');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 4장 고화질 이미지 생성 중...';
+      }
+      try {
+        for (let i = 1; i <= 4; i++) {
+          await downloadSingleCardNews(i);
+          await new Promise(r => setTimeout(r, 450));
+        }
+        showToast('🎉 카드뉴스 4장 세트 다운로드가 모두 완료되었습니다!');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>📥</span> 4장 전체 PNG 일괄 다운로드';
+        }
+      }
     }
 
     // ==================== 전체 데이터 백업 ====================
