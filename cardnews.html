@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30초 사주 노트 - 1080×1080 당근·인스타 카드뉴스 4장 세트 제작기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', serif;
+    }
+    /* 실제 1080x1080 캔버스 스케일링 래퍼 */
+    .card-preview-wrapper {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 15px 35px -5px rgba(15, 23, 42, 0.18);
+      background: #0f172a;
+    }
+    .card-1080 {
+      width: 1080px;
+      height: 1080px;
+      transform-origin: top left;
+      position: absolute;
+      top: 0;
+      left: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 컨트롤 바 -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center">30초</span>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight">30초 사주 노트 · 1080×1080 카드뉴스 4장 세트</h1>
+          <p class="text-[11px] text-slate-300">캔바(Canva)처럼 바로 고화질 PNG 이미지로 저장해 당근·블로그·인스타에 올리세요</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700 text-xs font-bold">
+          <button id="theme-navy" onclick="setCardTheme('navy')" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 transition">딥네이비·골드</button>
+          <button id="theme-warm" onclick="setCardTheme('warm')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">웜아이보리·다크</button>
+        </div>
+        <button id="btnDownloadAll" onclick="downloadAllCards()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+          <span>📥</span> 4장 전체 PNG 일괄 다운로드
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 상태 알림 토스트 -->
+  <div id="statusToast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl border border-amber-400/40"></div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs text-slate-600 leading-relaxed">
+        💡 각 카드 하단의 <strong class="text-slate-900">[이 카드 PNG 저장 (1080×1080)]</strong> 버튼을 누르면 당근 비즈프로필 소식·쿠폰·인스타그램에 최적화된 정사각형 고해상도 이미지가 즉시 저장됩니다.
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <label class="font-bold text-slate-700">활동 닉네임 표기:</label>
+        <input type="text" id="brandNickInput" value="30초 사주" oninput="updateNickText()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-800 w-32" />
+      </div>
+    </div>
+
+    <!-- 4장 카드 그리드 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 justify-items-center">
+
+      <!-- ==================== 1장: 메인 썸네일 ==================== -->
+      <div class="w-full max-w-[440px] space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-extrabold text-slate-700">1장 / 4장 · 메인 썸네일 (시선 고정 & 핵심 가치)</span>
+          <button onclick="downloadSingleCard(1)" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold shadow-xs">
+            ⬇️ 1장 PNG 저장
+          </button>
+        </div>
+
+        <div class="card-preview-wrapper" id="wrap-card-1">
+          <div id="card-1" class="card-1080 card-theme-target flex flex-col justify-between p-[76px] relative overflow-hidden" style="background: linear-gradient(155deg, #0b1120 0%, #172038 55%, #1e1b4b 100%); color: #ffffff;">
+            <!-- 배경 장식 원 -->
+            <div style="position:absolute; top:-140px; right:-140px; width:520px; height:520px; border-radius:9999px; border:2px solid rgba(251,191,36,0.18); pointer-events:none;"></div>
+            <div style="position:absolute; bottom:-180px; left:-120px; width:560px; height:560px; border-radius:9999px; background:radial-gradient(circle, rgba(251,191,36,0.12) 0%, transparent 70%); pointer-events:none;"></div>
+
+            <!-- 상단 태그 -->
+            <div class="flex items-center justify-between relative z-10">
+              <div class="inline-flex items-center gap-3 px-6 py-3 rounded-full border" style="background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.45);">
+                <span class="w-3 h-3 rounded-full" style="background:#fbbf24;"></span>
+                <span class="text-[28px] font-bold tracking-tight" style="color:#fde68a;">30초 사주 노트 · 비대면 정밀 상담</span>
+              </div>
+              <span class="text-[26px] font-extrabold tracking-widest opacity-60">01 / 04</span>
+            </div>
+
+            <!-- 메인 카피 -->
+            <div class="space-y-8 relative z-10 my-auto">
+              <div class="w-24 h-2 rounded-full" style="background:#fbbf24;"></div>
+              <h2 class="text-[84px] font-black leading-[1.18] tracking-tight">
+                방문·전화 없이<br/>
+                <span style="color:#fbbf24;">글로 받는 인생 지도</span>
+              </h2>
+              <p class="text-[34px] font-medium leading-[1.5] opacity-85">
+                어려운 한자 용어는 100% 빼고,<br/>
+                내 삶에 필요한 움직일 타이밍만 짚어드립니다.
+              </p>
+            </div>
+
+            <!-- 하단 포인트 박스 -->
+            <div class="rounded-[32px] p-[42px] border relative z-10 space-y-4" style="background: rgba(255,255,255,0.06); border-color: rgba(251,191,36,0.35);">
+              <div class="flex items-center gap-3">
+                <span class="px-4 py-1.5 rounded-xl text-[24px] font-extrabold" style="background:#fbbf24; color:#0f172a;">핵심 혜택</span>
+                <span class="text-[30px] font-extrabold" style="color:#fde68a;">어려운 한자 0% · 쉬운 비유 풀이</span>
+              </div>
+              <div class="text-[34px] font-black tracking-tight">
+                내 인생 흐름 PDF 북 + 맞춤 심층 해설 이메일
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 2장: 진행 방식 ==================== -->
+      <div class="w-full max-w-[440px] space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-extrabold text-slate-700">2장 / 4장 · 진행 방식 (채팅 전환 유도)</span>
+          <button onclick="downloadSingleCard(2)" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold shadow-xs">
+            ⬇️ 2장 PNG 저장
+          </button>
+        </div>
+
+        <div class="card-preview-wrapper" id="wrap-card-2">
+          <div id="card-2" class="card-1080 card-theme-target flex flex-col justify-between p-[76px] relative overflow-hidden" style="background: linear-gradient(155deg, #0b1120 0%, #172038 55%, #1e1b4b 100%); color: #ffffff;">
+            <!-- 상단 헤더 -->
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[26px] font-extrabold tracking-wider" style="color:#fbbf24;">HOW IT WORKS · 진행 절차</span>
+                <span class="text-[26px] font-extrabold tracking-widest opacity-60">02 / 04</span>
+              </div>
+              <h2 class="text-[64px] font-black leading-[1.2] tracking-tight">
+                복잡하지 않아요,<br/>
+                <span style="color:#fbbf24;">딱 3단계</span>로 끝납니다
+              </h2>
+            </div>
+
+            <!-- 3단계 카드 -->
+            <div class="space-y-6 my-auto">
+              <!-- STEP 1 -->
+              <div class="rounded-[28px] p-[36px] border flex items-start gap-6" style="background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.5);">
+                <div class="w-[72px] h-[72px] rounded-2xl flex items-center justify-center text-[34px] font-black shrink-0" style="background:#fbbf24; color:#0f172a;">1</div>
+                <div class="space-y-2">
+                  <div class="text-[36px] font-black leading-snug">채팅으로 생년월일·고민 한 줄 남기기</div>
+                  <div class="text-[28px] font-bold" style="color:#fde68a;">(먼저 핵심 결론을 가볍게 짚어드려요)</div>
+                </div>
+              </div>
+
+              <!-- STEP 2 -->
+              <div class="rounded-[28px] p-[36px] border flex items-center gap-6" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16);">
+                <div class="w-[72px] h-[72px] rounded-2xl flex items-center justify-center text-[34px] font-black shrink-0" style="background: rgba(255,255,255,0.15); color:#ffffff;">2</div>
+                <div class="text-[36px] font-extrabold leading-snug">나에게 맞는 구성·일정 확인 후 결제</div>
+              </div>
+
+              <!-- STEP 3 -->
+              <div class="rounded-[28px] p-[36px] border flex items-start gap-6" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16);">
+                <div class="w-[72px] h-[72px] rounded-2xl flex items-center justify-center text-[34px] font-black shrink-0" style="background: rgba(255,255,255,0.15); color:#ffffff;">3</div>
+                <div class="text-[36px] font-extrabold leading-snug">
+                  <span style="color:#fbbf24;">[30초 사주 노트]</span> PDF 북 +<br/>별도 심층 해설 이메일 발송
+                </div>
+              </div>
+            </div>
+
+            <!-- 하단 바 -->
+            <div class="flex items-center justify-between pt-4 border-t" style="border-color: rgba(255,255,255,0.15);">
+              <span class="text-[26px] font-semibold opacity-80">100% 비대면 채팅 · 평생 소장 PDF 제공</span>
+              <span class="brand-nick-label text-[28px] font-black" style="color:#fbbf24;">30초 사주</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 3장: 가격표 & 단골 쿠폰 앵커링 ==================== -->
+      <div class="w-full max-w-[440px] space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-extrabold text-slate-700">3장 / 4장 · 가격표 & 단골 쿠폰 앵커링</span>
+          <button onclick="downloadSingleCard(3)" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold shadow-xs">
+            ⬇️ 3장 PNG 저장
+          </button>
+        </div>
+
+        <div class="card-preview-wrapper" id="wrap-card-3">
+          <div id="card-3" class="card-1080 card-theme-target flex flex-col justify-between p-[68px] relative overflow-hidden" style="background: linear-gradient(155deg, #0b1120 0%, #172038 55%, #1e1b4b 100%); color: #ffffff;">
+            <!-- 상단 제목 -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[25px] font-extrabold tracking-wider" style="color:#fbbf24;">PRICE & COUPON · 프로그램 안내</span>
+                <span class="text-[25px] font-extrabold tracking-widest opacity-60">03 / 04</span>
+              </div>
+              <h2 class="text-[58px] font-black leading-[1.2] tracking-tight">
+                필요한 분석만 <span style="color:#fbbf24;">합리적으로</span> 선택하세요
+              </h2>
+            </div>
+
+            <!-- 강조 박스 (베스트) -->
+            <div class="rounded-[32px] p-[40px] border-4 relative shadow-xl" style="background: linear-gradient(135deg, rgba(251,191,36,0.22) 0%, rgba(245,158,11,0.12) 100%); border-color: #fbbf24;">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[40px] font-black" style="color:#ffffff;">스탠다드 종합형</span>
+                <span class="px-5 py-1.5 rounded-full text-[25px] font-black" style="background:#fbbf24; color:#0f172a;">★ BEST</span>
+              </div>
+              <div class="text-[28px] font-bold opacity-85 line-through decoration-rose-400">
+                정상가 29,000원 − 단골 쿠폰 10,000원
+              </div>
+              <div class="flex items-baseline gap-3 mt-1">
+                <span class="text-[34px] font-extrabold" style="color:#fde68a;">최종 할인가</span>
+                <span class="text-[68px] font-black leading-none" style="color:#fbbf24;">19,000원</span>
+              </div>
+              <div class="mt-4 pt-3 border-t text-[26px] font-bold" style="border-color: rgba(251,191,36,0.35); color:#fef3c7;">
+                (종합 PDF 북 + 12개월 월별 행동 캘린더 + 별도 심층 이메일)
+              </div>
+            </div>
+
+            <!-- 하단 3단 구성 -->
+            <div class="space-y-3.5">
+              <div class="rounded-2xl px-[32px] py-[24px] border flex items-center justify-between gap-4" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15);">
+                <div>
+                  <div class="text-[30px] font-black">라이트 핵심형</div>
+                  <div class="text-[23px] opacity-80 mt-0.5">맨 앞 3쪽 요약 + 핵심 고민 1가지 해법</div>
+                </div>
+                <div class="text-[36px] font-black shrink-0" style="color:#fde68a;">9,900원</div>
+              </div>
+
+              <div class="rounded-2xl px-[32px] py-[24px] border flex items-center justify-between gap-4" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15);">
+                <div>
+                  <div class="text-[30px] font-black">프리미엄 마스터 북</div>
+                  <div class="text-[23px] opacity-80 mt-0.5">향후 5년 시간의 지도 + 대운·개운 처방</div>
+                </div>
+                <div class="text-[36px] font-black shrink-0" style="color:#fde68a;">29,000원</div>
+              </div>
+
+              <div class="rounded-2xl px-[32px] py-[24px] border flex items-center justify-between gap-4" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15);">
+                <div>
+                  <div class="text-[30px] font-black">2인 궁합 · 자녀 종합</div>
+                  <div class="text-[23px] opacity-80 mt-0.5">연인·부부 케미 처방 / 우리 아이 기질·진로</div>
+                </div>
+                <div class="text-[36px] font-black shrink-0" style="color:#fde68a;">29,000원</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 4장: 결과물 미리보기 ==================== -->
+      <div class="w-full max-w-[440px] space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-extrabold text-slate-700">4장 / 4장 · 결과물 미리보기 (신뢰도 완성)</span>
+          <button onclick="downloadSingleCard(4)" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold shadow-xs">
+            ⬇️ 4장 PNG 저장
+          </button>
+        </div>
+
+        <div class="card-preview-wrapper" id="wrap-card-4">
+          <div id="card-4" class="card-1080 card-theme-target flex flex-col justify-between p-[68px] relative overflow-hidden" style="background: linear-gradient(155deg, #0b1120 0%, #172038 55%, #1e1b4b 100%); color: #ffffff;">
+            <!-- 상단 제목 -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[25px] font-extrabold tracking-wider" style="color:#fbbf24;">PREVIEW · 실제 결과물 구성</span>
+                <span class="text-[25px] font-extrabold tracking-widest opacity-60">04 / 04</span>
+              </div>
+              <h2 class="text-[60px] font-black leading-[1.2] tracking-tight">
+                공장형 자동 풀이가 <span style="color:#fbbf24;">아닙니다</span>
+              </h2>
+            </div>
+
+            <!-- 좌측 PDF 책자 + 우측 스마트폰 요약 4줄 -->
+            <div class="grid grid-cols-12 gap-6 items-stretch my-auto">
+              <!-- 좌측 책자 표지 목업 (5칸) -->
+              <div class="col-span-5 rounded-[28px] p-[34px] border-2 flex flex-col justify-between shadow-2xl relative" style="background: linear-gradient(180deg, #1e1b4b 0%, #090d16 100%); border-color: #fbbf24; color: #ffffff;">
+                <div class="space-y-3">
+                  <div class="text-[18px] font-extrabold tracking-widest" style="color:#fbbf24;">PREMIUM REPORT</div>
+                  <div class="w-12 h-1.5 rounded-full" style="background:#fbbf24;"></div>
+                  <div class="font-serif-kr text-[42px] font-black leading-[1.25] pt-2">
+                    30초<br/>사주 노트
+                  </div>
+                </div>
+
+                <div class="py-4 border-y my-4" style="border-color: rgba(251,191,36,0.35);">
+                  <p class="text-[23px] font-bold leading-[1.45]" style="color:#fef3c7;">
+                    《나를 이해하고 가장 현명한 선택을 준비하는 인생 정밀 감정서》
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <span class="text-[20px] font-bold opacity-75">소장용 PDF 북</span>
+                  <span class="px-3 py-1 rounded text-[18px] font-black" style="background:#fbbf24; color:#0f172a;">PDF</span>
+                </div>
+              </div>
+
+              <!-- 우측 스마트폰 화면 요약 4줄 (7칸) -->
+              <div class="col-span-7 rounded-[36px] p-[28px] border-4 flex flex-col justify-between" style="background: rgba(255,255,255,0.96); border-color: #cbd5e1; color: #0f172a;">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                  <span class="text-[22px] font-black text-indigo-950">📱 별도 심층 해설 이메일</span>
+                  <span class="w-14 h-3 rounded-full bg-slate-300"></span>
+                </div>
+
+                <div class="space-y-3.5 my-auto py-2">
+                  <div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200">
+                    <div class="text-[24px] font-black text-indigo-900">1. 맞춤 심층 해설</div>
+                    <div class="text-[21px] font-semibold text-slate-700 mt-0.5">타고난 기질과 현재 상황 정밀 해석</div>
+                  </div>
+
+                  <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                    <div class="text-[24px] font-black text-amber-900">2. 사주·주역·타로 교차 검증</div>
+                    <div class="text-[21px] font-semibold text-slate-700 mt-0.5">망설이는 선택의 명쾌한 결론</div>
+                  </div>
+
+                  <div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200">
+                    <div class="text-[24px] font-black text-indigo-900">3. 월별 행동 캘린더</div>
+                    <div class="text-[21px] font-semibold text-slate-700 mt-0.5">움직일 달과 쉬어갈 달 콕 집어 안내</div>
+                  </div>
+
+                  <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+                    <div class="text-[24px] font-black text-indigo-950">4. 2027년 새해 흐름</div>
+                    <div class="text-[21px] font-semibold text-slate-700 mt-0.5">다가오는 한 해 미리 준비할 핵심 포인트</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 하단 안내 -->
+            <div class="flex items-center justify-between pt-3 border-t" style="border-color: rgba(255,255,255,0.15);">
+              <span class="text-[25px] font-bold opacity-85">지금 채팅으로 생년월일과 고민 한 줄을 남겨주세요</span>
+              <span class="brand-nick-label text-[28px] font-black" style="color:#fbbf24;">30초 사주</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let currentTheme = 'navy';
+
+    function showToast(msg) {
+      const el = document.getElementById('statusToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // 화면 크기에 맞춰 1080x1080 카드를 정밀 축소 표시
+    function resizeCardPreviews() {
+      for (let i = 1; i <= 4; i++) {
+        const wrap = document.getElementById(`wrap-card-${i}`);
+        const card = document.getElementById(`card-${i}`);
+        if (!wrap || !card) continue;
+        const scale = wrap.clientWidth / 1080;
+        card.style.transform = `scale(${scale})`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', resizeCardPreviews);
+    window.addEventListener('resize', resizeCardPreviews);
+
+    // 닉네임 실시간 반영
+    function updateNickText() {
+      const val = document.getElementById('brandNickInput').value.trim() || '30초 사주';
+      document.querySelectorAll('.brand-nick-label').forEach(el => {
+        el.textContent = val;
+      });
+    }
+
+    // 테마 전환 (딥네이비·골드 / 웜아이보리·다크)
+    function setCardTheme(theme) {
+      currentTheme = theme;
+      const navyBtn = document.getElementById('theme-navy');
+      const warmBtn = document.getElementById('theme-warm');
+      const cards = document.querySelectorAll('.card-theme-target');
+
+      if (theme === 'navy') {
+        navyBtn.className = 'px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 transition';
+        warmBtn.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
+        cards.forEach(c => {
+          c.style.background = 'linear-gradient(155deg, #0b1120 0%, #172038 55%, #1e1b4b 100%)';
+          c.style.color = '#ffffff';
+        });
+      } else {
+        warmBtn.className = 'px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 transition';
+        navyBtn.className = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition';
+        cards.forEach(c => {
+          c.style.background = 'linear-gradient(155deg, #1c1917 0%, #292524 55%, #451a03 100%)';
+          c.style.color = '#fafaf9';
+        });
+      }
+    }
+
+    // 둥근 사각형 그리기 헬퍼
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // 순수 HTML5 Canvas 1080x1080 고화질 PNG 직접 렌더링 (외부 폰트/CORS 멈춤 현상 100% 해결)
+    function renderCardToPngBlob(cardIndex) {
+      const nick = document.getElementById('brandNickInput')?.value.trim() || '30초 사주';
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+      const fontStack = "'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif";
+
+      // 배경 그라데이션
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      if (currentTheme === 'navy') {
+        bg.addColorStop(0, '#0b1120');
+        bg.addColorStop(0.55, '#172038');
+        bg.addColorStop(1, '#1e1b4b');
+      } else {
+        bg.addColorStop(0, '#1c1917');
+        bg.addColorStop(0.55, '#292524');
+        bg.addColorStop(1, '#451a03');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      // 은은한 장식 원
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(960, 100, 260, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.textBaseline = 'top';
+
+      if (cardIndex === 1) {
+        // 상단 태그 배지
+        drawRoundRect(ctx, 76, 76, 540, 66, 33);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(114, 109, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `700 27px ${fontStack}`;
+        ctx.fillText('30초 사주 노트 · 비대면 정밀 상담', 138, 93);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.font = `800 26px ${fontStack}`;
+        ctx.fillText('01 / 04', 910, 94);
+
+        // 골드 바 & 메인 카피
+        drawRoundRect(ctx, 76, 265, 100, 10, 5);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 84px ${fontStack}`;
+        ctx.fillText('방문·전화 없이', 76, 310);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('글로 받는 인생 지도', 76, 412);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.86)';
+        ctx.font = `500 34px ${fontStack}`;
+        ctx.fillText('어려운 한자 용어는 100% 빼고,', 76, 550);
+        ctx.fillText('내 삶에 필요한 움직일 타이밍만 짚어드립니다.', 76, 602);
+
+        // 하단 핵심 혜택 카드
+        drawRoundRect(ctx, 76, 745, 928, 250, 32);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        drawRoundRect(ctx, 118, 792, 148, 48, 14);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 24px ${fontStack}`;
+        ctx.fillText('핵심 혜택', 142, 803);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `800 30px ${fontStack}`;
+        ctx.fillText('어려운 한자 0% · 쉬운 비유 풀이', 286, 800);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('내 인생 흐름 PDF 북 + 맞춤 심층 해설 이메일', 118, 882);
+
+      } else if (cardIndex === 2) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 26px ${fontStack}`;
+        ctx.fillText('HOW IT WORKS · 진행 절차', 76, 76);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('02 / 04', 910, 76);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 64px ${fontStack}`;
+        ctx.fillText('복잡하지 않아요,', 76, 130);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('딱 3단계', 76, 212);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('로 끝납니다', 316, 212);
+
+        // STEP 1
+        drawRoundRect(ctx, 76, 335, 928, 175, 28);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        drawRoundRect(ctx, 112, 372, 74, 74, 18);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('1', 138, 390);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('채팅으로 생년월일·고민 한 줄 남기기', 214, 374);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `700 28px ${fontStack}`;
+        ctx.fillText('(먼저 핵심 결론을 가볍게 짚어드려요)', 214, 434);
+
+        // STEP 2
+        drawRoundRect(ctx, 76, 535, 928, 145, 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawRoundRect(ctx, 112, 570, 74, 74, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('2', 138, 588);
+        ctx.fillText('나에게 맞는 구성·일정 확인 후 결제', 214, 588);
+
+        // STEP 3
+        drawRoundRect(ctx, 76, 705, 928, 175, 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawRoundRect(ctx, 112, 742, 74, 74, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('3', 138, 760);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('[30초 사주 노트]', 214, 744);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('PDF 북 +', 515, 744);
+        ctx.fillText('별도 심층 해설 이메일 발송', 214, 804);
+
+        // 하단 바
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(76, 935);
+        ctx.lineTo(1004, 935);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.font = `600 26px ${fontStack}`;
+        ctx.fillText('100% 비대면 채팅 · 평생 소장 PDF 제공', 76, 962);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 28px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(nick, 1004, 960);
+        ctx.textAlign = 'left';
+
+      } else if (cardIndex === 3) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 25px ${fontStack}`;
+        ctx.fillText('PRICE & COUPON · 프로그램 안내', 76, 68);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('03 / 04', 910, 68);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 54px ${fontStack}`;
+        ctx.fillText('필요한 분석만', 76, 120);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('합리적으로', 415, 120);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('선택하세요', 690, 120);
+
+        // 베스트 강조 박스
+        drawRoundRect(ctx, 68, 215, 944, 305, 32);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 40px ${fontStack}`;
+        ctx.fillText('스탠다드 종합형', 108, 252);
+
+        drawRoundRect(ctx, 815, 250, 156, 48, 24);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 25px ${fontStack}`;
+        ctx.fillText('★ BEST', 842, 261);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = `700 27px ${fontStack}`;
+        ctx.fillText('정상가 29,000원 − 단골 쿠폰 10,000원', 108, 314);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `800 32px ${fontStack}`;
+        ctx.fillText('최종 할인가', 108, 384);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 66px ${fontStack}`;
+        ctx.fillText('19,000원', 295, 360);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(108, 445);
+        ctx.lineTo(972, 445);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `700 25px ${fontStack}`;
+        ctx.fillText('(종합 PDF 북 + 12개월 월별 행동 캘린더 + 별도 심층 이메일)', 108, 466);
+
+        // 하단 3단 상품 리스트
+        const items = [
+          { title: '라이트 핵심형', desc: '맨 앞 3쪽 요약 + 핵심 고민 1가지 해법', price: '9,900원' },
+          { title: '프리미엄 마스터 북', desc: '향후 5년 시간의 지도 + 대운·개운 처방', price: '29,000원' },
+          { title: '2인 궁합 · 자녀 종합', desc: '연인·부부 케미 처방 / 우리 아이 기질·진로', price: '29,000원' }
+        ];
+        items.forEach((it, idx) => {
+          const y = 550 + idx * 155;
+          drawRoundRect(ctx, 68, y, 944, 134, 24);
+          ctx.fillStyle = 'rgba(255,255,255,0.07)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `900 30px ${fontStack}`;
+          ctx.fillText(it.title, 104, y + 26);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          ctx.font = `500 24px ${fontStack}`;
+          ctx.fillText(it.desc, 104, y + 74);
+
+          ctx.fillStyle = '#fde68a';
+          ctx.font = `900 36px ${fontStack}`;
+          ctx.textAlign = 'right';
+          ctx.fillText(it.price, 976, y + 46);
+          ctx.textAlign = 'left';
+        });
+
+      } else if (cardIndex === 4) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 25px ${fontStack}`;
+        ctx.fillText('PREVIEW · 실제 결과물 구성', 76, 68);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('04 / 04', 910, 68);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 58px ${fontStack}`;
+        ctx.fillText('공장형 자동 풀이가', 76, 120);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('아닙니다', 580, 120);
+
+        // 좌측 PDF 책자 표지 목업
+        drawRoundRect(ctx, 68, 225, 385, 675, 28);
+        const bookGrad = ctx.createLinearGradient(68, 225, 453, 900);
+        bookGrad.addColorStop(0, '#1e1b4b');
+        bookGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = bookGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 19px ${fontStack}`;
+        ctx.fillText('PREMIUM REPORT', 102, 265);
+
+        drawRoundRect(ctx, 102, 305, 56, 6, 3);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 44px ${fontStack}`;
+        ctx.fillText('30초', 102, 340);
+        ctx.fillText('사주 노트', 102, 398);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(102, 485);
+        ctx.lineTo(418, 485);
+        ctx.moveTo(102, 745);
+        ctx.lineTo(418, 745);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `700 24px ${fontStack}`;
+        ctx.fillText('《나를 이해하고', 102, 525);
+        ctx.fillText('가장 현명한 선택을', 102, 568);
+        ctx.fillText('준비하는 인생 정밀', 102, 611);
+        ctx.fillText('감정서》', 102, 654);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.font = `700 21px ${fontStack}`;
+        ctx.fillText('소장용 PDF 북', 102, 815);
+
+        drawRoundRect(ctx, 345, 808, 74, 38, 8);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 19px ${fontStack}`;
+        ctx.fillText('PDF', 362, 817);
+
+        // 우측 스마트폰 화면 요약 4줄
+        drawRoundRect(ctx, 482, 225, 530, 675, 36);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e1b4b';
+        ctx.font = `900 24px ${fontStack}`;
+        ctx.fillText('📱 별도 심층 해설 이메일', 514, 260);
+
+        const rows = [
+          { t: '1. 맞춤 심층 해설', d: '타고난 기질과 현재 상황 정밀 해석', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
+          { t: '2. 사주·주역·타로 교차 검증', d: '망설이는 선택의 명쾌한 결론', bg: '#fffbeb', bd: '#fde68a', tc: '#78350f' },
+          { t: '3. 월별 행동 캘린더', d: '움직일 달과 쉬어갈 달 콕 집어 안내', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
+          { t: '4. 2027년 새해 흐름', d: '다가오는 한 해 미리 준비할 핵심 포인트', bg: '#eef2ff', bd: '#c7d2fe', tc: '#1e1b4b' }
+        ];
+        rows.forEach((r, idx) => {
+          const ry = 320 + idx * 138;
+          drawRoundRect(ctx, 512, ry, 470, 120, 20);
+          ctx.fillStyle = r.bg;
+          ctx.fill();
+          ctx.strokeStyle = r.bd;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = r.tc;
+          ctx.font = `900 24px ${fontStack}`;
+          ctx.fillText(r.t, 534, ry + 22);
+
+          ctx.fillStyle = '#334155';
+          ctx.font = `600 21px ${fontStack}`;
+          ctx.fillText(r.d, 534, ry + 66);
+        });
+
+        // 하단 바
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(68, 940);
+        ctx.lineTo(1012, 940);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = `700 25px ${fontStack}`;
+        ctx.fillText('지금 채팅으로 생년월일과 고민 한 줄을 남겨주세요', 68, 968);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 28px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(nick, 1012, 965);
+        ctx.textAlign = 'left';
+      }
+
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error('PNG 생성 실패'));
+        }, 'image/png', 1.0);
+      });
+    }
+
+    async function downloadSingleCard(idx) {
+      const titles = ['메인썸네일', '진행방식3단계', '가격표단골쿠폰', '결과물미리보기'];
+      try {
+        const blob = await renderCardToPngBlob(idx);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `30초사주노트_카드뉴스_${idx}장_${titles[idx - 1]}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(`✅ ${idx}장 (${titles[idx - 1]}) PNG 저장 완료!`);
+      } catch (e) {
+        showToast('이미지 저장 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function downloadAllCards() {
+      const btn = document.getElementById('btnDownloadAll');
+      btn.disabled = true;
+      btn.textContent = '⏳ 4장 고화질 이미지 생성 중...';
+      try {
+        for (let i = 1; i <= 4; i++) {
+          await downloadSingleCard(i);
+          await new Promise(r => setTimeout(r, 500));
+        }
+        showToast('🎉 카드뉴스 4장 세트 다운로드가 모두 완료되었습니다!');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>📥</span> 4장 전체 PNG 일괄 다운로드';
+      }
+    }
+  </script>
+</body>
+</html>
