@@ -1514,35 +1514,42 @@
       const parts = [{ text: promptText }];
       (imagesArray || []).forEach(img => {
         parts.push({
-          inline_data: {
-            mime_type: img.mimeType,
+          inlineData: {
+            mimeType: img.mimeType,
             data: img.base64
           }
         });
       });
 
-      const models = ['gemini-3.8-flash', 'gemini-3-flash-preview'];
+      const models = ['gemini-3-flash-preview', 'gemini-2.5-flash'];
       let lastError = null;
 
       for (const model of models) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts }]
-            })
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            lastError = data?.error?.message || `HTTP ${res.status}`;
-            continue;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts }]
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              lastError = data?.error?.message || `HTTP ${res.status}`;
+              if (res.status === 429) {
+                await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+                continue;
+              }
+              break;
+            }
+            const output = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (output) return cleanMarkdown(output);
+          } catch (err) {
+            lastError = err.message;
+            await new Promise(r => setTimeout(r, 800));
           }
-          const output = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (output) return cleanMarkdown(output);
-        } catch (err) {
-          lastError = err.message;
         }
       }
       throw new Error(lastError || 'API 호출 실패');
@@ -1564,10 +1571,11 @@
 
     async function generateFreeSajuAnswer() {
       const rawText = document.getElementById('freeInputText').value.trim();
-      const imgs = imageBuckets.free;
+      const imgs = imageBuckets.free || [];
 
       if (!rawText && imgs.length === 0) {
         showToast('질문 글이나 캡처 이미지를 먼저 입력해 주세요.');
+        document.getElementById('freeInputText').focus();
         return;
       }
 
@@ -1579,6 +1587,7 @@
       btn.disabled = true;
       btn.textContent = '⏳ 맞춤형 답변 생성 중...';
       badge.classList.add('hidden');
+      outBox.value = '⏳ 사주 원국과 질문 의도를 분석하여 맞춤형 답변을 작성하고 있습니다...';
 
       const channelGuide = freeChannelMode === 'kin'
         ? '네이버 지식iN 답변 형식: 첫 2줄에서 질문자의 현재 마음과 고민에 깊이 공감하고, 사주 원국의 핵심 흐름(일간과 현재 운의 작용)을 알기 쉽게 짚어준 뒤, 당장 피해야 할 행동 1가지와 실천할 방향 1가지를 제시하세요. 마지막 문단에서는 혼자 고민하기 어려운 세부 시기(월별 흐름)나 구체적 선택은 1:1 정밀 상담을 통해 명쾌하게 정리해 드린다고 자연스럽게 안내하며 상담가 닉네임을 밝히세요.'
@@ -1602,8 +1611,16 @@ ${rawText || '(첨부된 만세력 및 질문 캡처 이미지 참조)'}`;
         badge.textContent = '✅ AI 맞춤형 답변 완료';
         badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
         badge.classList.remove('hidden');
+        showToast('맞춤형 답변이 생성되었습니다.');
       } catch (err) {
-        badge.textContent = err.message === 'NO_API_KEY' ? '⚠️ 상단 API 키 설정 필요' : `⚠️ ${err.message}`;
+        if (err.message === 'NO_API_KEY') {
+          badge.textContent = '⚠️ 상단 API 키 설정 필요 (기본 초안 출력됨)';
+          showToast('상단 [API 키 · 닉네임 설정]에서 Google API 키를 입력해 주세요.');
+          openApiModal();
+        } else {
+          badge.textContent = `⚠️ ${err.message}`;
+          showToast('API 응답 오류로 기본 답변 초안을 표시합니다.');
+        }
         badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
         badge.classList.remove('hidden');
         outBox.value = cleanMarkdown(buildFallbackFreeAnswer(rawText));
