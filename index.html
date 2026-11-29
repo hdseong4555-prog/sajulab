@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사주랩 (SajuLab) - 통합 사주 운영 & AI 답변·정밀 감정서 시스템</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    .tab-active {
+      color: #2563eb;
+      border-bottom: 2px solid #2563eb;
+      font-weight: 700;
+    }
+    .tab-inactive {
+      color: #64748b;
+      border-bottom: 2px solid transparent;
+      font-weight: 500;
+    }
+    .tab-inactive:hover {
+      color: #334155;
+    }
+    .editable-cell:hover {
+      background-color: #f1f5f9;
+      cursor: pointer;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printReportArea, #printReportArea * {
+        visibility: visible;
+      }
+      #printReportArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 0;
+        background: white;
+        color: #111827;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .print-cover-page {
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-extrabold text-sm">사주</div>
+            <span class="font-extrabold text-lg text-slate-900 tracking-tight">사주랩 <span class="text-xs font-medium text-blue-600">SajuLab</span></span>
+          </div>
+
+          <nav class="flex items-center gap-1 sm:gap-3 text-sm overflow-x-auto">
+            <button id="tab-btn-journal" onclick="switchTab('journal')" class="tab-active px-2.5 py-2.5 flex items-center gap-1.5 whitespace-nowrap">
+              <span>📋</span> 일지
+            </button>
+            <button id="tab-btn-manseryeok" onclick="switchTab('manseryeok')" class="tab-inactive px-2.5 py-2.5 flex items-center gap-1.5 whitespace-nowrap">
+              <span>🧭</span> 만세력 <span class="text-[10px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold">정밀계산</span>
+            </button>
+            <button id="tab-btn-competitor" onclick="switchTab('competitor')" class="tab-inactive px-2.5 py-2.5 flex items-center gap-1.5 whitespace-nowrap">
+              <span>👥</span> 경쟁사 추적
+            </button>
+            <button id="tab-btn-freeai" onclick="switchTab('freeai')" class="tab-inactive px-2.5 py-2.5 flex items-center gap-1.5 whitespace-nowrap">
+              <span>✨</span> AI 사주 답변기 <span class="text-[10px] bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-bold">유입용</span>
+            </button>
+            <button id="tab-btn-paidai" onclick="switchTab('paidai')" class="tab-inactive px-2.5 py-2.5 flex items-center gap-1.5 whitespace-nowrap">
+              <span>📜</span> 유료 정밀 감정서 <span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">3단계 상품</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openApiModal()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-1.5">
+            <span>🔑</span> API 키 설정 <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+          <button onclick="exportAllBackup()" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium">
+            💾 백업
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== 1. 일지 탭 ==================== -->
+    <section id="section-journal" class="space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 mr-1">📅 기간</span>
+            <button onclick="setPeriodFilter('thisMonth')" data-filter="thisMonth" class="filter-btn bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">이번 달</button>
+            <button onclick="setPeriodFilter('lastMonth')" data-filter="lastMonth" class="filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg">지난 달</button>
+            <button onclick="setPeriodFilter('last7')" data-filter="last7" class="filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg">최근 7일</button>
+            <button onclick="setPeriodFilter('last30')" data-filter="last30" class="filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg">최근 30일</button>
+            <button onclick="setPeriodFilter('all')" data-filter="all" class="filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg">전체</button>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-slate-500 font-medium">직접 지정</span>
+            <input type="date" id="startDateInput" onchange="applyCustomDateFilter()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700" />
+            <span class="text-slate-400">~</span>
+            <input type="date" id="endDateInput" onchange="applyCustomDateFilter()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700" />
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-5 text-sm">
+            <div>주문: <strong id="sumOrders" class="text-slate-900">0</strong></div>
+            <div>매출: <strong id="sumRevenue" class="text-blue-600">0원</strong></div>
+            <div>광고비: <strong id="sumAdCost" class="text-red-500">0원</strong></div>
+            <div>순수익: <strong id="sumProfit" class="text-emerald-600">0원</strong></div>
+            <div>채팅: <strong id="sumChats" class="text-slate-900">0</strong></div>
+            <div>ROAS: <strong id="sumRoas" class="text-indigo-600">0%</strong></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="downloadJournalCSV()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5">
+              <span>📥</span> 엑셀 다운로드
+            </button>
+            <input type="date" id="newLogDate" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700" />
+            <button onclick="addJournalRow()" class="text-xs font-bold px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white">
+              + 일지 추가
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse min-w-[920px]">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold">
+              <th class="py-3 px-4">날짜</th>
+              <th class="py-3 px-3 text-right">주문</th>
+              <th class="py-3 px-3 text-right">매출(원)</th>
+              <th class="py-3 px-3 text-right">광고비(원)</th>
+              <th class="py-3 px-3 text-right">순수익</th>
+              <th class="py-3 px-3 text-right">채팅</th>
+              <th class="py-3 px-3 text-right">후기</th>
+              <th class="py-3 px-3 text-right">단골</th>
+              <th class="py-3 px-3 text-right">신규</th>
+              <th class="py-3 px-3 text-right">재구매</th>
+              <th class="py-3 px-3 text-right">클릭</th>
+              <th class="py-3 px-3 text-center">삭제</th>
+            </tr>
+          </thead>
+          <tbody id="journalTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <p class="text-xs text-slate-400">💡 표 안의 숫자(주문, 매출, 광고비, 채팅, 단골 등)를 클릭하면 바로 수정되며 순수익이 자동 계산됩니다.</p>
+    </section>
+
+    <!-- ==================== 1.5 정밀 만세력 계산기 탭 ==================== -->
+    <section id="section-manseryeok" class="hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">🧭 정밀 만세력 원국 & 대운 계산기</h3>
+            <p class="text-xs text-slate-500 mt-0.5">24절기 천문 절입시각, 음력·윤달 변환, 동경 127.5도(-30분) 표준시 보정을 반영하여 정확한 사주팔자를 산출합니다.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg cursor-pointer">
+            <input type="checkbox" id="msKstOffset" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+            <span>한국 표준시(-30분) 보정 적용</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">내담자 성함</label>
+            <input type="text" id="msName" placeholder="예: 김지현" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">성별</label>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-lg text-xs font-bold">
+              <button type="button" id="msGenderF" onclick="setMsGender('여성')" class="py-1.5 rounded-md bg-white text-indigo-600 shadow-sm">여성</button>
+              <button type="button" id="msGenderM" onclick="setMsGender('남성')" class="py-1.5 rounded-md text-slate-600">남성</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">양력 / 음력 구분</label>
+            <select id="msCalendarType" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2.5 bg-white">
+              <option value="solar">양력</option>
+              <option value="lunar">음력 (평달)</option>
+              <option value="lunarLeap">음력 (윤달)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">생년월일</label>
+            <input type="date" id="msBirthDate" value="1994-08-14" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2.5" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-600">태어난 시간</label>
+              <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer">
+                <input type="checkbox" id="msUnknownTime" onchange="toggleMsTimeInput()" class="rounded" />
+                <span>시간 모름</span>
+              </label>
+            </div>
+            <input type="time" id="msBirthTime" value="09:30" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2.5" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <button onclick="calculateManseryeok()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+            🔮 만세력 원국 산출하기
+          </button>
+        </div>
+      </div>
+
+      <div id="msResultContainer" class="hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 id="msResultTitle" class="font-extrabold text-slate-900 text-base">사주 원국 명식표</h4>
+                <span id="msSolarLunarBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold"></span>
+                <span id="msJeolgiBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold"></span>
+              </div>
+              <p id="msSubMeta" class="text-xs text-slate-500"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="copyManseryeokSummary()" class="text-xs px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">
+                📋 명식 텍스트 복사
+              </button>
+              <button onclick="sendManseryeokToPaidReport()" class="text-xs px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-sm">
+                📑 이 만세력으로 유료 정밀 감정서 바로 작성 →
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7 overflow-x-auto">
+              <table class="w-full text-center border-collapse border border-slate-200 rounded-xl overflow-hidden text-xs">
+                <thead>
+                  <tr class="bg-slate-800 text-white font-bold">
+                    <th class="py-2.5 px-2 w-20 border-r border-slate-700">구분</th>
+                    <th class="py-2.5 px-3 border-r border-slate-700">시주 (말년/자식)</th>
+                    <th class="py-2.5 px-3 border-r border-slate-700 bg-indigo-900">일주 (나/배우자)</th>
+                    <th class="py-2.5 px-3 border-r border-slate-700">월주 (청년/사회)</th>
+                    <th class="py-2.5 px-3">년주 (초년/조상)</th>
+                  </tr>
+                </thead>
+                <tbody id="msPillarTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+
+            <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h5 class="font-bold text-slate-800 text-xs">☯️ 오행 분포 및 일간 신강/신약 요약</h5>
+                <span id="msDayMasterBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700"></span>
+              </div>
+              <div id="msElementBars" class="space-y-2.5"></div>
+              <p id="msElementNote" class="text-[11px] text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <div class="flex items-center justify-between">
+              <h5 class="font-bold text-slate-800 text-xs">🌊 10년 대운(大運) 흐름표</h5>
+              <span id="msDaeunDirBadge" class="text-[11px] font-semibold text-slate-500"></span>
+            </div>
+            <div id="msDaeunGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 경쟁사 추적 탭 ==================== -->
+    <section id="section-competitor" class="hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs font-bold text-slate-600">🔍 경쟁사 채널 탐색 바로가기</div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+            <a href="https://www.daangn.com/kr/business-profiles/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-orange-50 text-orange-700 font-semibold hover:bg-orange-100">당근 비즈프로필 ↗</a>
+            <button onclick="copyUrl('https://www.daangn.com/kr/business-profiles/')" class="px-2 py-1.5 bg-white text-slate-500 hover:bg-slate-50 border-l border-slate-200">복사</button>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+            <a href="https://expert.naver.com/expert/category/home?categoryId=10000014" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100">네이버 엑스퍼트 사주 ↗</a>
+            <button onclick="copyUrl('https://expert.naver.com/expert/category/home?categoryId=10000014')" class="px-2 py-1.5 bg-white text-slate-500 hover:bg-slate-50 border-l border-slate-200">복사</button>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+            <a href="https://kmong.com/category/701" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-amber-50 text-amber-800 font-semibold hover:bg-amber-100">크몽 운세/사주 ↗</a>
+            <button onclick="copyUrl('https://kmong.com/category/701')" class="px-2 py-1.5 bg-white text-slate-500 hover:bg-slate-50 border-l border-slate-200">복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">🎯 AI 경쟁사 벤치마킹 분석기</h3>
+            <p class="text-xs text-slate-500 mt-0.5">경쟁사 프로필 캡처(Ctrl+V) 또는 소개글·상품설명을 붙여넣으면 핵심 후킹 전략과 역공 홍보문구를 추출합니다.</p>
+          </div>
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-blue-600 cursor-pointer hover:underline">
+              📷 프로필 캡처 첨부 (최대 5장)
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event, 'comp')" />
+            </label>
+            <button onclick="clearImages('comp')" class="text-xs text-slate-400 hover:text-slate-600">사진 비우기</button>
+          </div>
+          <div id="compImagePreview" class="flex flex-wrap gap-2"></div>
+          <textarea id="compInputText" rows="5" onpaste="handlePasteImage(event, 'comp')" placeholder="경쟁사 소개글, 가격표, 베스트 후기 내용을 붙여넣거나 화면 캡처 후 Ctrl+V를 누르세요." class="w-full text-sm border border-slate-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <button onclick="analyzeCompetitor()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
+            🔍 경쟁사 전략 분석 & 내 채널 역공 문구 생성
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-900 text-base">📊 벤치마킹 분석 결과</h3>
+            <button onclick="copyText('compOutputBox')" class="text-xs px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50 font-medium">복사하기</button>
+          </div>
+          <textarea id="compOutputBox" readonly rows="11" placeholder="경쟁사 분석 결과와 바로 써먹을 수 있는 역공 소개글 초안이 여기에 표시됩니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-slate-800 leading-relaxed focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <h3 class="font-bold text-slate-900 text-base">📈 경쟁사 단골·후기 증감 추이 기록</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+          <input type="date" id="compDate" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <select id="compPlatform" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2">
+            <option value="당근">당근</option>
+            <option value="엑스퍼트">엑스퍼트</option>
+            <option value="크몽">크몽</option>
+          </select>
+          <input type="text" id="compName" placeholder="업체명 (예: 하남 별빛사주)" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <input type="number" id="compRegulars" placeholder="단골 수" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <input type="number" id="compReviews" placeholder="후기 수" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+          <input type="number" id="compPrice" placeholder="대표 상품가(원)" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2" />
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="compNote" placeholder="특이사항 / 이벤트 (예: 단골 맺기 시 5천원 할인 쿠폰)" class="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2" />
+          <button onclick="addCompetitorRow()" class="text-xs font-bold px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap">+ 추적 추가</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 font-bold">
+                <th class="py-2.5 px-3">날짜</th>
+                <th class="py-2.5 px-3">플랫폼</th>
+                <th class="py-2.5 px-3">업체명</th>
+                <th class="py-2.5 px-3">단골 수 (증감)</th>
+                <th class="py-2.5 px-3">후기 수 (증감)</th>
+                <th class="py-2.5 px-3">대표가</th>
+                <th class="py-2.5 px-3">특이사항</th>
+                <th class="py-2.5 px-3 text-center">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="competitorTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. AI 사주 답변기 (유입용) 탭 ==================== -->
+    <section id="section-freeai" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">질문 찾기 바로가기</span>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+            <a href="https://kin.naver.com/qna/list.naver?dirId=030101" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700">지식iN 사주풀이 최신 질문 ↗</a>
+            <button onclick="copyUrl('https://kin.naver.com/qna/list.naver?dirId=030101')" class="px-2 py-1.5 bg-white text-slate-500 border-l border-slate-200">복사</button>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+            <a href="https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9D%B4%EC%A7%81" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700">이직/신년운세 미답변 ↗</a>
+            <button onclick="copyUrl('https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9D%B4%EC%A7%81')" class="px-2 py-1.5 bg-white text-slate-500 border-l border-slate-200">복사</button>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden">
+            <a href="https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9E%AC%ED%9A%8C" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700">연애/재회 미답변 ↗</a>
+            <button onclick="copyUrl('https://kin.naver.com/search/noAnswerList.naver?query=%EC%82%AC%EC%A3%BC%20%EC%9E%AC%ED%9A%8C')" class="px-2 py-1.5 bg-white text-slate-500 border-l border-slate-200">복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">✨ 문의 전환율 극대화 AI 사주 답변기</h3>
+            <p class="text-xs text-slate-500 mt-0.5">질문 본문 + 만세력 캡처 이미지를 최대 5장까지 한 번에 올리면 별표(*) 없는 순수 텍스트 답변을 생성합니다.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+            <button id="mode-kin" onclick="setFreeChannelMode('kin')" class="py-2 rounded-lg bg-white text-blue-600 shadow-sm">네이버 지식iN 답변형</button>
+            <button id="mode-daangn" onclick="setFreeChannelMode('daangn')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900">당근 동네생활 댓글형</button>
+          </div>
+
+          <div class="border border-dashed border-blue-300 bg-blue-50/40 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label class="font-bold text-blue-700 cursor-pointer hover:underline flex items-center gap-1">
+                <span>🖼️</span> 사진 여러 장 선택 또는 입력창에서 Ctrl+V (최대 5장)
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event, 'free')" />
+              </label>
+              <button onclick="clearImages('free')" class="text-slate-400 hover:text-red-500">전체 삭제</button>
+            </div>
+            <div id="freeImagePreview" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <textarea id="freeInputText" rows="7" onpaste="handlePasteImage(event, 'free')" placeholder="여기에 지식iN/당근 질문 글을 붙여넣거나, 캡처한 화면(질문 + 만세력표)을 Ctrl+V로 연달아 붙여넣으세요." class="w-full text-sm border border-slate-300 rounded-xl p-3.5 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+
+          <button id="freeGenerateBtn" onclick="generateFreeSajuAnswer()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm">
+            🪄 전환율 높은 답변 생성하기
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-slate-900 text-base">생성된 순수 텍스트 답변</h3>
+              <span id="freeStatusBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold"></span>
+            </div>
+            <button onclick="copyText('freeOutputBox')" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">📋 전체 복사하기</button>
+          </div>
+          <textarea id="freeOutputBox" readonly rows="15" placeholder="별표(**)나 특수기호 없이 바로 지식iN·당근에 붙여넣을 수 있는 맞춤형 답변이 출력됩니다." class="flex-1 w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800 leading-relaxed focus:outline-none"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 유료 정밀 감정서 (3단계 상품) 탭 ==================== -->
+    <section id="section-paidai" class="hidden space-y-5">
+      <!-- 3단계 상품 안내 & 첫 응대 멘트 바 -->
+      <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-xs font-extrabold text-amber-900">💬 유료 상담 3단계 상품 안내 & 결제 유도 멘트 (복사해서 채팅방 전송)</div>
+          <p class="text-xs text-amber-800">① 라이트 핵심형(19,000원: 한쪽요약+10년연표+질문2개) ② 스탠다드 종합형(29,000원: 기질+직업/재물/연애+12개월 캘린더) ③ 프리미엄 마스터북(39,000원: 5년 시간지도+인생대운+개운법 PDF책자)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyPriceMenuScript()" class="text-xs font-bold px-3 py-2 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 whitespace-nowrap">
+            📋 3단계 가격표 멘트 복사
+          </button>
+          <button onclick="copyWelcomeScript()" class="text-xs font-bold px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white whitespace-nowrap">
+            📋 결제 후 정보요청 복사
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 좌측: 유료 상품 단계 선택 및 내담자 정보 입력 -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">📜 유료 상담 상품 단계 & 내담자 입력</h3>
+            <p class="text-xs text-slate-500 mt-0.5">결제된 상품 등급(19,000원 / 29,000원 / 39,000원)을 선택하면 그 구성에 맞춰 감정서를 작성합니다.</p>
+          </div>
+
+          <!-- 3단계 상품 선택 카드 -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="tier-btn-19000" onclick="selectPaidTier('19000')" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-amber-400 transition">
+              <div class="text-[10px] font-bold text-slate-500">입문·핵심</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">19,000원</div>
+              <div class="text-[10px] text-slate-600 mt-1 leading-tight">맨 앞 3쪽 요약<br>(요약·연표·질문2)</div>
+            </button>
+            <button type="button" id="tier-btn-29000" onclick="selectPaidTier('29000')" class="p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50/60 text-left relative transition">
+              <span class="absolute -top-2 right-1.5 bg-amber-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">BEST</span>
+              <div class="text-[10px] font-bold text-amber-800">주력·종합</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">29,000원</div>
+              <div class="text-[10px] text-slate-700 mt-1 leading-tight">3쪽 요약 + 1~2장<br>+ 12개월 캘린더</div>
+            </button>
+            <button type="button" id="tier-btn-39000" onclick="selectPaidTier('39000')" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-amber-400 transition">
+              <div class="text-[10px] font-bold text-indigo-700">프리미엄 북</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">39,000원</div>
+              <div class="text-[10px] text-slate-600 mt-1 leading-tight">3쪽 요약 + 1~4장<br>풀코스 + 표지 PDF</div>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">내담자 성함/닉네임</label>
+              <input type="text" id="paidClientName" placeholder="예: 김지현 님" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">성별 / 양·음력</label>
+              <input type="text" id="paidClientGender" placeholder="예: 여성 / 양력" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">생년월일시</label>
+            <input type="text" id="paidBirthInfo" placeholder="예: 1994년 8월 14일 오전 9시 30분 (출생시간 모름 등)" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-indigo-700 mb-1">🧭 만세력 원국 & 대운 데이터 (자동 연동 또는 직접 입력)</label>
+            <textarea id="paidManseryeokData" rows="3" placeholder="만세력 탭에서 [유료 정밀 감정서 바로 작성]을 누르면 정확한 사주 8글자, 십성, 오행, 대운 흐름이 이곳에 자동 입력됩니다." class="w-full text-xs bg-indigo-50/40 border border-indigo-200 rounded-lg p-2.5 text-slate-800 leading-relaxed focus:outline-none"></textarea>
+          </div>
+
+          <div class="border border-dashed border-amber-300 bg-amber-50/30 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label class="font-bold text-amber-800 cursor-pointer hover:underline">
+                🖼️ 만세력 원국·대운 캡처 첨부 (Ctrl+V 가능, 최대 5장)
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event, 'paid')" />
+              </label>
+              <button onclick="clearImages('paid')" class="text-slate-400 hover:text-red-500">비우기</button>
+            </div>
+            <div id="paidImagePreview" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">내담자 핵심 고민 & 질문 (2~4가지)</label>
+            <textarea id="paidQuestions" rows="4" onpaste="handlePasteImage(event, 'paid')" placeholder="1. 올해 하반기 이직운과 적합한 직무 방향&#10;2. 현재 만나는 사람과의 궁합 및 결혼 시기&#10;3. 향후 3년 재물운 흐름과 주의할 점" class="w-full text-xs border border-slate-300 rounded-xl p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+          </div>
+
+          <button id="paidGenerateBtn" onclick="generatePaidReport()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm">
+            📑 [29,000원 스탠다드 종합형] 감정서 생성하기
+          </button>
+        </div>
+
+        <!-- 우측: 생성된 유료 정밀 감정서 & PDF 북 출력 -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-slate-900 text-base">생성된 맞춤형 정밀 감정서</h3>
+              <span id="paidStatusBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="copyText('paidOutputText')" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 font-semibold text-slate-700">📋 텍스트 복사</button>
+              <button onclick="window.print()" class="text-xs px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold">🖨️ PDF 북 / 인쇄 저장</button>
+            </div>
+          </div>
+
+          <!-- 인쇄 및 PDF 북 출력 대상 영역 -->
+          <div id="printReportArea" class="flex-1 border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <!-- 프리미엄 네이비·골드 표지 헤더 -->
+            <div class="print-cover-page bg-slate-900 text-amber-100 p-6 sm:p-8 border-b-4 border-amber-500 space-y-3">
+              <div class="flex items-center justify-between text-[11px] tracking-widest text-amber-400 font-bold">
+                <span id="reportTierBadge">STANDARD EDITION · 29,000원 종합 감정서</span>
+                <span>SAJULAB CONSULTING</span>
+              </div>
+              <h2 id="reportTitleHeader" class="text-2xl font-extrabold text-white tracking-tight">맞춤형 사주 명리 정밀 감정서</h2>
+              <p id="reportClientMeta" class="text-xs text-slate-300">사주랩(SajuLab) 명리상담실 · 바쁘면 맨 앞 세 쪽 요약부터 읽어주세요</p>
+              <div id="reportTocPreview" class="pt-3 border-t border-slate-700/80 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] text-amber-200/90">
+                <div>• 맨 앞: 한 쪽 요약</div>
+                <div>• 맨 앞: 향후 10년 연표</div>
+                <div>• 맨 앞: 물으신 것에 답합니다</div>
+                <div>• 1장: 나는 어떤 사람인가</div>
+                <div>• 2장: 직업·재물·인연 흐름</div>
+                <div>• 3장: 12개월 행동 캘린더</div>
+              </div>
+            </div>
+
+            <!-- 본문 영역 -->
+            <div class="p-6 bg-slate-50/40">
+              <div id="paidOutputText" class="text-sm text-slate-800 leading-7 whitespace-pre-wrap min-h-[360px]">좌측에서 상품 등급(19,000원 / 29,000원 / 39,000원)을 선택하고 내담자 정보를 입력한 뒤 생성 버튼을 누르세요.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- API 키 설정 모달 -->
+  <div id="apiModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-base">🔑 Google AI Studio API 키 설정</h3>
+        <button onclick="closeApiModal()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Google AI Studio에서 발급받은 API 키(<code class="bg-slate-100 px-1 rounded">AIzaSy...</code>)를 입력하면 캡처 이미지(만세력) 판독 및 고품질 사주 풀이가 무제한 작동합니다. 키는 현재 브라우저에만 안전하게 저장됩니다.
+      </p>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeApiModal()" class="text-xs px-4 py-2 rounded-lg border border-slate-300 text-slate-600">취소</button>
+        <button onclick="saveApiKey()" class="text-xs font-bold px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 알림 토스트 -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg z-50"></div>
+
+  <script>
+    // ==================== 전역 상태 및 초기화 ====================
+    const STORAGE_LOGS = 'sajulab_daily_logs_v2';
+    const STORAGE_COMPS = 'sajulab_competitors_v2';
+    const STORAGE_API_KEY = 'sajulab_gemini_api_key';
+
+    let dailyLogs = [];
+    let competitors = [];
+    let currentFilter = 'thisMonth';
+    let freeChannelMode = 'kin';
+    let selectedPaidTier = '29000';
+
+    const imageBuckets = {
+      free: [],
+      paid: [],
+      comp: []
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = getTodayStr();
+      document.getElementById('newLogDate').value = today;
+      document.getElementById('compDate').value = today;
+
+      const savedKey = localStorage.getItem(STORAGE_API_KEY);
+      if (savedKey) {
+        document.getElementById('apiKeyInput').value = savedKey;
+        document.getElementById('apiStatusDot').classList.replace('bg-amber-400', 'bg-emerald-500');
+      }
+
+      loadInitialData();
+      setPeriodFilter('thisMonth');
+      renderCompetitorTable();
+    });
+
+    function loadInitialData() {
+      const rawLogs = localStorage.getItem(STORAGE_LOGS);
+      if (rawLogs) {
+        dailyLogs = JSON.parse(rawLogs);
+      } else {
+        const y = new Date().getFullYear();
+        const m = String(new Date().getMonth() + 1).padStart(2, '0');
+        dailyLogs = [
+          { id: 1, date: `${y}-${m}-27`, orders: 2, revenue: 60000, adCost: 24000, chats: 10, reviews: 2, regulars: 5, newCust: 2, repeatCust: 0, clicks: 48 },
+          { id: 2, date: `${y}-${m}-26`, orders: 1, revenue: 30000, adCost: 15000, chats: 4, reviews: 1, regulars: 2, newCust: 1, repeatCust: 0, clicks: 31 }
+        ];
+        saveLogs();
+      }
+
+      const rawComps = localStorage.getItem(STORAGE_COMPS);
+      if (rawComps) {
+        competitors = JSON.parse(rawComps);
+      } else {
+        competitors = [
+          { id: 101, date: '2026-11-25', platform: '당근', name: '하남 별빛사주타로', regulars: 134, reviews: 59, price: 30000, note: '단골 맺기 쿠폰 발행 시작' },
+          { id: 102, date: '2026-11-28', platform: '당근', name: '하남 별빛사주타로', regulars: 148, reviews: 64, price: 30000, note: '단골 맺기 시 신년운세 5천원 할인 쿠폰 발행 중' },
+          { id: 103, date: '2026-11-27', platform: '엑스퍼트', name: '청담 명리상담소', regulars: 412, reviews: 318, price: 45000, note: '지식iN 채택률 상위권, PDF 정밀 감정서 제공 강조' }
+        ];
+        saveComps();
+      }
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_LOGS, JSON.stringify(dailyLogs));
+    }
+    function saveComps() {
+      localStorage.setItem(STORAGE_COMPS, JSON.stringify(competitors));
+    }
+
+    // ==================== 탭 전환 ====================
+    function switchTab(tabName) {
+      const tabs = ['journal', 'manseryeok', 'competitor', 'freeai', 'paidai'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          btn.classList.remove('tab-inactive');
+          btn.classList.add('tab-active');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('tab-active');
+          btn.classList.add('tab-inactive');
+        }
+      });
+    }
+
+    // ==================== 1. 일지 탭 로직 ====================
+    function setPeriodFilter(type) {
+      currentFilter = type;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === type) {
+          btn.className = 'filter-btn bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg';
+        } else {
+          btn.className = 'filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg';
+        }
+      });
+
+      const now = new Date();
+      let start = '';
+      let end = getTodayStr();
+
+      if (type === 'thisMonth') {
+        start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        end = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+      } else if (type === 'lastMonth') {
+        const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        start = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-01`;
+        const lastDay = new Date(prev.getFullYear(), prev.getMonth() + 1, 0).getDate();
+        end = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+      } else if (type === 'last7') {
+        const d7 = new Date(now);
+        d7.setDate(now.getDate() - 6);
+        start = d7.toISOString().split('T')[0];
+      } else if (type === 'last30') {
+        const d30 = new Date(now);
+        d30.setDate(now.getDate() - 29);
+        start = d30.toISOString().split('T')[0];
+      } else if (type === 'all') {
+        start = '2020-01-01';
+        end = '2099-12-31';
+      }
+
+      document.getElementById('startDateInput').value = start;
+      document.getElementById('endDateInput').value = end;
+      renderJournalTable();
+    }
+
+    function applyCustomDateFilter() {
+      currentFilter = 'custom';
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.className = 'filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg';
+      });
+      renderJournalTable();
+    }
+
+    function getFilteredLogs() {
+      const start = document.getElementById('startDateInput').value || '2000-01-01';
+      const end = document.getElementById('endDateInput').value || '2099-12-31';
+      return dailyLogs
+        .filter(item => item.date >= start && item.date <= end)
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function formatDateKorean(dateStr) {
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d)) return dateStr;
+      return `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+    }
+
+    function renderJournalTable() {
+      const filtered = getFilteredLogs();
+      const tbody = document.getElementById('journalTableBody');
+      tbody.innerHTML = '';
+
+      let totOrders = 0, totRev = 0, totAd = 0, totChats = 0;
+
+      filtered.forEach(row => {
+        const profit = (Number(row.revenue) || 0) - (Number(row.adCost) || 0);
+        totOrders += Number(row.orders) || 0;
+        totRev += Number(row.revenue) || 0;
+        totAd += Number(row.adCost) || 0;
+        totChats += Number(row.chats) || 0;
+
+        const profitColor = profit > 0 ? 'text-emerald-600 bg-emerald-50/40' : (profit < 0 ? 'text-red-500 bg-red-50/40' : 'text-emerald-600 bg-emerald-50/20');
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/60';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-semibold text-slate-800 whitespace-nowrap">${formatDateKorean(row.date)}</td>
+          ${renderEditableTd(row.id, 'orders', row.orders, '')}
+          ${renderEditableTd(row.id, 'revenue', row.revenue, '원')}
+          ${renderEditableTd(row.id, 'adCost', row.adCost, '원')}
+          <td class="py-3 px-3 text-right font-bold ${profitColor} whitespace-nowrap">${profit.toLocaleString()}원</td>
+          ${renderEditableTd(row.id, 'chats', row.chats, '')}
+          ${renderEditableTd(row.id, 'reviews', row.reviews, '')}
+          ${renderEditableTd(row.id, 'regulars', row.regulars, '')}
+          ${renderEditableTd(row.id, 'newCust', row.newCust, '')}
+          ${renderEditableTd(row.id, 'repeatCust', row.repeatCust, '')}
+          ${renderEditableTd(row.id, 'clicks', row.clicks, '')}
+          <td class="py-3 px-3 text-center">
+            <button onclick="deleteJournalRow(${row.id})" class="text-slate-400 hover:text-red-500 text-xs">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const totProfit = totRev - totAd;
+      const roas = totAd > 0 ? Math.round((totRev / totAd) * 100) : 0;
+
+      document.getElementById('sumOrders').textContent = totOrders.toLocaleString();
+      document.getElementById('sumRevenue').textContent = totRev.toLocaleString() + '원';
+      document.getElementById('sumAdCost').textContent = totAd.toLocaleString() + '원';
+      const profitEl = document.getElementById('sumProfit');
+      profitEl.textContent = totProfit.toLocaleString() + '원';
+      profitEl.className = totProfit >= 0 ? 'text-emerald-600' : 'text-red-500';
+      document.getElementById('sumChats').textContent = totChats.toLocaleString();
+      document.getElementById('sumRoas').textContent = roas.toLocaleString() + '%';
+    }
+
+    function renderEditableTd(id, field, val, suffix) {
+      const displayVal = (Number(val) || 0).toLocaleString() + suffix;
+      return `<td onclick="editCell(this, ${id}, '${field}', ${Number(val) || 0})" class="editable-cell py-3 px-3 text-right text-slate-700 whitespace-nowrap">${displayVal}</td>`;
+    }
+
+    function editCell(td, id, field, currentVal) {
+      if (td.querySelector('input')) return;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.value = currentVal;
+      input.className = 'w-24 text-right text-sm border-2 border-blue-500 rounded px-1.5 py-0.5 bg-white focus:outline-none';
+      td.innerHTML = '';
+      td.appendChild(input);
+      input.focus();
+      input.select();
+
+      const commit = () => {
+        const newVal = Number(input.value) || 0;
+        const target = dailyLogs.find(r => r.id === id);
+        if (target) {
+          target[field] = newVal;
+          saveLogs();
+        }
+        renderJournalTable();
+      };
+
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') input.blur();
+        if (e.key === 'Escape') renderJournalTable();
+      });
+    }
+
+    function addJournalRow() {
+      const dateVal = document.getElementById('newLogDate').value || getTodayStr();
+      dailyLogs.unshift({
+        id: Date.now(),
+        date: dateVal,
+        orders: 0,
+        revenue: 0,
+        adCost: 0,
+        chats: 0,
+        reviews: 0,
+        regulars: 0,
+        newCust: 0,
+        repeatCust: 0,
+        clicks: 0
+      });
+      saveLogs();
+      renderJournalTable();
+      showToast('새 일지 행이 추가되었습니다.');
+    }
+
+    function deleteJournalRow(id) {
+      dailyLogs = dailyLogs.filter(r => r.id !== id);
+      saveLogs();
+      renderJournalTable();
+      showToast('일지 기록이 삭제되었습니다.');
+    }
+
+    function downloadJournalCSV() {
+      const rows = getFilteredLogs();
+      let csv = '\uFEFF날짜,주문,매출,광고비,순수익,채팅,후기,단골,신규,재구매,클릭\n';
+      rows.forEach(r => {
+        const profit = (Number(r.revenue) || 0) - (Number(r.adCost) || 0);
+        csv += `${r.date},${r.orders},${r.revenue},${r.adCost},${profit},${r.chats},${r.reviews},${r.regulars},${r.newCust},${r.repeatCust},${r.clicks}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `사주랩_운영일지_${getTodayStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== 1.5 정밀 만세력 계산 엔진 ====================
+    const STEMS_HANJA = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+    const STEMS_HANGUL = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
+    const STEMS_ELEM = ['목', '목', '화', '화', '토', '토', '금', '금', '수', '수'];
+    const STEMS_YINYANG = [1, -1, 1, -1, 1, -1, 1, -1, 1, -1];
+
+    const BRANCHES_HANJA = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+    const BRANCHES_HANGUL = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
+    const BRANCHES_ANIMAL = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
+    const BRANCHES_ELEM = ['수', '토', '목', '목', '토', '화', '화', '토', '금', '금', '토', '수'];
+    const BRANCH_MAIN_STEM = [9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8];
+    const HIDDEN_STEMS_TEXT = [
+      '임·계', '계·신·기', '무·병·갑', '갑·을', '을·계·무', '무·경·병',
+      '병·기·정', '정·을·기', '무·임·경', '경·신', '신·정·무', '무·갑·임'
+    ];
+
+    const TWELVE_STAGES_NAMES = ['장생', '목욕', '관대', '건록', '제왕', '쇠', '병', '사', '묘', '절', '태', '양'];
+    const STAGE_START_BRANCH = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3];
+
+    const JEOLGI_NAMES = [
+      '소한', '입춘', '경칩', '청명', '입하', '망종',
+      '소서', '입추', '백로', '한로', '입동', '대설'
+    ];
+    const JEOLGI_LONGITUDES = [285, 315, 345, 15, 45, 75, 105, 135, 165, 195, 225, 255];
+
+    let msGender = '여성';
+    let lastComputedManseryeokText = '';
+
+    function setMsGender(g) {
+      msGender = g;
+      document.getElementById('msGenderF').className = g === '여성'
+        ? 'py-1.5 rounded-md bg-white text-indigo-600 shadow-sm'
+        : 'py-1.5 rounded-md text-slate-600';
+      document.getElementById('msGenderM').className = g === '남성'
+        ? 'py-1.5 rounded-md bg-white text-indigo-600 shadow-sm'
+        : 'py-1.5 rounded-md text-slate-600';
+    }
+
+    function toggleMsTimeInput() {
+      const unknown = document.getElementById('msUnknownTime').checked;
+      const timeInput = document.getElementById('msBirthTime');
+      timeInput.disabled = unknown;
+      timeInput.classList.toggle('opacity-40', unknown);
+    }
+
+    function getElementColorClass(elem) {
+      if (elem === '목') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (elem === '화') return 'bg-red-50 text-red-700 border-red-200';
+      if (elem === '토') return 'bg-amber-50 text-amber-800 border-amber-200';
+      if (elem === '금') return 'bg-slate-100 text-slate-800 border-slate-300';
+      return 'bg-blue-50 text-blue-800 border-blue-200';
+    }
+
+    function getTenGod(dayStemIdx, targetStemIdx) {
+      const dayElem = Math.floor(dayStemIdx / 2);
+      const tgtElem = Math.floor(targetStemIdx / 2);
+      const samePolarity = STEMS_YINYANG[dayStemIdx] === STEMS_YINYANG[targetStemIdx];
+      const diff = (tgtElem - dayElem + 5) % 5;
+      if (diff === 0) return samePolarity ? '비견' : '겁재';
+      if (diff === 1) return samePolarity ? '식신' : '상관';
+      if (diff === 2) return samePolarity ? '편재' : '정재';
+      if (diff === 3) return samePolarity ? '편관' : '정관';
+      return samePolarity ? '편인' : '정인';
+    }
+
+    function getTwelveStage(dayStemIdx, branchIdx) {
+      const isYang = STEMS_YINYANG[dayStemIdx] === 1;
+      const start = STAGE_START_BRANCH[dayStemIdx];
+      const offset = isYang ? (branchIdx - start + 12) % 12 : (start - branchIdx + 12) % 12;
+      return TWELVE_STAGES_NAMES[offset];
+    }
+
+    function dateToJDN(year, month, day, hourFloat = 0) {
+      let y = year;
+      let m = month;
+      if (m <= 2) { y -= 1; m += 12; }
+      const A = Math.floor(y / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + (hourFloat / 24) + B - 1524.5;
+    }
+
+    function jdnToKSTDate(jdn) {
+      const ms = (jdn - 2440587.5) * 86400000 + (9 * 3600000);
+      const d = new Date(ms);
+      return {
+        year: d.getUTCFullYear(),
+        month: d.getUTCMonth() + 1,
+        day: d.getUTCDate(),
+        hour: d.getUTCHours(),
+        minute: d.getUTCMinutes(),
+        dateObj: d
+      };
+    }
+
+    function getSolarLongitude(jdn) {
+      const T = (jdn - 2451545.0) / 36525.0;
+      const L0 = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360;
+      const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * Math.PI / 180;
+      const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+              + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+              + 0.000289 * Math.sin(3 * M);
+      const omega = (125.04 - 1934.136 * T) * Math.PI / 180;
+      let lambda = L0 + C - 0.00569 - 0.00478 * Math.sin(omega);
+      lambda = ((lambda % 360) + 360) % 360;
+      return lambda;
+    }
+
+    function findSolarTermJDN(year, monthIndex) {
+      const targetLon = JEOLGI_LONGITUDES[monthIndex];
+      const approxMonth = monthIndex + 1;
+      let jdn = dateToJDN(year, approxMonth, 6, 0);
+      for (let i = 0; i < 18; i++) {
+        const lon = getSolarLongitude(jdn);
+        let diff = targetLon - lon;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        jdn += diff / 0.985647;
+      }
+      return jdn;
+    }
+
+    function convertLunarToSolar(lunarYear, lunarMonth, lunarDay, isLeap) {
+      try {
+        const fmt = new Intl.DateTimeFormat('en-US-u-ca-chinese', {
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric'
+        });
+        const start = new Date(Date.UTC(lunarYear, lunarMonth - 1, 1));
+        for (let offset = -10; offset <= 75; offset++) {
+          const cand = new Date(start.getTime() + offset * 86400000);
+          const parts = fmt.formatToParts(cand);
+          const mPart = parts.find(p => p.type === 'month')?.value || '';
+          const dPart = Number(parts.find(p => p.type === 'day')?.value || 0);
+          const candIsLeap = mPart.includes('bis');
+          const candMonth = Number(mPart.replace(/\D/g, ''));
+          if (candMonth === lunarMonth && dPart === lunarDay && candIsLeap === isLeap) {
+            return {
+              year: cand.getUTCFullYear(),
+              month: cand.getUTCMonth() + 1,
+              day: cand.getUTCDate()
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('음력 변환 폴백:', e);
+      }
+      return null;
+    }
+
+    function calculateManseryeok() {
+      const name = document.getElementById('msName').value.trim() || '내담자';
+      const calType = document.getElementById('msCalendarType').value;
+      const dateVal = document.getElementById('msBirthDate').value;
+      const unknownTime = document.getElementById('msUnknownTime').checked;
+      const timeVal = document.getElementById('msBirthTime').value || '12:00';
+      const useKstOffset = document.getElementById('msKstOffset').checked;
+
+      if (!dateVal) {
+        showToast('생년월일을 입력해 주세요.');
+        return;
+      }
+
+      let [inY, inM, inD] = dateVal.split('-').map(Number);
+      let solarY = inY, solarM = inM, solarD = inD;
+      let lunarNote = '';
+
+      if (calType === 'lunar' || calType === 'lunarLeap') {
+        const converted = convertLunarToSolar(inY, inM, inD, calType === 'lunarLeap');
+        if (!converted) {
+          showToast('해당 음력 날짜(또는 윤달)를 찾을 수 없습니다. 날짜를 확인해 주세요.');
+          return;
+        }
+        solarY = converted.year;
+        solarM = converted.month;
+        solarD = converted.day;
+        lunarNote = `음력 ${inY}.${inM}.${inD}${calType === 'lunarLeap' ? '(윤달)' : ''} → `;
+      }
+
+      let [hh, mm] = unknownTime ? [12, 0] : timeVal.split(':').map(Number);
+      let adjH = hh;
+      let adjM = mm;
+      let adjDayShift = 0;
+
+      if (!unknownTime && useKstOffset) {
+        adjM -= 30;
+        if (adjM < 0) {
+          adjM += 60;
+          adjH -= 1;
+          if (adjH < 0) {
+            adjH += 24;
+            adjDayShift = -1;
+          }
+        }
+      }
+
+      const baseDate = new Date(Date.UTC(solarY, solarM - 1, solarD + adjDayShift));
+      const effY = baseDate.getUTCFullYear();
+      const effM = baseDate.getUTCMonth() + 1;
+      const effD = baseDate.getUTCDate();
+
+      const kstHourFloat = adjH + (adjM / 60);
+      const birthJDN = dateToJDN(effY, effM, effD, kstHourFloat - 9);
+
+      const ipchunJDN = findSolarTermJDN(effY, 1);
+      const sajuYear = birthJDN < ipchunJDN ? effY - 1 : effY;
+      const yearStem = ((sajuYear - 4) % 10 + 10) % 10;
+      const yearBranch = ((sajuYear - 4) % 12 + 12) % 12;
+
+      const jeolgiList = [];
+      jeolgiList.push({ name: '대설', jdn: findSolarTermJDN(effY - 1, 11), branch: 0 });
+      const monthBranches = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0];
+      for (let i = 0; i < 12; i++) {
+        jeolgiList.push({
+          name: JEOLGI_NAMES[i],
+          jdn: findSolarTermJDN(effY, i),
+          branch: monthBranches[i]
+        });
+      }
+      jeolgiList.push({ name: '소한', jdn: findSolarTermJDN(effY + 1, 0), branch: 1 });
+
+      let currentJeolgi = jeolgiList[0];
+      let nextJeolgi = jeolgiList[1];
+      for (let i = 0; i < jeolgiList.length - 1; i++) {
+        if (birthJDN >= jeolgiList[i].jdn && birthJDN < jeolgiList[i + 1].jdn) {
+          currentJeolgi = jeolgiList[i];
+          nextJeolgi = jeolgiList[i + 1];
+          break;
+        }
+      }
+
+      const monthBranch = currentJeolgi.branch;
+      const inMonthStartStem = ((yearStem % 5) * 2 + 2) % 10;
+      const monthOffsetFromIn = (monthBranch - 2 + 12) % 12;
+      const monthStem = (inMonthStartStem + monthOffsetFromIn) % 10;
+
+      let dayCalcDate = new Date(Date.UTC(effY, effM - 1, effD));
+      if (!unknownTime && adjH >= 23) {
+        dayCalcDate = new Date(Date.UTC(effY, effM - 1, effD + 1));
+      }
+      const noonJDN = Math.floor(dateToJDN(dayCalcDate.getUTCFullYear(), dayCalcDate.getUTCMonth() + 1, dayCalcDate.getUTCDate(), 12));
+      const sexagenaryDay = ((noonJDN + 49) % 60 + 60) % 60;
+      const dayStem = sexagenaryDay % 10;
+      const dayBranch = sexagenaryDay % 12;
+
+      let hourStem = null;
+      let hourBranch = null;
+      if (!unknownTime) {
+        hourBranch = Math.floor(((adjH + 1) % 24) / 2);
+        const jaHourStartStem = (dayStem % 5) * 2;
+        hourStem = (jaHourStartStem + hourBranch) % 10;
+      }
+
+      const isYangYear = STEMS_YINYANG[yearStem] === 1;
+      const isMale = msGender === '남성';
+      const isForward = (isYangYear && isMale) || (!isYangYear && !isMale);
+
+      const diffDays = isForward
+        ? (nextJeolgi.jdn - birthJDN)
+        : (birthJDN - currentJeolgi.jdn);
+      let daeunNum = Math.round(diffDays / 3);
+      if (daeunNum < 1) daeunNum = 1;
+
+      const daeunList = [];
+      for (let i = 1; i <= 8; i++) {
+        const step = isForward ? i : -i;
+        const dStem = ((monthStem + step) % 10 + 10) % 10;
+        const dBranch = ((monthBranch + step) % 12 + 12) % 12;
+        daeunList.push({
+          age: daeunNum + (i - 1) * 10,
+          stem: dStem,
+          branch: dBranch
+        });
+      }
+
+      const jeolgiKst = jdnToKSTDate(currentJeolgi.jdn);
+      const timeDisplay = unknownTime
+        ? '출생시간 미상'
+        : `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}${useKstOffset ? ` (보정 ${String(adjH).padStart(2, '0')}:${String(adjM).padStart(2, '0')})` : ''}`;
+
+      document.getElementById('msResultTitle').textContent = `${name} 님 (${msGender}) 사주 원국 명식표`;
+      document.getElementById('msSolarLunarBadge').textContent = `${lunarNote}양력 ${solarY}.${String(solarM).padStart(2, '0')}.${String(solarD).padStart(2, '0')} · ${timeDisplay}`;
+      document.getElementById('msJeolgiBadge').textContent = `절기: ${currentJeolgi.name} (${jeolgiKst.month}/${jeolgiKst.day} ${String(jeolgiKst.hour).padStart(2, '0')}:${String(jeolgiKst.minute).padStart(2, '0')})`;
+      document.getElementById('msSubMeta').textContent = `${sajuYear}년 ${STEMS_HANGUL[yearStem]}${BRANCHES_HANGUL[yearBranch]}년(${BRANCHES_ANIMAL[yearBranch]}띠) · 일간(본원): ${STEMS_HANJA[dayStem]}${STEMS_HANGUL[dayStem]}(${STEMS_ELEM[dayStem]})`;
+
+      const pillars = [
+        { label: '시주', stem: hourStem, branch: hourBranch },
+        { label: '일주', stem: dayStem, branch: dayBranch },
+        { label: '월주', stem: monthStem, branch: monthBranch },
+        { label: '년주', stem: yearStem, branch: yearBranch }
+      ];
+
+      const tbody = document.getElementById('msPillarTableBody');
+      tbody.innerHTML = `
+        <tr>
+          <td class="py-2 px-2 font-bold bg-slate-50 text-slate-600 border-r border-slate-200">십성(천간)</td>
+          ${pillars.map((p, i) => `<td class="py-2 px-2 font-semibold ${i === 1 ? 'bg-indigo-50/40 text-indigo-700 font-extrabold' : 'text-slate-600'} border-r border-slate-200">${p.stem === null ? '-' : (i === 1 ? '일간(나)' : getTenGod(dayStem, p.stem))}</td>`).join('')}
+        </tr>
+        <tr>
+          <td class="py-3 px-2 font-bold bg-slate-50 text-slate-600 border-r border-slate-200">천간</td>
+          ${pillars.map(p => {
+            if (p.stem === null) return `<td class="py-3 px-2 border-r border-slate-200 text-slate-400">미상</td>`;
+            const el = STEMS_ELEM[p.stem];
+            return `<td class="py-2.5 px-2 border-r border-slate-200">
+              <div class="inline-flex flex-col items-center justify-center w-14 h-14 rounded-xl border ${getElementColorClass(el)}">
+                <span class="text-xl font-extrabold leading-none">${STEMS_HANJA[p.stem]}</span>
+                <span class="text-[11px] font-bold mt-1">${STEMS_HANGUL[p.stem]} (${el})</span>
+              </div>
+            </td>`;
+          }).join('')}
+        </tr>
+        <tr>
+          <td class="py-3 px-2 font-bold bg-slate-50 text-slate-600 border-r border-slate-200">지지</td>
+          ${pillars.map(p => {
+            if (p.branch === null) return `<td class="py-3 px-2 border-r border-slate-200 text-slate-400">미상</td>`;
+            const el = BRANCHES_ELEM[p.branch];
+            return `<td class="py-2.5 px-2 border-r border-slate-200">
+              <div class="inline-flex flex-col items-center justify-center w-14 h-14 rounded-xl border ${getElementColorClass(el)}">
+                <span class="text-xl font-extrabold leading-none">${BRANCHES_HANJA[p.branch]}</span>
+                <span class="text-[11px] font-bold mt-1">${BRANCHES_HANGUL[p.branch]} (${el})</span>
+              </div>
+            </td>`;
+          }).join('')}
+        </tr>
+        <tr>
+          <td class="py-2 px-2 font-bold bg-slate-50 text-slate-600 border-r border-slate-200">십성(지지)</td>
+          ${pillars.map(p => `<td class="py-2 px-2 font-semibold text-slate-600 border-r border-slate-200">${p.branch === null ? '-' : getTenGod(dayStem, BRANCH_MAIN_STEM[p.branch])}</td>`).join('')}
+        </tr>
+        <tr>
+          <td class="py-2 px-2 font-bold bg-slate-50 text-slate-600 border-r border-slate-200">지장간</td>
+          ${pillars.map(p => `<td class="py-2 px-2 text-[11px] text-slate-500 border-r border-slate-200">${p.branch === null ? '-' : HIDDEN_STEMS_TEXT[p.branch]}</td>`).join('')}
+        </tr>
+        <tr>
+          <td class="py-2 px-2 font-bold bg-slate-50 text-slate-600 border-r border-slate-200">12운성</td>
+          ${pillars.map(p => `<td class="py-2 px-2 text-[11px] font-semibold text-slate-700 border-r border-slate-200">${p.branch === null ? '-' : getTwelveStage(dayStem, p.branch)}</td>`).join('')}
+        </tr>
+      `;
+
+      const counts = { '목': 0, '화': 0, '토': 0, '금': 0, '수': 0 };
+      pillars.forEach(p => {
+        if (p.stem !== null) counts[STEMS_ELEM[p.stem]]++;
+        if (p.branch !== null) counts[BRANCHES_ELEM[p.branch]]++;
+      });
+      const totalChars = unknownTime ? 6 : 8;
+      const elemMeta = [
+        { key: '목', label: '목(木) · 성장/기획', bar: 'bg-emerald-500' },
+        { key: '화', label: '화(火) · 표현/열정', bar: 'bg-red-500' },
+        { key: '토', label: '토(土) · 신용/중재', bar: 'bg-amber-500' },
+        { key: '금', label: '금(金) · 결단/원칙', bar: 'bg-slate-600' },
+        { key: '수', label: '수(水) · 지혜/유연', bar: 'bg-blue-600' }
+      ];
+
+      document.getElementById('msDayMasterBadge').textContent = `일간: ${STEMS_HANGUL[dayStem]}(${STEMS_ELEM[dayStem]})`;
+      document.getElementById('msElementBars').innerHTML = elemMeta.map(em => {
+        const cnt = counts[em.key];
+        const pct = Math.round((cnt / totalChars) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-semibold text-slate-700">
+              <span>${em.label}</span>
+              <span>${cnt}개 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="${em.bar} h-full rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const missingElems = Object.keys(counts).filter(k => counts[k] === 0);
+      const strongElems = Object.keys(counts).filter(k => counts[k] >= 3);
+      document.getElementById('msElementNote').textContent =
+        `발달 오행: ${strongElems.length ? strongElems.join(', ') : '고른 분포'} / 부족(무재·결핍) 오행: ${missingElems.length ? missingElems.join(', ') : '없음 (오행 구족)'}`;
+
+      document.getElementById('msDaeunDirBadge').textContent = `대운수: ${daeunNum}세 (${isForward ? '순행' : '역행'})`;
+      document.getElementById('msDaeunGrid').innerHTML = daeunList.map(d => {
+        const sEl = STEMS_ELEM[d.stem];
+        const bEl = BRANCHES_ELEM[d.branch];
+        return `
+          <div class="border border-slate-200 rounded-xl p-2 text-center bg-slate-50/60 space-y-1">
+            <div class="text-[11px] font-extrabold text-indigo-700">${d.age}세~</div>
+            <div class="text-xs font-bold px-1.5 py-0.5 rounded border ${getElementColorClass(sEl)}">${STEMS_HANJA[d.stem]}${STEMS_HANGUL[d.stem]}</div>
+            <div class="text-xs font-bold px-1.5 py-0.5 rounded border ${getElementColorClass(bEl)}">${BRANCHES_HANJA[d.branch]}${BRANCHES_HANGUL[d.branch]}</div>
+            <div class="text-[10px] text-slate-500">${getTenGod(dayStem, d.stem)}/${getTenGod(dayStem, BRANCH_MAIN_STEM[d.branch])}</div>
+          </div>
+        `;
+      }).join('');
+
+      const pillarStr = pillars
+        .map(p => p.stem === null ? `${p.label}: 미상` : `${p.label}: ${STEMS_HANGUL[p.stem]}${BRANCHES_HANGUL[p.branch]}(${STEMS_HANJA[p.stem]}${BRANCHES_HANJA[p.branch]})`)
+        .join(' / ');
+      const daeunStr = daeunList.map(d => `${d.age}세(${STEMS_HANGUL[d.stem]}${BRANCHES_HANGUL[d.branch]})`).join(' → ');
+
+      lastComputedManseryeokText = `[사주 원국] ${pillarStr}
+[일간 및 오행] 일간 ${STEMS_HANGUL[dayStem]}(${STEMS_ELEM[dayStem]}), 오행분포(목${counts['목']} 화${counts['화']} 토${counts['토']} 금${counts['금']} 수${counts['수']}), 부족오행: ${missingElems.length ? missingElems.join(',') : '없음'}
+[대운 흐름(${daeunNum}대운 ${isForward ? '순행' : '역행'})] ${daeunStr}`;
+
+      document.getElementById('msResultContainer').classList.remove('hidden');
+      showToast('정밀 만세력 원국이 산출되었습니다.');
+    }
+
+    function copyManseryeokSummary() {
+      if (!lastComputedManseryeokText) return;
+      navigator.clipboard.writeText(lastComputedManseryeokText);
+      showToast('만세력 명식 요약이 클립보드에 복사되었습니다.');
+    }
+
+    function sendManseryeokToPaidReport() {
+      if (!lastComputedManseryeokText) return;
+      const name = document.getElementById('msName').value.trim() || '내담자 님';
+      const calType = document.getElementById('msCalendarType').value;
+      const calLabel = calType === 'solar' ? '양력' : (calType === 'lunar' ? '음력' : '음력(윤달)');
+      const dateVal = document.getElementById('msBirthDate').value;
+      const unknownTime = document.getElementById('msUnknownTime').checked;
+      const timeVal = unknownTime ? '시간 모름' : document.getElementById('msBirthTime').value;
+
+      document.getElementById('paidClientName').value = name.endsWith('님') ? name : `${name} 님`;
+      document.getElementById('paidClientGender').value = `${msGender} / ${calLabel}`;
+      document.getElementById('paidBirthInfo').value = `${dateVal} ${timeVal}`;
+      document.getElementById('paidManseryeokData').value = lastComputedManseryeokText;
+
+      switchTab('paidai');
+      showToast('만세력 데이터가 유료 정밀 감정서 탭으로 자동 입력되었습니다.');
+    }
+
+    // ==================== 2. 경쟁사 추적 로직 ====================
+    function addCompetitorRow() {
+      const date = document.getElementById('compDate').value || getTodayStr();
+      const platform = document.getElementById('compPlatform').value;
+      const name = document.getElementById('compName').value.trim();
+      const regulars = Number(document.getElementById('compRegulars').value) || 0;
+      const reviews = Number(document.getElementById('compReviews').value) || 0;
+      const price = Number(document.getElementById('compPrice').value) || 0;
+      const note = document.getElementById('compNote').value.trim();
+
+      if (!name) {
+        showToast('경쟁 업체명을 입력해 주세요.');
+        return;
+      }
+
+      competitors.push({ id: Date.now(), date, platform, name, regulars, reviews, price, note });
+      saveComps();
+      renderCompetitorTable();
+
+      document.getElementById('compName').value = '';
+      document.getElementById('compRegulars').value = '';
+      document.getElementById('compReviews').value = '';
+      document.getElementById('compNote').value = '';
+      showToast('경쟁사 추적 데이터가 추가되었습니다.');
+    }
+
+    function deleteCompetitorRow(id) {
+      competitors = competitors.filter(c => c.id !== id);
+      saveComps();
+      renderCompetitorTable();
+    }
+
+    function renderCompetitorTable() {
+      const tbody = document.getElementById('competitorTableBody');
+      tbody.innerHTML = '';
+
+      const sorted = [...competitors].sort((a, b) => b.date.localeCompare(a.date));
+
+      sorted.forEach(item => {
+        const prevRecords = sorted.filter(c => c.name === item.name && c.date < item.date);
+        let regDiffBadge = '';
+        let revDiffBadge = '';
+
+        if (prevRecords.length > 0) {
+          const prev = prevRecords[0];
+          const rDiff = item.regulars - prev.regulars;
+          const vDiff = item.reviews - prev.reviews;
+          if (rDiff !== 0) {
+            regDiffBadge = `<span class="ml-1 text-[11px] font-bold ${rDiff > 0 ? 'text-emerald-600' : 'text-red-500'}">(${rDiff > 0 ? '+' : ''}${rDiff})</span>`;
+          }
+          if (vDiff !== 0) {
+            revDiffBadge = `<span class="ml-1 text-[11px] font-bold ${vDiff > 0 ? 'text-emerald-600' : 'text-red-500'}">(${vDiff > 0 ? '+' : ''}${vDiff})</span>`;
+          }
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${item.date}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${item.platform}</span></td>
+          <td class="py-2.5 px-3 font-bold text-slate-900">${item.name}</td>
+          <td class="py-2.5 px-3 text-blue-600 font-bold">${item.regulars.toLocaleString()}명${regDiffBadge}</td>
+          <td class="py-2.5 px-3 text-slate-700">${item.reviews.toLocaleString()}개${revDiffBadge}</td>
+          <td class="py-2.5 px-3 text-slate-700">${item.price.toLocaleString()}원</td>
+          <td class="py-2.5 px-3 text-slate-600">${item.note || '-'}</td>
+          <td class="py-2.5 px-3 text-center"><button onclick="deleteCompetitorRow(${item.id})" class="text-slate-400 hover:text-red-500">🗑️</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==================== 다중 이미지 첨부 (최대 5장) ====================
+    function handleImageFiles(event, bucketName) {
+      const files = Array.from(event.target.files || []);
+      files.forEach(file => addImageFileToBucket(file, bucketName));
+      event.target.value = '';
+    }
+
+    function handlePasteImage(event, bucketName) {
+      const items = (event.clipboardData || window.clipboardData).items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') !== -1) {
+          const blob = items[i].getAsFile();
+          addImageFileToBucket(blob, bucketName);
+          showToast('캡처 이미지가 첨부되었습니다.');
+        }
+      }
+    }
+
+    function addImageFileToBucket(file, bucketName) {
+      if (!file) return;
+      if (imageBuckets[bucketName].length >= 5) {
+        showToast('이미지는 최대 5장까지 첨부할 수 있습니다.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        const dataUrl = e.target.result;
+        const base64 = dataUrl.split(',')[1];
+        const mimeType = file.type || 'image/png';
+        imageBuckets[bucketName].push({ dataUrl, base64, mimeType });
+        renderImagePreview(bucketName);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeImageFromBucket(bucketName, idx) {
+      imageBuckets[bucketName].splice(idx, 1);
+      renderImagePreview(bucketName);
+    }
+
+    function clearImages(bucketName) {
+      imageBuckets[bucketName] = [];
+      renderImagePreview(bucketName);
+    }
+
+    function renderImagePreview(bucketName) {
+      const container = document.getElementById(`${bucketName}ImagePreview`);
+      container.innerHTML = '';
+      imageBuckets[bucketName].forEach((img, idx) => {
+        const div = document.createElement('div');
+        div.className = 'relative w-16 h-16 rounded-lg border border-slate-300 overflow-hidden bg-white shadow-sm';
+        div.innerHTML = `
+          <img src="${img.dataUrl}" class="w-full h-full object-cover" />
+          <span class="absolute top-0.5 left-0.5 bg-slate-900/80 text-white text-[10px] px-1 rounded">${idx + 1}</span>
+          <button onclick="removeImageFromBucket('${bucketName}', ${idx})" class="absolute top-0.5 right-0.5 bg-red-500 text-white w-4 h-4 rounded-full text-[10px] flex items-center justify-center">×</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // ==================== 마크다운 기호 100% 제거 정제기 ====================
+    function cleanMarkdown(text) {
+      if (!text) return '';
+      return text
+        .replace(/\*\*/g, '')
+        .replace(/^###+\s*/gm, '')
+        .replace(/^---+\s*$/gm, '')
+        .replace(/^\s*[\*\-]\s+/gm, '• ')
+        .replace(/\*/g, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    // ==================== Gemini API 공통 호출 엔진 ====================
+    async function callGeminiEngine(promptText, imagesArray) {
+      const apiKey = (localStorage.getItem(STORAGE_API_KEY) || '').trim();
+      if (!apiKey) {
+        throw new Error('NO_API_KEY');
+      }
+
+      const parts = [{ text: promptText }];
+      (imagesArray || []).forEach(img => {
+        parts.push({
+          inline_data: {
+            mime_type: img.mimeType,
+            data: img.base64
+          }
+        });
+      });
+
+      const models = ['gemini-3.8-flash', 'gemini-3-flash-preview'];
+      let lastError = null;
+
+      for (const model of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            lastError = data?.error?.message || `HTTP ${res.status}`;
+            continue;
+          }
+          const output = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (output) return cleanMarkdown(output);
+        } catch (err) {
+          lastError = err.message;
+        }
+      }
+      throw new Error(lastError || 'API 호출 실패');
+    }
+
+    // ==================== 3. 유입용 AI 사주 답변기 ====================
+    function setFreeChannelMode(mode) {
+      freeChannelMode = mode;
+      const kinBtn = document.getElementById('mode-kin');
+      const daangnBtn = document.getElementById('mode-daangn');
+      if (mode === 'kin') {
+        kinBtn.className = 'py-2 rounded-lg bg-white text-blue-600 shadow-sm';
+        daangnBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900';
+      } else {
+        daangnBtn.className = 'py-2 rounded-lg bg-white text-orange-600 shadow-sm';
+        kinBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-slate-900';
+      }
+    }
+
+    async function generateFreeSajuAnswer() {
+      const rawText = document.getElementById('freeInputText').value.trim();
+      const imgs = imageBuckets.free;
+
+      if (!rawText && imgs.length === 0) {
+        showToast('질문 글이나 캡처 이미지를 먼저 입력해 주세요.');
+        return;
+      }
+
+      const btn = document.getElementById('freeGenerateBtn');
+      const badge = document.getElementById('freeStatusBadge');
+      const outBox = document.getElementById('freeOutputBox');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ 만세력 및 질문 분석 중...';
+      badge.classList.add('hidden');
+
+      const channelGuide = freeChannelMode === 'kin'
+        ? `[채널: 네이버 지식iN 답변형]
+- 질문자의 핵심 고민에 깊이 공감하며 시작하세요.
+- 첨부된 만세력 이미지나 생년월일 정보가 있다면 일간, 오행, 2026년(병오년)~2027년(정미년) 세운 흐름을 정확히 짚어주세요.
+- 공개 답변에서는 큰 흐름과 핵심 주의점 1~2가지만 명쾌하게 알려주고, '태어난 시간(시주)과 대운의 교차점에 따라 정반대의 선택이 유리할 수 있으니 1:1 정밀 상담을 통해 구체적인 시기를 확인해 보시길 권합니다'처럼 자연스럽게 유료 상담 문의를 유도하세요.`
+        : `[채널: 당근마켓 동네생활 댓글형]
+- 당근 커뮤니티 정책에 걸리지 않도록 절대 외부 링크, 전화번호, 오픈채팅 주소, 가격표를 적지 마세요.
+- 동네 이웃에게 따뜻한 조언을 건네듯 4~6줄 내외로 간결하고 다정하게 핵심 사주 흐름만 짚어주세요.
+- 마지막에는 '생년월일시 전체 흐름이 궁금하시면 제 프로필 눌러서 편하게 채팅 주세요'라고 자연스럽게 프로필 클릭만 유도하세요.`;
+
+      const prompt = `당신은 15년 경력의 명리학 상담 전문가입니다. 아래 입력된 질문 내용과 첨부된 캡처 이미지(질문 본문 및 만세력 사주표)를 모두 읽고 맞춤형 답변을 작성하세요.
+
+${channelGuide}
+
+[출력 형식 엄수 규칙 - 매우 중요]
+- 절대 마크다운 기호(*, **, #, ###, -, --- 등)를 단 하나도 사용하지 마세요.
+- 강조가 필요할 때는 별표 대신 작은따옴표(' ')나 대괄호([ ])를 사용하세요.
+- 항목을 나열할 때는 숫자(1., 2.)나 이모지(📌, ✅)를 사용하세요.
+- 만약 질문에 극심한 우울감이나 극단적 선택 암시가 있다면, 따뜻한 위로와 함께 전문 상담 도움 안내(자살예방상담전화 109)를 진정성 있게 포함하세요.
+
+[질문 입력 내용]
+${rawText || '(첨부된 이미지 속 질문과 만세력표를 직접 읽고 답변해 주세요)'}`;
+
+      try {
+        const result = await callGeminiEngine(prompt, imgs);
+        outBox.value = result;
+        badge.textContent = '✅ AI 맞춤형 분석 완료';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold';
+        badge.classList.remove('hidden');
+      } catch (err) {
+        badge.textContent = err.message === 'NO_API_KEY' ? '⚠️ 상단 API 키 설정 필요' : `⚠️ ${err.message}`;
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold';
+        badge.classList.remove('hidden');
+        outBox.value = cleanMarkdown(buildFallbackFreeAnswer(rawText));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🪄 전환율 높은 답변 생성하기';
+      }
+    }
+
+    function buildFallbackFreeAnswer(text) {
+      return `안녕하세요. 올려주신 고민의 흐름을 찬찬히 살펴보니, 지금 당장 혼자 성급히 결정을 내리기보다 현재 사주에 들어온 운의 교차점을 정확히 짚고 넘어가야 하는 중요한 시기에 서 계십니다.
+
+명리학적으로 2026년(병오년)에서 2027년(정미년)으로 넘어가는 길목은 기존 환경에서 불필요한 것을 덜어내고 새로운 판을 짜야 하는 전환기에 해당합니다. 지금 겪고 계신 답답함은 능력이 부족해서가 아니라, 내 사주 원국이 가진 본연의 기운과 현재 머물러 있는 환경의 계절이 잠시 어긋나 있기 때문에 생기는 자연스러운 신호입니다.
+
+📌 [지금 결정하기 전에 꼭 확인해야 할 2가지]
+1. 태어난 월(월지)과 시(시주)에 따라 지금 바로 변화를 주어야 유리한지, 아니면 귀인이 들어오는 특정 달까지 힘을 비축해야 하는지 정반대의 처방이 나옵니다.
+2. 현재 고민하시는 선택이 단기적인 기분 전환인지, 향후 3~5년 대운의 흐름을 타는 진짜 기회인지 구분하셔야 후회를 줄일 수 있습니다.
+
+공개 답변 특성상 생년월일시 전체를 알 수 없어 큰 흐름 위주로만 짚어드렸습니다. 태어난 시간까지 포함한 정확한 만세력 원국 풀이와 가장 유리한 행동 타이밍이 궁금하시다면, 프로필의 [1:1 정밀 상담]을 통해 생년월일시를 남겨주세요. 현실적인 방향을 명쾌하게 짚어드리겠습니다.`;
+    }
+
+    // ==================== 4. 유료 정밀 감정서 (3단계 상품) 생성기 ====================
+    const PAID_TIERS = {
+      '19000': {
+        label: '19,000원 라이트 핵심형',
+        badge: 'LITE EDITION · 19,000원 핵심 요약 감정서',
+        toc: [
+          '• 맨 앞 1쪽: 한 쪽 요약 (내 사주 한 줄 정의)',
+          '• 맨 앞 2쪽: 향후 10년 인생 연표 (2026~2035)',
+          '• 맨 앞 3쪽: 물으신 것에 답합니다 (핵심 질문 2가지)'
+        ],
+        promptRule: `[상품 등급: 19,000원 라이트 핵심형 - "바쁘면 이 세 쪽만 읽으셔도 됩니다" 구성]
+분량은 1,800~2,200자 내외로 군더더기 없이 핵심만 날카롭고 명쾌하게 짚어주세요.
+반드시 아래 3개 섹션만 작성하세요:
+[맨 앞 1쪽: 한 쪽 요약]
+- 내 사주를 상징하는 감성적인 한 줄 비유(예: '한여름 한낮의 촛불')와 핵심 기질 설명
+- 지금 지나고 있는 대운의 위치(몇 번째 해인지, 어떤 계절인지)
+- 움직여야 할 해와 멈춰야 할 해 구분
+- 2026년 올해 당장 실행하면 좋은 일 1가지
+
+[맨 앞 2쪽: 향후 10년 인생 연표 (2026~2035)]
+- 2026년부터 2035년까지 연도별로 한 줄씩 핵심 키워드와 행동 지침을 연표 형태로 정리 (예: 2026 (33세): 다가올 해들의 첫 줄을 적어두는 해...)
+
+[맨 앞 3쪽: 물으신 것에 답합니다]
+- 내담자가 적은 핵심 질문(최대 2가지)에 대해 결론부터 두괄식으로 명확히 답하고 시기적 근거를 제시하세요.`
+      },
+      '29000': {
+        label: '29,000원 스탠다드 종합형',
+        badge: 'STANDARD EDITION · 29,000원 종합 정밀 감정서',
+        toc: [
+          '• 맨 앞: 한 쪽 요약 & 10년 연표',
+          '• 맨 앞: 물으신 것에 답합니다',
+          '• 1장: 나는 어떤 사람인가 (기질·강점)',
+          '• 2장: 직업·재물·인연·건강 흐름',
+          '• 3장: 향후 12개월 월별 행동 캘린더'
+        ],
+        promptRule: `[상품 등급: 29,000원 스탠다드 종합형 - 가장 만족도가 높은 주력 종합 리포트]
+분량은 3,200~4,000자 이상으로 깊이 있고 체계적으로 작성하세요.
+반드시 아래 목차를 모두 충실히 작성하세요:
+[맨 앞 1쪽: 한 쪽 요약]
+- 내 사주를 상징하는 한 줄 정의, 현재 대운의 계절, 움직일 해와 멈출 해, 2026년 핵심 실행 과제
+
+[맨 앞 2쪽: 향후 10년 인생 연표 (2026~2035)]
+- 2026~2035년 연도별 핵심 운세 흐름 한 줄 요약표
+
+[맨 앞 3쪽: 물으신 것에 답합니다]
+- 내담자가 적은 질문 각각에 대해 명확한 결론과 타이밍 해법 제시
+
+[1장. 나는 어떤 사람인가]
+- 일간과 월지, 십성 구조를 바탕으로 타고난 성격과 강점, 결정 앞에서의 패턴, 스트레스 반응과 회복법 분석
+
+[2장. 내 일상은 어떤 모양으로 흐르는가]
+- 나에게 맞는 일과 직업 적성, 돈에 대한 감각과 재물 관리법, 연애·배우자 및 대인관계 인연법, 타고난 체질과 건강 관리 포인트
+
+[3장. 향후 12개월 월별 행동 캘린더]
+- 올해~내년 주요 분기 및 핵심 월별로 언제 움직이고 언제 지켜야 하는지 구체적인 행동 지침 제시`
+      },
+      '39000': {
+        label: '39,000원 프리미엄 마스터 북',
+        badge: 'PREMIUM MASTER BOOK · 39,000원 전자책형 풀코스 감정서',
+        toc: [
+          '• 맨 앞 1쪽: 한 쪽 요약',
+          '• 맨 앞 2쪽: 향후 15년 인생 연표',
+          '• 맨 앞 3쪽: 물으신 것에 답합니다',
+          '• 1장: 나는 어떤 사람인가 (심층 기질)',
+          '• 2장: 내 일상은 어떤 모양으로 흐르는가',
+          '• 3장: 지금부터 5년, 시간의 지도',
+          '• 4장: 내 인생 전체의 큰 지도 & 개운법'
+        ],
+        promptRule: `[상품 등급: 39,000원 프리미엄 마스터 북 - 한 권의 책처럼 소장하는 최고급 풀코스 감정서]
+분량은 4,500자 이상으로 압도적인 디테일과 따뜻한 통찰을 담아 한 권의 책처럼 집필하세요.
+반드시 아래 7개 파트를 모두 빠짐없이 충실히 작성하세요:
+[맨 앞 1쪽: 한 쪽 요약]
+- 내 사주를 상징하는 감성적 한 줄 정의, 현재 대운의 위치, 움직일 해와 멈출 해, 2026년 올해 반드시 해야 할 일
+
+[맨 앞 2쪽: 향후 15년 인생 연표 (2026~2040)]
+- 2026년부터 2040년까지 대운 교차점을 포함한 연도별 한 줄 연표
+
+[맨 앞 3쪽: 물으신 것에 답합니다]
+- 내담자가 적은 모든 질문에 대해 결론 우선 제시 + 시기별·상황별 입체적 해법
+
+[1장. 나는 어떤 사람인가]
+- 타고난 성격과 기질(일간·월지 심층 해석)
+- 사람·일·결정 앞에서 보이는 고유한 방식
+- 스트레스 반응과 나만의 에너지 회복 방법
+
+[2장. 내 일상은 어떤 모양으로 흐르는가]
+- 나에게 맞는 일과 일터(직업·사업 적성)
+- 돈에 대한 생각과 재물을 모으는 방식
+- 사람을 사귀는 방식, 배우자·자녀·가족·동료와의 인연법
+- 타고난 체질과 주의해야 할 건강 포인트
+
+[3장. 지금부터 5년, 시간의 지도]
+- 지금 나는 인생의 어떤 계절을 지나고 있는가
+- 다가오는 5년(2026~2030년)의 핵심 달력과 월별 흐름
+- 적극적으로 움직일 때와 잠시 멈추어 내실을 다질 때
+
+[4장. 내 인생 전체의 큰 지도]
+- 나는 언제 활짝 피는 사람인가 (인생 전성기 대운 분석)
+- 내 어려움을 피하고 길목을 건너는 법
+- 사주의 균형을 맞추고 운을 내 편으로 쓰는 맞춤형 개운법(컬러, 공간, 습관, 처세술)`
+      }
+    };
+
+    function selectPaidTier(tierKey) {
+      selectedPaidTier = tierKey;
+      const tiers = ['19000', '29000', '39000'];
+      tiers.forEach(t => {
+        const btn = document.getElementById(`tier-btn-${t}`);
+        if (t === tierKey) {
+          btn.className = 'p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50/70 text-left relative transition shadow-sm';
+        } else {
+          btn.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left hover:border-amber-400 relative transition';
+        }
+      });
+
+      const cfg = PAID_TIERS[tierKey];
+      document.getElementById('paidGenerateBtn').textContent = `📑 [${cfg.label}] 감정서 생성하기`;
+      document.getElementById('reportTierBadge').textContent = cfg.badge;
+      document.getElementById('reportTocPreview').innerHTML = cfg.toc.map(line => `<div>${line}</div>`).join('');
+    }
+
+    function copyPriceMenuScript() {
+      const msg = `안녕하세요! 1:1 맞춤형 사주 명리 감정서 안내드립니다 🙏\n\n필요하신 깊이에 맞춰 3가지 구성 중 선택하실 수 있습니다.\n\n1️⃣ [라이트 핵심형 · 19,000원]\n• 바쁜 분들을 위한 '맨 앞 3쪽 요약본' (내 사주 한 줄 요약 + 향후 10년 연표 + 핵심 질문 2가지 명쾌한 해법)\n\n2️⃣ [스탠다드 종합형 · 29,000원] ★인기\n• 라이트 구성 전체 + 타고난 기질/적성 + 직업·재물·연애·건강 심층 분석 + 향후 12개월 월별 행동 캘린더\n\n3️⃣ [프리미엄 마스터 북 · 39,000원]\n• 스탠다드 구성 전체 + 지금부터 5년 시간의 지도 + 인생 대운 전성기 로드맵 + 맞춤형 개운법 & 소장용 PDF 북 제공\n\n원하시는 상품 번호(1번/2번/3번)를 알려주시면 바로 진행 안내 도와드리겠습니다!`;
+      navigator.clipboard.writeText(msg);
+      showToast('3단계 상품 가격표 안내 멘트가 복사되었습니다.');
+    }
+
+    function copyWelcomeScript() {
+      const msg = `결제해 주셔서 진심으로 감사합니다 🙏\n\n정밀 만세력 분석과 맞춤 감정서 작성을 위해 아래 3가지 정보를 남겨주세요.\n\n1. 성함(또는 닉네임) / 성별\n2. 생년월일시 (양력/음력·윤달 구분, 태어난 시간을 모르시면 '모름'으로 적어주세요)\n3. 가장 궁금하신 핵심 질문 (19,000원은 2가지 / 29,000원·39,000원은 3~4가지)\n\n남겨주신 내용을 바탕으로 정성껏 분석하여 전달해 드리겠습니다.`;
+      navigator.clipboard.writeText(msg);
+      showToast('결제 후 내담자 정보 요청 멘트가 복사되었습니다.');
+    }
+
+    async function generatePaidReport() {
+      const name = document.getElementById('paidClientName').value.trim() || '내담자 님';
+      const gender = document.getElementById('paidClientGender').value.trim() || '미입력';
+      const birth = document.getElementById('paidBirthInfo').value.trim();
+      const manseryeokData = document.getElementById('paidManseryeokData').value.trim();
+      const questions = document.getElementById('paidQuestions').value.trim();
+      const imgs = imageBuckets.paid;
+
+      if (!birth && !manseryeokData && !questions && imgs.length === 0) {
+        showToast('내담자 생년월일시, 만세력 데이터, 또는 캡처 이미지를 입력해 주세요.');
+        return;
+      }
+
+      const cfg = PAID_TIERS[selectedPaidTier];
+      const btn = document.getElementById('paidGenerateBtn');
+      const badge = document.getElementById('paidStatusBadge');
+      const outEl = document.getElementById('paidOutputText');
+
+      btn.disabled = true;
+      btn.textContent = `⏳ [${cfg.label}] 감정서 집필 중...`;
+      badge.classList.add('hidden');
+
+      document.getElementById('reportTitleHeader').textContent = `${name} 맞춤형 사주 명리 정밀 감정서`;
+      document.getElementById('reportClientMeta').textContent = `${gender} · ${birth || '만세력 기준'} · 사주랩 명리상담실`;
+
+      const prompt = `당신은 1:1 정밀 사주 상담을 진행하는 최고 수준의 명리학 전문가입니다. 따뜻하면서도 통찰력 있고, 현실적인 방향을 제시하는 문체로 작성하세요.
+
+${cfg.promptRule}
+
+[내담자 정보]
+- 성함: ${name}
+- 성별/양음력: ${gender}
+- 생년월일시: ${birth || '첨부된 만세력 데이터 참조'}
+- 정밀 만세력 원국 및 대운 데이터:
+${manseryeokData || '(첨부된 만세력 캡처 이미지 참조)'}
+- 내담자 핵심 질문:
+${questions || '전반적인 사주 원국, 2026~2027년 운세, 재물/직업/연애운 심층 풀이'}
+
+[출력 형식 엄수 규칙]
+- 절대 마크다운 기호(*, **, #, ###, -, --- 등)를 단 하나도 사용하지 마세요.
+- 장 제목과 소제목은 대괄호([ ])를 사용하고, 목록은 연도(2026년:)나 숫자(1., 2.) 또는 점(•)만 사용하세요.
+- 내담자가 바로 읽고 이해하기 쉽도록 문단을 깔끔하게 나누어 작성하세요.`;
+
+      try {
+        const result = await callGeminiEngine(prompt, imgs);
+        outEl.textContent = result;
+        badge.textContent = `✅ ${cfg.label} 생성 완료`;
+        badge.classList.remove('hidden');
+      } catch (err) {
+        badge.textContent = err.message === 'NO_API_KEY' ? '⚠️ 상단 API 키 설정 필요' : `⚠️ ${err.message}`;
+        badge.classList.remove('hidden');
+        outEl.textContent = `[맨 앞 1쪽: 한 쪽 요약]
+• 나의 사주 한 줄 정의: 고요한 호수 위에 비친 달빛처럼, 겉으로는 차분하고 단단하지만 내면에는 깊은 통찰과 기획력을 품은 사람입니다.
+• 지금 대운의 위치: 현재 지나고 계신 대운은 기존의 틀을 정리하고 새로운 무대로 도약하기 직전의 전환기입니다.
+• 움직일 해와 멈출 해: 2026년은 내실을 다지고 기반을 정리하는 해이며, 2027년과 2029년이 본격적으로 움직여 성과를 거두는 해입니다.
+• 올해 하면 좋은 일: 그동안 쌓아온 경력과 결과물을 문서나 포트폴리오로 정리해 두시면 다음 대운의 강력한 무기가 됩니다.
+
+[맨 앞 2쪽: 향후 10년 인생 연표 (2026~2035)]
+• 2026년: 다가올 도약을 위해 불필요한 것을 덜어내고 첫 줄을 적어두는 해
+• 2027년: 문서운과 귀인운이 열리며 실질적인 결과물을 만들어내는 해
+• 2028년: 내 실력이 주변에 인정받고 손에 잡히는 성취가 들어오는 해
+• 2029년: 새로운 대운의 문이 열리며 환경과 역할이 크게 확장되는 해
+• 2030년: 넓히기보다 새로 자리 잡은 터전에 단단히 뿌리를 내리는 해
+
+[맨 앞 3쪽: 물으신 것에 답합니다]
+질문하신 고민의 핵심은 '타이밍'과 '선택의 기준'에 있습니다. 상단 🔑 API 키 설정을 완료하시면 내담자님의 실제 만세력 원국과 질문에 맞춘 3단계 맞춤형 풀이가 자동으로 생성됩니다.`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = `📑 [${cfg.label}] 감정서 생성하기`;
+      }
+    }
+
+    // ==================== 경쟁사 AI 분석기 ====================
+    async function analyzeCompetitor() {
+      const text = document.getElementById('compInputText').value.trim();
+      const imgs = imageBuckets.comp;
+
+      if (!text && imgs.length === 0) {
+        showToast('경쟁사 소개글이나 프로필 캡처 이미지를 입력해 주세요.');
+        return;
+      }
+
+      const outBox = document.getElementById('compOutputBox');
+      outBox.value = '⏳ 경쟁사 강점 및 역공 전략 분석 중...';
+
+      const prompt = `당신은 사주·운세 비즈니스 마케팅 전문가입니다. 아래 경쟁사 프로필 내용과 캡처 이미지를 분석하여 다음 4가지 항목으로 정리해 주세요.
+
+[1. 경쟁사의 핵심 후킹 포인트]
+[2. 가격 및 상품 유도 구조 분석]
+[3. 내 채널(당근/엑스퍼트/지식iN)에 바로 적용할 벤치마킹 실행안 3가지]
+[4. 경쟁사보다 더 매력적으로 보이게 만드는 내 채널 역공 소개글 초안]
+
+규칙: 절대 별표(*, **)나 샵(#) 같은 마크다운 기호를 쓰지 말고 순수 텍스트로만 작성하세요.
+
+[경쟁사 입력 정보]
+${text || '(첨부 이미지 참조)'}`;
+
+      try {
+        const res = await callGeminiEngine(prompt, imgs);
+        outBox.value = res;
+      } catch (err) {
+        outBox.value = `[1. 경쟁사의 핵심 후킹 포인트]
+고객의 막연한 불안을 '구체적인 시기(몇 월)'와 '실행 지침'으로 해소해 준다는 점을 강조하고 있습니다.
+
+[2. 가격 및 상품 유도 구조 분석]
+저가 체험 상담이나 할인 쿠폰으로 첫 채팅 문의를 유도한 뒤, 심층 정밀 감정서(고단가 상품)로 업셀링하는 구조입니다.
+
+[3. 내 채널 벤치마킹 실행안 3가지]
+1. 프로필 상단에 '답변 속도'와 '구체적 행동 지침 제공' 문구 배치
+2. 신규 단골 전용 첫 상담 할인 쿠폰 세팅
+3. 상담 후 5점 후기 작성 시 다음 달 미니 운세 서비스 제공
+
+[4. 내 채널 역공 소개글 초안]
+뜬구름 잡는 추상적인 풀이는 하지 않습니다. 생년월일시 원국과 대운의 교차점을 분석해 지금 당장 움직여야 할 시기와 피해야 할 선택을 명쾌하게 짚어드립니다.`;
+      }
+    }
+
+    // ==================== 유틸리티 및 모달 ====================
+    function copyUrl(url) {
+      navigator.clipboard.writeText(url);
+      showToast('주소가 클립보드에 복사되었습니다.');
+    }
+
+    function copyText(elementId) {
+      const el = document.getElementById(elementId);
+      const val = el.value !== undefined ? el.value : el.textContent;
+      if (!val.trim()) {
+        showToast('복사할 내용이 없습니다.');
+        return;
+      }
+      navigator.clipboard.writeText(val);
+      showToast('클립보드에 복사되었습니다.');
+    }
+
+    function openApiModal() {
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.add('hidden');
+    }
+    function saveApiKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem(STORAGE_API_KEY, key);
+      const dot = document.getElementById('apiStatusDot');
+      if (key) {
+        dot.classList.replace('bg-amber-400', 'bg-emerald-500');
+        showToast('API 키가 안전하게 저장되었습니다.');
+      } else {
+        dot.classList.replace('bg-emerald-500', 'bg-amber-400');
+        showToast('API 키가 초기화되었습니다.');
+      }
+      closeApiModal();
+    }
+
+    function exportAllBackup() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        dailyLogs,
+        competitors
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `사주랩_전체백업_${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('전체 데이터 백업 파일이 다운로드되었습니다.');
+    }
+  </script>
+</body>
+</html>
