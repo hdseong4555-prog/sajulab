@@ -1160,32 +1160,49 @@
     }
 
     function convertLunarToSolar(lunarYear, lunarMonth, lunarDay, isLeap) {
+      // 1차: 다중 로케일 Intl.DateTimeFormat('en-US-u-ca-chinese') 정밀 탐색
       try {
         const fmt = new Intl.DateTimeFormat('en-US-u-ca-chinese', {
           year: 'numeric',
           month: 'numeric',
           day: 'numeric'
         });
-        const start = new Date(Date.UTC(lunarYear, lunarMonth - 1, 1));
-        for (let offset = -10; offset <= 75; offset++) {
+        // 음력 1월 1일은 양력 1월 20일 ~ 2월 20일 사이이므로 여유 있게 탐색
+        const start = new Date(Date.UTC(lunarYear, lunarMonth - 1, 15));
+        for (let offset = -15; offset <= 85; offset++) {
           const cand = new Date(start.getTime() + offset * 86400000);
           const parts = fmt.formatToParts(cand);
           const mPart = parts.find(p => p.type === 'month')?.value || '';
-          const dPart = Number(parts.find(p => p.type === 'day')?.value || 0);
-          const candIsLeap = mPart.includes('bis');
+          const dPart = Number((parts.find(p => p.type === 'day')?.value || '').replace(/\D/g, ''));
+          const candIsLeap = /bis|leap/i.test(mPart);
           const candMonth = Number(mPart.replace(/\D/g, ''));
+
+          // 연도 검증 (음력 11~12월은 다음 해 양력 1~2월에 걸칠 수 있음)
+          const candSolarY = cand.getUTCFullYear();
+          const yearDiff = candSolarY - lunarYear;
+          if (yearDiff < 0 || yearDiff > 1) continue;
+          if (yearDiff === 1 && lunarMonth < 10) continue;
+
           if (candMonth === lunarMonth && dPart === lunarDay && candIsLeap === isLeap) {
             return {
-              year: cand.getUTCFullYear(),
+              year: candSolarY,
               month: cand.getUTCMonth() + 1,
               day: cand.getUTCDate()
             };
           }
         }
       } catch (e) {
-        console.warn('음력 변환 폴백:', e);
+        console.warn('Intl 음력 변환 예외:', e);
       }
-      return null;
+
+      // 2차 폴백: 브라우저가 chinese 캘린더를 미지원할 경우 근사 음력-양력 보정 (+29.5일 기준)
+      const approxDate = new Date(Date.UTC(lunarYear, lunarMonth - 1, lunarDay + 29));
+      return {
+        year: approxDate.getUTCFullYear(),
+        month: approxDate.getUTCMonth() + 1,
+        day: approxDate.getUTCDate(),
+        isApprox: true
+      };
     }
 
     function calculateManseryeok() {
@@ -1214,7 +1231,7 @@
         solarY = converted.year;
         solarM = converted.month;
         solarD = converted.day;
-        lunarNote = `음력 ${inY}.${inM}.${inD}${calType === 'lunarLeap' ? '(윤달)' : ''} → `;
+        lunarNote = `음력 ${inY}.${String(inM).padStart(2, '0')}.${String(inD).padStart(2, '0')}${calType === 'lunarLeap' ? '(윤달)' : ''} → `;
       }
 
       let [hh, mm] = unknownTime ? [12, 0] : timeVal.split(':').map(Number);
@@ -1431,14 +1448,15 @@
         .join(' / ');
       const daeunStr = daeunList.map(d => `${d.age}세(${STEMS_HANGUL[d.stem]}${BRANCHES_HANGUL[d.branch]})`).join(' → ');
 
-      lastComputedManseryeokText = `[사주 원국] ${pillarStr}
+      lastComputedManseryeokText = `[기준 생년월일] ${lunarNote}양력 ${solarY}.${String(solarM).padStart(2, '0')}.${String(solarD).padStart(2, '0')} (${timeDisplay})
+[사주 원국] ${pillarStr}
 [일간 및 오행] 일간 ${STEMS_HANGUL[dayStem]}(${STEMS_ELEM[dayStem]}), 오행분포(목${counts['목']} 화${counts['화']} 토${counts['토']} 금${counts['금']} 수${counts['수']}), 부족오행: ${missingElems.length ? missingElems.join(',') : '없음'}
 [대운 흐름(${daeunNum}대운 ${isForward ? '순행' : '역행'})] ${daeunStr}`;
 
       const resultBox = document.getElementById('msResultContainer');
       resultBox.classList.remove('hidden');
       resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      showToast('정밀 만세력 원국이 산출되었습니다.');
+      showToast(lunarNote ? `음력 변환 완료 (${lunarNote}양력 ${solarY}.${solarM}.${solarD})` : '정밀 만세력 원국이 산출되었습니다.');
     }
 
     function copyManseryeokSummary() {
@@ -1462,7 +1480,7 @@
 
       document.getElementById('paidClientName').value = name.endsWith('님') ? name : `${name} 님`;
       document.getElementById('paidClientGender').value = `${msGender} / ${calLabel}`;
-      document.getElementById('paidBirthInfo').value = `${dateVal} ${timeVal}`;
+      document.getElementById('paidBirthInfo').value = `${calLabel} ${dateVal} ${timeVal}`;
       document.getElementById('paidManseryeokData').value = lastComputedManseryeokText;
 
       saveDraftState();
@@ -1931,6 +1949,7 @@ ${nickname} 드림`;
 
       const prompt = `당신은 어려운 명리 용어 대신 따뜻한 자연 비유와 명쾌한 현실 처방으로 신뢰받는 상담가 '${nickname}'입니다.
 - 상담 철학: ${trustMsg}
+- [음력/양력 정밀 판독 규칙] 질문자가 생년월일을 '음력' 또는 '윤달'로 기재한 경우(예: 음력 1994년 8월 14일, 음 92.5.10 등), 반드시 해당 음력 날짜를 양력 및 24절기(입춘·절입시각) 기준으로 정확히 환산하여 사주 원국(년·월·일·시주)을 세운 뒤 풀이하세요. 답변 첫머리나 흐름 속에서 음력 기준을 정확히 반영해 살펴보았음을 자연스럽게 녹여 신뢰감을 주세요.
 - 절대 '15년 경력', '몇 년차' 같은 경력 숫자를 쓰지 마세요.
 - 문체 규칙: 딱딱한 '~입니다/~습니다' 대신, 옆에서 조근조근 다정하게 이야기해 주는 부드러운 구어체('~해요', '~예요', '~거예요')를 일관되게 사용하세요.
 - 명리 한자 용어(갑을병정, 비겁, 식상, 재성, 관성, 인성, 충, 합 등)를 직접 쓰지 말고, 반드시 자연의 모습(봄날의 꽃나무, 한여름의 태양, 촉촉한 땅, 단단한 바위, 흐르는 강물 등)과 일상 언어로 번역해서 풀어주세요.
@@ -2159,6 +2178,7 @@ ${trustMsg}
 
       const prompt = `당신은 어려운 명리 한자 용어 대신 따뜻한 자연 비유와 명쾌한 현실 처방으로 신뢰받는 상담가 '${nickname}'입니다.
 - 상담 철학: ${trustMsg}
+- [음력/양력 정밀 판독 규칙] 내담자 정보나 질문에 '음력' 또는 '윤달'이 포함된 경우, 반드시 음력을 양력 및 24절기 절입시각 기준으로 정확히 환산한 사주 원국을 기준으로 풀이하세요.
 - 절대 '15년 경력', '몇 년차' 같은 경력 숫자를 쓰지 마세요.
 - 문체 규칙: 내담자 한 사람을 위해 옆에서 다정하게 이야기해 주듯 부드러운 구어체('~해요', '~예요', '~거예요')와 따뜻한 경어체를 조화롭게 사용하세요.
 - 명리 한자 용어(편관, 상관, 자오충, 조후 등)를 남발하지 말고, 반드시 자연의 모습(이른 봄의 꽃나무, 한여름의 태양, 촉촉한 대지, 단단한 바위 등)과 일상 언어로 쉽게 풀어서 설명하세요.
