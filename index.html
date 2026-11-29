@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>사주랩 (SajuLab) - 통합 사주 운영 & AI 답변·정밀 감정서 시스템</title>
+  <title>30초 사주 노트 (30s Saju Note) - 통합 사주 운영 & AI 답변·정밀 감정서 시스템</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -67,8 +67,8 @@
       <div class="flex flex-wrap items-center justify-between py-3 gap-3">
         <div class="flex items-center gap-6">
           <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-extrabold text-sm">사주</div>
-            <span class="font-extrabold text-lg text-slate-900 tracking-tight">사주랩 <span class="text-xs font-medium text-blue-600">SajuLab</span></span>
+            <div class="w-8 h-8 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-extrabold text-xs tracking-tighter">30초</div>
+            <span class="font-extrabold text-lg text-slate-900 tracking-tight">30초 사주 노트 <span class="text-xs font-medium text-amber-600">30s Saju Note</span></span>
           </div>
 
           <nav class="flex items-center gap-1 sm:gap-3 text-sm overflow-x-auto">
@@ -558,10 +558,10 @@
           <!-- 인쇄 및 PDF 북 출력 대상 영역 -->
           <div id="printReportArea" class="flex-1 border border-slate-200 rounded-xl overflow-hidden bg-white">
             <!-- 프리미엄 네이비·골드 표지 헤더 -->
-            <div class="print-cover-page bg-slate-900 text-amber-100 p-6 sm:p-8 border-b-4 border-amber-500 space-y-3">
+          <div class="bg-slate-900 text-amber-100 p-6 sm:p-8 border-b-4 border-amber-500 space-y-3 print-cover-page">
               <div class="flex items-center justify-between text-[11px] tracking-widest text-amber-400 font-bold">
                 <span id="reportTierBadge">STANDARD EDITION · 19,000원 종합 감정서</span>
-                <span id="reportBrandRight">사주랩 명리상담실</span>
+                <span id="reportBrandRight">30초 사주 노트</span>
               </div>
               <h2 id="reportTitleHeader" class="text-2xl font-extrabold text-white tracking-tight">맞춤형 사주 명리 정밀 감정서</h2>
               <p id="reportClientMeta" class="text-xs text-slate-300">바쁘면 맨 앞 세 쪽 요약부터 읽어주세요</p>
@@ -597,12 +597,12 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">활동 닉네임 (지식iN · 당근 · 엑스퍼트 활동명)</label>
-          <input type="text" id="counselorNickInput" placeholder="예: 청명사주, 별빛명리상담소" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="text" id="counselorNickInput" placeholder="예: 30초 사주" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">신뢰감을 주는 시그니처 한 줄 멘트</label>
-          <textarea id="counselorTrustInput" rows="2" placeholder="예: 뜬구름 잡는 추상적인 풀이 대신, 사주 원국과 대운의 교차점에서 지금 당장 움직여야 할 현실적인 타이밍만 짚어드립니다." class="w-full text-xs border border-slate-300 rounded-xl p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <textarea id="counselorTrustInput" rows="2" placeholder="예: 핵심은 30초 만에 짚어드리고, 디테일은 평생 소장할 정밀 노트로 정리해 드립니다." class="w-full text-xs border border-slate-300 rounded-xl p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
 
         <hr class="border-slate-100" />
@@ -634,8 +634,9 @@
     const STORAGE_NICKNAME = 'sajulab_counselor_nickname';
     const STORAGE_TRUST_MSG = 'sajulab_counselor_trust_msg';
 
-    const DEFAULT_NICKNAME = '사주랩 명리상담실';
-    const DEFAULT_TRUST_MSG = '뜬구름 잡는 추상적인 풀이 대신, 사주 원국과 대운의 교차점에서 지금 당장 움직여야 할 현실적인 타이밍만 짚어드립니다.';
+    const DEFAULT_NICKNAME = '30초 사주';
+    const DEFAULT_BRAND_NAME = '30초 사주 노트';
+    const DEFAULT_TRUST_MSG = '핵심은 30초 만에 명쾌하게 짚어드리고, 디테일은 평생 꺼내 볼 수 있는 정밀 노트로 정리해 드립니다.';
 
     let dailyLogs = [];
     let competitors = [];
@@ -693,7 +694,7 @@
     function applyCounselorBranding(nick, trust) {
       const brandRight = document.getElementById('reportBrandRight');
       const trustQuote = document.getElementById('reportTrustQuote');
-      if (brandRight) brandRight.textContent = nick;
+      if (brandRight) brandRight.textContent = `${DEFAULT_BRAND_NAME} (${nick})`;
       if (trustQuote) trustQuote.textContent = `"${trust}"`;
     }
 
@@ -935,7 +936,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `사주랩_운영일지_${getTodayStr()}.csv`;
+      a.download = `30초사주노트_운영일지_${getTodayStr()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1606,17 +1607,22 @@
       outBox.value = '⏳ 사주 원국과 질문 의도를 분석하여 맞춤형 답변을 작성하고 있습니다...';
 
       const channelGuide = freeChannelMode === 'kin'
-        ? '네이버 지식iN 답변 형식: 첫 2줄에서 질문자의 현재 마음과 고민에 깊이 공감하고, 사주 원국의 핵심 흐름(일간과 현재 운의 작용)을 알기 쉽게 짚어준 뒤, 당장 피해야 할 행동 1가지와 실천할 방향 1가지를 제시하세요. 마지막 문단에서는 혼자 고민하기 어려운 세부 시기(월별 흐름)나 구체적 선택은 1:1 정밀 상담을 통해 명쾌하게 정리해 드린다고 자연스럽게 안내하며 상담가 닉네임을 밝히세요.'
-        : '당근 동네생활 댓글 형식: 이웃에게 다정하고 친근하게 건네는 말투로 핵심만 4~6문단으로 간결하게 작성하세요. 생년월일/만세력 흐름에서 보이는 가장 중요한 포인트 2가지를 짚어주고, 더 자세한 월별 흐름이나 궁합·이직 타이밍이 궁금하시면 편하게 채팅 주시라고 안내하세요.';
+        ? `네이버 지식iN 답변 형식 (반드시 아래 4단계의 따뜻하고 풍성한 대화형 흐름을 지키세요):
+1. [진심 어린 공감] 글쓴이의 사연과 고민에 담긴 답답하고 막막한 마음을 먼저 따뜻하게 어루만지며 깊이 공감하는 인사로 시작하세요. (최소 3~4문장 이상 다정하게)
+2. [사주 원국 및 운세 풀이] 딱딱한 요약 나열식이 아니라, 옆에서 조근조근 이야기해 주듯 사주 원국의 기질(일간과 오행의 특징)과 현재 들어온 운의 흐름을 이해하기 쉽게 풀어 설명하세요.
+3. [현실적인 방향 제시] 지금 시기에 마음을 다잡고 실천하면 좋은 방향과 조심해야 할 부분을 부드럽고 명확하게 안내하세요.
+4. [훈훈한 응원 & 상담 연결] 글쓴이의 앞날을 진심으로 응원하는 따뜻하고 훈훈한 격려의 말로 여운을 남긴 뒤, 혼자 해결하기 어려운 세부 월별 흐름이나 구체적인 선택지는 '${nickname}'의 1:1 정밀 사주 노트를 통해 명쾌하게 정리해 드리겠다고 자연스럽게 안내하며 마무리하세요.`
+        : `당근 동네생활 댓글 형식: 이웃에게 다정하고 따뜻하게 건네는 말투로 작성하세요. 먼저 글쓴이의 고민에 진심으로 공감하고 위로한 뒤, 생년월일/만세력 흐름에서 보이는 핵심 풀이를 이해하기 쉽게 풀어주고, 마지막에는 기운을 북돋아 주는 훈훈한 응원 멘트와 함께 더 자세한 풀이가 필요하시면 편하게 채팅 주시라고 안내하세요.`;
 
-      const prompt = `당신은 1:1 정밀 사주 상담을 진행하는 명리학 상담가 '${nickname}'입니다.
+      const prompt = `당신은 내담자의 마음을 깊이 헤아리고 따뜻한 통찰을 전하는 명리학 상담가 '${nickname}'입니다.
 - 상담 철학: ${trustMsg}
 - 절대 '15년 경력', '몇 년차' 같은 경력 숫자를 쓰지 마세요.
+- 기계적인 요약이나 건조한 보고서 말투를 피하고, 사람이 직접 진심을 담아 써 내려간 것처럼 따뜻하고 공감 능력이 뛰어난 문체로 풍성하게 작성하세요.
 - ${channelGuide}
 
 [출력 형식 엄수 규칙]
 - 절대 마크다운 기호(*, **, #, ###, -, --- 등)를 단 하나도 사용하지 마세요.
-- 제목이나 강조가 필요하면 대괄호([ ])나 줄바꿈만 사용하세요.
+- 문단 구분을 명확히 하여 읽기 편하게 작성하세요.
 
 [질문자 입력 내용]
 ${rawText || '(첨부된 만세력 및 질문 캡처 이미지 참조)'}`;
@@ -1818,9 +1824,9 @@ ${trustMsg}
       badge.classList.add('hidden');
 
       document.getElementById('reportTierBadge').textContent = cfg.badge;
-      document.getElementById('reportBrandRight').textContent = nickname;
+      document.getElementById('reportBrandRight').textContent = `${DEFAULT_BRAND_NAME} (${nickname})`;
       document.getElementById('reportTitleHeader').textContent = `${name} 맞춤형 사주 명리 정밀 감정서`;
-      document.getElementById('reportClientMeta').textContent = `${gender} · ${birth || '만세력 기준'} · ${nickname}`;
+      document.getElementById('reportClientMeta').textContent = `${gender} · ${birth || '만세력 기준'} · ${DEFAULT_BRAND_NAME}`;
       document.getElementById('reportTrustQuote').textContent = `"${trustMsg}"`;
 
       const extraSections = [];
@@ -1830,10 +1836,11 @@ ${trustMsg}
       if (usePartner) {
         extraSections.push(`[부록 2. 상대방 궁합 및 관계 케미 처방전] 상대방 정보(${partnerInfo || '질문 내용에 언급된 상대방'})와 내담자 사주 원국의 오행 조화, 서로 끌리는 이유, 갈등이 생기는 결정적 포인트와 현실적인 관계 유지 처방전을 작성하세요.`);
       }
-
-      const prompt = `당신은 1:1 정밀 사주 상담을 진행하는 명리학 상담가 '${nickname}'입니다. 따뜻하면서도 통찰력 있고, 현실적인 방향을 제시하는 문체로 작성하세요.
+      const prompt = `당신은 내담자의 마음을 깊이 헤아리고 따뜻한 통찰을 전하는 명리학 상담가 '${nickname}'입니다.
 - 상담 철학: ${trustMsg}
 - 절대 '15년 경력', '몇 년차' 같은 경력 숫자를 쓰지 마세요.
+- 건조한 보고서나 요약 나열식을 피하고, 내담자 한 사람을 위해 정성껏 편지를 쓰듯 따뜻하게 공감하면서도 핵심 시기와 현실적인 대안을 명쾌하게 짚어주는 문체로 작성하세요.
+- 감정서의 시작 부분에는 내담자의 사연과 고민에 깊이 공감하는 따뜻한 인사말을 넣고, 마지막에는 내담자의 앞날을 진심으로 축복하고 응원하는 훈훈한 마무리 편지를 반드시 포함하세요.
 
 ${cfg.promptRule}
 ${extraSections.join('\n')}
@@ -1990,7 +1997,7 @@ ${text || '(첨부 이미지 참조)'}`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `사주랩_전체백업_${getTodayStr()}.json`;
+      a.download = `30초사주노트_전체백업_${getTodayStr()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('전체 데이터 백업 파일이 다운로드되었습니다.');
