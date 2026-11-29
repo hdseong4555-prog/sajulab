@@ -594,23 +594,70 @@
           <span id="top5DateBadge" class="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold"></span>
         </div>
 
+        <!-- 실제 채널 원클릭 바로가기 바 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-700">🔗 실제 플랫폼 인기 순위·게시물 직접 열기:</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://www.daangn.com/kr/local-profile/?category=%EC%9A%B4%EC%84%B8%2F%EC%82%AC%EC%A3%BC" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold transition flex items-center gap-1">
+              <span>🥕 당근 운세/사주 비즈프로필 ↗</span>
+            </a>
+            <a href="https://kin.naver.com/qna/list.naver?dirId=100402" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-bold transition flex items-center gap-1">
+              <span>🟢 네이버 지식iN 사주·운세 Q&amp;A ↗</span>
+            </a>
+            <a href="https://m.expert.naver.com/mobile/expert/category/home?categoryId=100000105" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-300 text-xs font-bold transition flex items-center gap-1">
+              <span>💎 네이버 엑스퍼트 운세·사주 홈 ↗</span>
+            </a>
+          </div>
+        </div>
+
         <!-- 채널 선택 & 즉시 조회 버튼 -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button id="btnTop5Daangn" onclick="fetchDailyTop5('daangn')" class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
-            <span>🥕 당근 동네생활 · 비즈프로필 TOP 5 조회</span>
-          </button>
-          <button id="btnTop5Kin" onclick="fetchDailyTop5('kin')" class="py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
-            <span>🟢 네이버 지식iN 답변가 TOP 5 조회</span>
-          </button>
-          <button id="btnTop5Expert" onclick="fetchDailyTop5('expert')" class="py-3 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 text-indigo-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
-            <span>💎 네이버 엑스퍼트 운세 TOP 5 조회</span>
-          </button>
+          <div class="flex flex-col gap-1">
+            <button id="btnTop5Daangn" onclick="selectTop5Channel('daangn')" class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
+              <span>🥕 당근 동네생활 · 비즈프로필 TOP 5</span>
+              <span id="badgeTop5Daangn" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white">조회완료</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-1">
+            <button id="btnTop5Kin" onclick="selectTop5Channel('kin')" class="py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
+              <span>🟢 네이버 지식iN 답변가 TOP 5</span>
+              <span id="badgeTop5Kin" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white">조회완료</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-1">
+            <button id="btnTop5Expert" onclick="selectTop5Channel('expert')" class="py-3 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 text-indigo-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
+              <span>💎 네이버 엑스퍼트 운세 TOP 5</span>
+              <span id="badgeTop5Expert" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-indigo-700 text-white">조회완료</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 현재 선택된 채널 전용 헤더 & 재조회 바 -->
+        <div id="top5ActiveChannelBar" class="hidden rounded-2xl p-3.5 border flex flex-wrap items-center justify-between gap-2 transition">
+          <div class="flex items-center gap-2.5">
+            <span id="top5ChannelIcon" class="text-xl">🥕</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 id="top5ChannelTitle" class="text-sm font-black">당근 동네생활 · 비즈프로필 TOP 5 브리핑</h3>
+                <span id="top5ChannelCachedTime" class="text-[11px] px-2 py-0.5 rounded-full bg-white/80 font-bold"></span>
+              </div>
+              <p id="top5ChannelSubtitle" class="text-xs opacity-85 mt-0.5"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <a id="top5ChannelDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white hover:opacity-90 text-xs font-extrabold border shadow-2xs transition">
+              🔗 해당 채널 바로가기 ↗
+            </a>
+            <button id="btnRefreshTop5" onclick="refreshCurrentTop5Channel()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1">
+              <span>🔄 새로고침 재조회</span>
+            </button>
+          </div>
         </div>
 
         <!-- TOP 5 카드 브리핑 결과 영역 -->
         <div id="top5CardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           <div class="col-span-full bg-slate-50 border border-dashed border-slate-300 rounded-xl p-8 text-center text-xs text-slate-500">
-            위 채널 버튼 중 하나를 누르면 오늘 날짜 기준 상위 5개 팀의 주력 상품·가격대·후킹 전략과 '30초 사주 노트'의 역공 전략이 자동으로 브리핑됩니다.
+            위 3개 채널 버튼 중 하나를 누르면 오늘 날짜 기준 상위 5개 팀의 주력 상품·가격대·후킹 전략과 '30초 사주 노트'의 역공 전략이 채널별 전용 화면으로 자동 저장됩니다.
           </div>
         </div>
 
@@ -618,211 +665,211 @@
         <div id="top5ActionBox" class="hidden bg-indigo-950 text-white rounded-2xl p-4 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-amber-300">⚡ 오늘의 TOP 5 역공 소식글·답변 후킹 문구 (자동 추천)</span>
-            <button onclick="copyTop5Hook()" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition">
-              📋 추천 문구 복사
-            </button>
-          </div>
-          <p id="top5HookText" class="text-xs text-indigo-100 leading-relaxed whitespace-pre-wrap"></p>
-        </div>
-      </div>
-    </section>
+    // ==================== 5. 채널별 실시간 인기 TOP 5 벤치마킹 (채널별 독립 캐시 & 전용 테마 화면) ====================
+    let activeTop5Channel = 'daangn';
 
-    <!-- ==================== 6. 1080×1080 카드뉴스 4장 세트 제작기 ==================== -->
-    <section id="section-cardnews" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">🎨 1080×1080 당근·블로그·인스타 카드뉴스 4장 세트</h2>
-          <p class="text-xs text-slate-500 mt-0.5">프로필에 설정된 닉네임이 자동 반영되며, 클릭 즉시 고해상도 PNG 이미지로 저장됩니다</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
-            <button id="cnThemeNavy" onclick="setCardNewsTheme('navy')" class="px-3 py-1.5 rounded-lg bg-indigo-900 text-white transition">딥네이비·골드</button>
-            <button id="cnThemeWarm" onclick="setCardNewsTheme('warm')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">웜아이보리·다크</button>
-          </div>
-          <button id="btnDownloadAllCards" onclick="downloadAllCardNews()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
-            <span>📥</span> 4장 전체 PNG 일괄 다운로드
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 justify-items-center">
-        <!-- 1장 -->
-        <div class="w-full max-w-[420px] bg-white rounded-2xl p-3.5 border border-slate-200 card-shadow space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">1장 · 메인 썸네일 (시선 고정)</span>
-            <button onclick="downloadSingleCardNews(1)" class="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold">⬇️ 1장 PNG 저장</button>
-          </div>
-          <div class="w-full aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
-            <canvas id="cnPreview1" width="1080" height="1080" class="w-full h-full block"></canvas>
-          </div>
-        </div>
-
-        <!-- 2장 -->
-        <div class="w-full max-w-[420px] bg-white rounded-2xl p-3.5 border border-slate-200 card-shadow space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">2장 · 진행 방식 (채팅 전환 유도)</span>
-            <button onclick="downloadSingleCardNews(2)" class="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold">⬇️ 2장 PNG 저장</button>
-          </div>
-          <div class="w-full aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
-            <canvas id="cnPreview2" width="1080" height="1080" class="w-full h-full block"></canvas>
-          </div>
-        </div>
-
-        <!-- 3장 -->
-        <div class="w-full max-w-[420px] bg-white rounded-2xl p-3.5 border border-slate-200 card-shadow space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">3장 · 가격표 &amp; 단골 쿠폰 앵커링</span>
-            <button onclick="downloadSingleCardNews(3)" class="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold">⬇️ 3장 PNG 저장</button>
-          </div>
-          <div class="w-full aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
-            <canvas id="cnPreview3" width="1080" height="1080" class="w-full h-full block"></canvas>
-          </div>
-        </div>
-
-        <!-- 4장 -->
-        <div class="w-full max-w-[420px] bg-white rounded-2xl p-3.5 border border-slate-200 card-shadow space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">4장 · 결과물 미리보기 (신뢰 완성)</span>
-            <button onclick="downloadSingleCardNews(4)" class="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold">⬇️ 4장 PNG 저장</button>
-          </div>
-          <div class="w-full aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
-            <canvas id="cnPreview4" width="1080" height="1080" class="w-full h-full block"></canvas>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- 프로필 & API 설정 모달 -->
-  <div id="apiModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-extrabold text-slate-900">⚙️ 상담가 프로필 · API 키 설정</h3>
-        <button onclick="closeApiModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">활동 닉네임 (모든 답변·표지 자동 반영)</label>
-          <input id="inputCounselorName" type="text" placeholder="30초 사주" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">시그니처 신뢰 한 줄 멘트</label>
-          <input id="inputTrustPitch" type="text" placeholder="당신의 시간을 읽고, 가장 현명한 선택의 타이밍을 짚어드립니다." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Google AI Studio (Gemini) API 키</label>
-          <input id="inputApiKey" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none" />
-          <p class="text-[11px] text-slate-500 mt-1">입력하신 키는 현재 기기 브라우저에만 안전하게 저장됩니다.</p>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeApiModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">닫기</button>
-        <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-indigo-900 text-white text-xs font-bold">저장하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 알림 토스트 -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl z-50 border border-amber-400/30"></div>
-
-  <script>
-    // ==================== 전역 상태 & 초기화 ====================
-    let freeChannelMode = 'kin';
-    let freeTopicMode = 'auto';
-    let selectedPaidTier = '19000';
-    let msGender = '여';
-    let lastComputedManseryeokText = '';
-
-    const imageStore = { free: [], paid: [], comp: [] };
-    let undoFreeStack = '';
-    let undoPaidStack = '';
-
-    let journalRows = JSON.parse(localStorage.getItem('saju30_journal') || '[]');
-    let journalFilter = 'all';
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      if (!t) return;
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
-    }
-
-    function getStoredApiKey() {
-      return localStorage.getItem('saju30_api_key') || localStorage.getItem('sajulab_gemini_api_key') || '';
-    }
-    function getCounselorName() {
-      return localStorage.getItem('saju30_nickname')?.trim() || localStorage.getItem('sajulab_counselor_nickname')?.trim() || '30초 사주';
-    }
-    function getTrustPitch() {
-      return localStorage.getItem('saju30_trust_pitch')?.trim() || localStorage.getItem('sajulab_counselor_trust_msg')?.trim() || '당신의 시간을 읽고, 가장 현명한 선택의 타이밍을 짚어드립니다.';
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      updateApiBadge();
-      restoreDraftState();
-      renderJournalTable();
-      updateEmailDraftPreview();
-      renderAllCardNewsPreviews();
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const jDateEl = document.getElementById('jDate');
-      if (jDateEl) jDateEl.value = todayStr;
-      const top5Badge = document.getElementById('top5DateBadge');
-      if (top5Badge) top5Badge.textContent = `📅 조회 기준일: ${todayStr}`;
-      restoreSavedTop5();
-    });
-
-    // ==================== 탭 전환 ====================
-    function switchTab(tabName) {
-      ['freeai', 'paidai', 'manseryeok', 'cardnews', 'journal', 'competitor'].forEach(t => {
-        document.getElementById('section-' + t).classList.toggle('hidden', t !== tabName);
-        const btn = document.getElementById('tab-' + t);
-        btn.className = (t === tabName)
-          ? 'tab-active py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5'
-          : 'tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5';
-      });
-      if (tabName === 'cardnews') renderAllCardNewsPreviews();
-    }
-
-    // ==================== 프로필 & API 모달 ====================
-    function openApiModal() {
-      document.getElementById('inputCounselorName').value = getCounselorName();
-      document.getElementById('inputTrustPitch').value = getTrustPitch();
-      document.getElementById('inputApiKey').value = getStoredApiKey();
-      document.getElementById('apiModal').classList.remove('hidden');
-    }
-    function closeApiModal() {
-      document.getElementById('apiModal').classList.add('hidden');
-    }
-    function saveApiKey() {
-      const nick = document.getElementById('inputCounselorName').value.trim() || '30초 사주';
-      const pitch = document.getElementById('inputTrustPitch').value.trim() || '당신의 시간을 읽고, 가장 현명한 선택의 타이밍을 짚어드립니다.';
-      const key = document.getElementById('inputApiKey').value.trim();
-      localStorage.setItem('saju30_nickname', nick);
-      localStorage.setItem('saju30_trust_pitch', pitch);
-      if (key) {
-        localStorage.setItem('saju30_api_key', key);
-        localStorage.setItem('sajulab_gemini_api_key', key);
-      } else {
-        localStorage.removeItem('saju30_api_key');
-        localStorage.removeItem('sajulab_gemini_api_key');
+    const CHANNEL_DIRECT_LINKS = {
+      daangn: {
+        name: '당근 동네생활 · 비즈프로필 운세/사주',
+        icon: '🥕',
+        subtitle: '동네 이웃 신뢰 기반 · 단골 쿠폰 앵커링 & 채팅 첫 질문 맛보기 전략 중심',
+        btnId: 'btnTop5Daangn',
+        badgeId: 'badgeTop5Daangn',
+        url: 'https://www.daangn.com/kr/local-profile/?category=%EC%9A%B4%EC%84%B8%2F%EC%82%AC%EC%A3%BC',
+        searchBase: 'https://www.daangn.com/kr/search/',
+        barClass: 'bg-amber-50 border-amber-300 text-amber-950',
+        cardClass: 'bg-amber-50/40 border-amber-200',
+        rankBadgeClass: 'bg-amber-500 text-slate-950',
+        btnActiveClass: 'py-3 px-4 rounded-xl bg-amber-500 border-2 border-amber-600 text-slate-950 text-xs font-black transition flex items-center justify-center gap-2 shadow-md',
+        btnInactiveClass: 'py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs'
+      },
+      kin: {
+        name: '네이버 지식iN 사주·타로·신점 답변가',
+        icon: '🟢',
+        subtitle: '질문자 공감 위로 · 30초 두괄식 핵심 답변 & 프로필 1:1 자연 유도 전략 중심',
+        btnId: 'btnTop5Kin',
+        badgeId: 'badgeTop5Kin',
+        url: 'https://kin.naver.com/qna/list.naver?dirId=100402',
+        searchBase: 'https://kin.naver.com/search/list.naver?query=',
+        barClass: 'bg-emerald-50 border-emerald-300 text-emerald-950',
+        cardClass: 'bg-emerald-50/40 border-emerald-200',
+        rankBadgeClass: 'bg-emerald-600 text-white',
+        btnActiveClass: 'py-3 px-4 rounded-xl bg-emerald-600 border-2 border-emerald-700 text-white text-xs font-black transition flex items-center justify-center gap-2 shadow-md',
+        btnInactiveClass: 'py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs'
+      },
+      expert: {
+        name: '네이버 엑스퍼트 운세·사주·타로 클래스',
+        icon: '💎',
+        subtitle: '고단가 PDF 리포트 · 주역/타로 크로스 전문성 & 후기 전환 패키지 전략 중심',
+        btnId: 'btnTop5Expert',
+        badgeId: 'badgeTop5Expert',
+        url: 'https://m.expert.naver.com/mobile/expert/category/home?categoryId=100000105',
+        searchBase: 'https://m.expert.naver.com/mobile/expert/search?keyword=',
+        barClass: 'bg-indigo-50 border-indigo-300 text-indigo-950',
+        cardClass: 'bg-indigo-50/40 border-indigo-200',
+        rankBadgeClass: 'bg-indigo-900 text-amber-300',
+        btnActiveClass: 'py-3 px-4 rounded-xl bg-indigo-900 border-2 border-indigo-950 text-white text-xs font-black transition flex items-center justify-center gap-2 shadow-md',
+        btnInactiveClass: 'py-3 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 text-indigo-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs'
       }
-      updateApiBadge();
-      updateEmailDraftPreview();
-      renderAllCardNewsPreviews();
-      closeApiModal();
-      showToast('프로필 및 API 설정이 저장되었습니다.');
+    };
+
+    function getTop5Store() {
+      try {
+        return JSON.parse(localStorage.getItem('saju30_daily_top5_by_channel') || '{}');
+      } catch (e) {
+        return {};
+      }
     }
-    function updateApiBadge() {
-      const key = getStoredApiKey();
-      const badge = document.getElementById('apiStatusBadge');
-      if (key) {
-        badge.textContent = `● ${getCounselorName()} · API 연결됨`;
-        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold';
-      } else {
-        badge.textContent = 'API 키 미설정';
-        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30 font-medium';
+
+    function updateTop5TabIndicators(selectedChannel) {
+      const store = getTop5Store();
+      Object.entries(CHANNEL_DIRECT_LINKS).forEach(([key, cfg]) => {
+        const btn = document.getElementById(cfg.btnId);
+        const badge = document.getElementById(cfg.badgeId);
+        if (btn) {
+          btn.className = (key === selectedChannel) ? cfg.btnActiveClass : cfg.btnInactiveClass;
+        }
+        if (badge) {
+          if (store[key] && store[key].data) badge.classList.remove('hidden');
+          else badge.classList.add('hidden');
+        }
+      });
+    }
+
+    // 채널 버튼 클릭 시: 이미 조회된 데이터가 있으면 즉시 표시(재조회 안 함), 없을 때만 새로 조회
+    async function selectTop5Channel(channelKey) {
+      activeTop5Channel = channelKey;
+      updateTop5TabIndicators(channelKey);
+      const store = getTop5Store();
+      if (store[channelKey] && store[channelKey].data) {
+        renderTop5Cards(store[channelKey].data, channelKey, store[channelKey].fetchedAt);
+        showToast(`저장된 [${CHANNEL_DIRECT_LINKS[channelKey].name}] 화면을 불러왔습니다.`);
+        return;
+      }
+      await fetchDailyTop5(channelKey, false);
+    }
+
+    // 명시적으로 '새로고침 재조회' 버튼을 눌렀을 때만 API 재호출
+    async function refreshCurrentTop5Channel() {
+      await fetchDailyTop5(activeTop5Channel, true);
+    }
+
+    async function fetchDailyTop5(channelKey, isForceRefresh = false) {
+      activeTop5Channel = channelKey;
+      updateTop5TabIndicators(channelKey);
+      const channelInfo = CHANNEL_DIRECT_LINKS[channelKey];
+
+      const btn = document.getElementById(channelInfo.btnId);
+      const refreshBtn = document.getElementById('btnRefreshTop5');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      if (refreshBtn) refreshBtn.disabled = true;
+      btn.textContent = `⏳ ${channelInfo.icon} TOP 5 데이터 분석 중...`;
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      const counselorName = getCounselorName();
+
+      const prompt = `
+당신은 대한민국 운세·사주·타로 온라인 마케팅 데이터 분석가입니다.
+오늘 날짜(${todayStr}) 기준 '${channelInfo.name}' 분야에서 현재 가장 인기 있고 전환율이 높은 상위 5개 팀(유형별 대표 포지셔닝 1위~5위)의 트렌드를 분석하고, 우리 브랜드 '[30초 사주 노트](상담가: ${counselorName})'가 이를 역공할 수 있는 전략을 아래 JSON 형식으로만 정확히 출력하세요. 마크다운 코드블록(\`\`\`)이나 부가 설명 없이 순수 JSON만 반환하세요.
+
+{
+  "teams": [
+    {
+      "rank": 1,
+      "teamType": "상위 팀 유형 및 대표 컨셉명",
+      "searchKeyword": "해당 플랫폼에서 이 유형을 바로 검색해볼 핵심 키워드 1개",
+      "mainProduct": "주력 상품 및 대표 가격대",
+      "hookStrategy": "고객을 끌어당기는 핵심 후킹 멘트/장치",
+      "weakness": "고객 입장에서 느끼는 아쉬운 빈틈",
+      "counterAttack": "'30초 사주 노트'의 구체적 역공 포인트"
+    }
+  ],
+  "todayHookCopy": "오늘 바로 ${channelInfo.name}에 복사해 올릴 수 있는 3~4줄짜리 강력한 역공 홍보 문구 (별표 기호 없이 작성)"
+}
+`;
+
+      try {
+        const raw = await callGeminiAPI(prompt, []);
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+
+        const store = getTop5Store();
+        const fetchedAt = `${todayStr} ${nowTime}`;
+        store[channelKey] = { date: todayStr, fetchedAt, data: parsed };
+        localStorage.setItem('saju30_daily_top5_by_channel', JSON.stringify(store));
+        localStorage.setItem('saju30_last_top5_channel', channelKey);
+
+        updateTop5TabIndicators(channelKey);
+        renderTop5Cards(parsed, channelKey, fetchedAt);
+        showToast(`${channelInfo.icon} ${channelInfo.name} TOP 5 ${isForceRefresh ? '재조회' : '조회'} 완료!`);
+      } catch (e) {
+        alert('조회 중 오류가 발생했습니다: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        if (refreshBtn) refreshBtn.disabled = false;
+        btn.innerHTML = origHtml;
+        updateTop5TabIndicators(activeTop5Channel);
+      }
+    }
+
+    function renderTop5Cards(parsed, channelKey, fetchedAt = '') {
+      const container = document.getElementById('top5CardsContainer');
+      const info = CHANNEL_DIRECT_LINKS[channelKey] || CHANNEL_DIRECT_LINKS.daangn;
+
+      // 상단 채널 전용 구분 헤더 바 업데이트
+      const bar = document.getElementById('top5ActiveChannelBar');
+      if (bar) {
+        bar.className = `rounded-2xl p-3.5 border flex flex-wrap items-center justify-between gap-2 transition ${info.barClass}`;
+        document.getElementById('top5ChannelIcon').textContent = info.icon;
+        document.getElementById('top5ChannelTitle').textContent = `${info.name} — 인기 TOP 5`;
+        document.getElementById('top5ChannelSubtitle').textContent = info.subtitle;
+        document.getElementById('top5ChannelCachedTime').textContent = fetchedAt ? `저장시각: ${fetchedAt}` : '저장됨';
+        document.getElementById('top5ChannelDirectLink').href = info.url;
+      }
+
+      const teams = parsed.teams || [];
+      container.innerHTML = teams.map(t => {
+        const kw = encodeURIComponent(t.searchKeyword || '사주풀이');
+        const directSearchUrl = `${info.searchBase}${kw}`;
+        return `
+        <div class="${info.cardClass} border rounded-2xl p-4 space-y-2.5 flex flex-col justify-between shadow-2xs">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full ${info.rankBadgeClass} text-xs font-black">${info.icon} TOP ${t.rank}</span>
+              <a href="${directSearchUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] px-2 py-0.5 rounded bg-white hover:opacity-80 text-slate-800 border border-slate-300 font-bold transition">
+                🔗 사례 검색 ↗
+              </a>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">${t.teamType}</h4>
+            <div class="text-xs bg-white p-2.5 rounded-xl border border-slate-200 space-y-1">
+              <p><strong class="text-indigo-900">주력 상품:</strong> ${t.mainProduct}</p>
+              <p><strong class="text-slate-700">후킹 전략:</strong> ${t.hookStrategy}</p>
+            </div>
+          </div>
+          <div class="text-xs bg-white/90 border border-slate-200 p-2.5 rounded-xl space-y-1">
+            <p class="text-rose-700"><strong>빈틈:</strong> ${t.weakness}</p>
+            <p class="text-indigo-950 font-semibold"><strong>⚡ 역공 포인트:</strong> ${t.counterAttack}</p>
+          </div>
+        </div>
+      `;
+      }).join('');
+
+      if (parsed.todayHookCopy) {
+        document.getElementById('top5HookText').textContent = parsed.todayHookCopy;
+        document.getElementById('top5ActionBox').classList.remove('hidden');
+      }
+    }
+
+    function restoreSavedTop5() {
+      const store = getTop5Store();
+      const lastCh = localStorage.getItem('saju30_last_top5_channel') || 'daangn';
+      const targetCh = store[lastCh] ? lastCh : Object.keys(store)[0];
+      updateTop5TabIndicators(targetCh || 'daangn');
+      if (targetCh && store[targetCh] && store[targetCh].data) {
+        activeTop5Channel = targetCh;
+        renderTop5Cards(store[targetCh].data, targetCh, store[targetCh].fetchedAt);
       }
     }
 
@@ -1647,12 +1694,29 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     }
 
     // ==================== 5. 채널별 실시간 인기 TOP 5 벤치마킹 ====================
+    const CHANNEL_DIRECT_LINKS = {
+      daangn: {
+        name: '당근 동네생활 · 비즈프로필 운세/사주',
+        btnId: 'btnTop5Daangn',
+        url: 'https://www.daangn.com/kr/local-profile/?category=%EC%9A%B4%EC%84%B8%2F%EC%82%AC%EC%A3%BC',
+        searchBase: 'https://www.daangn.com/kr/search/'
+      },
+      kin: {
+        name: '네이버 지식iN 사주·타로·신점 답변가',
+        btnId: 'btnTop5Kin',
+        url: 'https://kin.naver.com/qna/list.naver?dirId=100402',
+        searchBase: 'https://kin.naver.com/search/list.naver?query='
+      },
+      expert: {
+        name: '네이버 엑스퍼트 운세·사주·타로 클래스',
+        btnId: 'btnTop5Expert',
+        url: 'https://m.expert.naver.com/mobile/expert/category/home?categoryId=100000105',
+        searchBase: 'https://m.expert.naver.com/mobile/expert/search?keyword='
+      }
+    };
+
     async function fetchDailyTop5(channelKey) {
-      const channelInfo = {
-        daangn: { name: '당근 동네생활 · 비즈프로필 운세/사주', btnId: 'btnTop5Daangn' },
-        kin: { name: '네이버 지식iN 사주·타로·신점 답변가', btnId: 'btnTop5Kin' },
-        expert: { name: '네이버 엑스퍼트 운세·사주·타로 클래스', btnId: 'btnTop5Expert' }
-      }[channelKey];
+      const channelInfo = CHANNEL_DIRECT_LINKS[channelKey];
 
       const btn = document.getElementById(channelInfo.btnId);
       const origHtml = btn.innerHTML;
@@ -1671,6 +1735,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     {
       "rank": 1,
       "teamType": "상위 팀 유형 및 대표 컨셉명",
+      "searchKeyword": "해당 플랫폼에서 이 유형을 바로 검색해볼 핵심 키워드 1개",
       "mainProduct": "주력 상품 및 대표 가격대",
       "hookStrategy": "고객을 끌어당기는 핵심 후킹 멘트/장치",
       "weakness": "고객 입장에서 느끼는 아쉬운 빈틈",
@@ -1688,7 +1753,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         const cacheData = { date: todayStr, channel: channelKey, data: parsed };
         localStorage.setItem('saju30_daily_top5', JSON.stringify(cacheData));
-        renderTop5Cards(parsed, channelInfo.name);
+        renderTop5Cards(parsed, channelKey);
         showToast(`${channelInfo.name} TOP 5 브리핑이 업데이트되었습니다!`);
       } catch (e) {
         alert('조회 중 오류가 발생했습니다: ' + e.message);
@@ -1698,15 +1763,21 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       }
     }
 
-    function renderTop5Cards(parsed, channelTitle) {
+    function renderTop5Cards(parsed, channelKey) {
       const container = document.getElementById('top5CardsContainer');
+      const info = CHANNEL_DIRECT_LINKS[channelKey] || CHANNEL_DIRECT_LINKS.daangn;
       const teams = parsed.teams || [];
-      container.innerHTML = teams.map(t => `
+      container.innerHTML = teams.map(t => {
+        const kw = encodeURIComponent(t.searchKeyword || '사주풀이');
+        const directSearchUrl = `${info.searchBase}${kw}`;
+        return `
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-0.5 rounded-full bg-indigo-900 text-amber-300 text-xs font-black">TOP ${t.rank}</span>
-              <span class="text-[11px] text-slate-400 font-semibold">${channelTitle}</span>
+              <a href="${directSearchUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] px-2 py-0.5 rounded bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold transition">
+                🔗 채널에서 사례 보기 ↗
+              </a>
             </div>
             <h4 class="text-sm font-extrabold text-slate-900">${t.teamType}</h4>
             <div class="text-xs bg-white p-2.5 rounded-xl border border-slate-200 space-y-1">
@@ -1719,7 +1790,8 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
             <p class="text-indigo-950 font-semibold"><strong>⚡ 역공 포인트:</strong> ${t.counterAttack}</p>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       if (parsed.todayHookCopy) {
         document.getElementById('top5HookText').textContent = parsed.todayHookCopy;
@@ -1731,12 +1803,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       try {
         const saved = JSON.parse(localStorage.getItem('saju30_daily_top5') || 'null');
         if (!saved || !saved.data) return;
-        const labels = {
-          daangn: '당근 동네생활 · 비즈프로필 운세/사주',
-          kin: '네이버 지식iN 사주·타로·신점 답변가',
-          expert: '네이버 엑스퍼트 운세·사주·타로 클래스'
-        };
-        renderTop5Cards(saved.data, labels[saved.channel] || '인기 채널');
+        renderTop5Cards(saved.data, saved.channel || 'daangn');
       } catch (e) {}
     }
 
