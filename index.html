@@ -209,7 +209,7 @@
           <button id="tier-intro" onclick="selectPaidTier('intro')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
             <span class="text-xs font-extrabold text-slate-800">입문</span>
             <p class="text-[11px] text-slate-600 mt-1">원국표 + 질문 1개 쉬운 풀이</p>
-            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 3,000 · 당근·사이트 5,000</p>
+            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 3,000 · 당근 1,000(체험) · 사이트 5,000</p>
           </button>
           <button id="tier-tarot1" onclick="selectPaidTier('tarot1')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
             <span class="text-xs font-extrabold text-slate-800">타로 1질문</span>
@@ -2086,7 +2086,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     // ==================== [2026-11-30] 실제 판매 상품 카탈로그: 가격이 바뀌면 여기 한 곳만 고치세요 ====================
     const PRODUCT_CATALOG = {
       intro:    { name: '처음이라면 · 원국표 + 궁금한 질문 1개 쉬운 풀이', short: '입문', delivery: '1일 안에 채팅(글) + 원국표 이미지',
-                  prices: { expert: '3,000원 (후기 이벤트·선착순, 정가 9,000원)', daangn: '5,000원', site: '5,000원 (계좌이체)', kmong: '5,000원 (승인 대기)' },
+                  prices: { expert: '3,000원 (후기 이벤트·선착순, 정가 9,000원)', daangn: '1,000원 (처음 오신 분 체험가)', site: '5,000원 (계좌이체)', kmong: '5,000원 (승인 대기)' },
                   need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '궁금한 질문 1개'] },
       tarot1:   { name: '질문 하나 타로로 깊게 보기', short: '타로 1질문', delivery: '1일 안에 채팅(글)',
                   prices: { expert: '5,000원 (정가 8,000원)' }, need: ['닉네임', '궁금한 질문 1개와 지금 상황 한두 줄'] },
