@@ -191,7 +191,7 @@
       <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow no-print space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900">📜 유료 상품 풀이 스튜디오 (실제 판매 상품 5종)</h2>
+            <h2 class="text-base font-extrabold text-slate-900">📜 유료 상품 풀이 스튜디오 (실제 판매 상품 8종)</h2>
             <p class="text-xs text-slate-500">판매 중인 상품 기준 원고 생성 · 채널별 실제 가격 안내 · 전달 메시지 초안</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -205,7 +205,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <button id="tier-intro" onclick="selectPaidTier('intro')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
             <span class="text-xs font-extrabold text-slate-800">입문</span>
             <p class="text-[11px] text-slate-600 mt-1">원국표 + 질문 1개 쉬운 풀이</p>
@@ -229,7 +229,22 @@
           <button id="tier-pdf2027" onclick="selectPaidTier('pdf2027')" class="p-3 rounded-xl border-2 border-indigo-900 bg-indigo-50/60 text-left transition">
             <span class="text-xs font-extrabold text-slate-800">PDF 리포트 ★</span>
             <p class="text-[11px] text-slate-600 mt-1">2027 신년 사주 리포트 PDF + 이름 달력</p>
-            <p class="text-[11px] font-bold text-indigo-900 mt-1">첫 10분 19,800 (정가 29,800)</p>
+            <p class="text-[11px] font-bold text-indigo-900 mt-1">첫 10분 19,800 (정가 30,000)</p>
+          </button>
+          <button id="tier-love" onclick="selectPaidTier('love')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
+            <span class="text-xs font-extrabold text-slate-800">재회·연애</span>
+            <p class="text-[11px] text-slate-600 mt-1">재회·연애운 집중 풀이 + 질문 2개</p>
+            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 15,000 · 당근 15,000~</p>
+          </button>
+          <button id="tier-match" onclick="selectPaidTier('match')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
+            <span class="text-xs font-extrabold text-slate-800">궁합</span>
+            <p class="text-[11px] text-slate-600 mt-1">두 사람 궁합 + 결혼 시기 풀이</p>
+            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 20,000 · 당근 20,000~</p>
+          </button>
+          <button id="tier-career" onclick="selectPaidTier('career')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
+            <span class="text-xs font-extrabold text-slate-800">취업·이직</span>
+            <p class="text-[11px] text-slate-600 mt-1">취업·이직·시험 시기 풀이 + 질문 1개</p>
+            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 15,000 · 당근 15,000~</p>
           </button>
         </div>
         <p id="paidProductNote" class="text-[11px] text-slate-500"></p>
@@ -1483,7 +1498,7 @@ ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
       const name = getCounselorName();
       const ch = (document.getElementById('priceChannelSelect') || {}).value || priceChannel;
       const items = Object.values(PRODUCT_CATALOG).filter(p => p.prices[ch]);
-      const text = `안녕하세요, ${brandSig(name)}입니다.\n${CHANNEL_LABEL[ch]}에서 신청하실 수 있는 상품을 안내드려요.\n\n` + items.map((p, i) => `${i + 1}. ${p.name} · ${p.prices[ch]}\n- ${p.delivery}`).join('\n\n') + `\n\n원하시는 상품을 말씀해 주시면 필요한 정보를 바로 안내드릴게요.`;
+      const text = `안녕하세요, ${brandSig(name)}입니다.\n${CHANNEL_LABEL[ch]}에서 신청하실 수 있는 상품을 안내드려요.\n\n` + items.map((p, i) => `${i + 1}. ${p.name} · ${p.prices[ch]}\n- ${p.delivery}${(p.perk && ch === 'daangn') ? '\n- ' + p.perk : ''}`).join('\n\n') + `\n\n원하시는 상품을 말씀해 주시면 필요한 정보를 바로 안내드릴게요.`;
       navigator.clipboard.writeText(text).then(() => showToast(CHANNEL_LABEL[ch] + ' 가격 안내 멘트가 복사되었습니다!'));
     }
 
@@ -1542,6 +1557,12 @@ ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
 [내 상황에 맞춘 2027] 의뢰인의 직업·상황을 반영해 4~6문단
 [질문 3개] 각 질문마다 결론 → 근거 → 더 볼 점
 [마무리 편지] 3~5문장`
+        ,love: `[재회·연애운 집중 풀이 + 질문 2개] 전체 2,000~2,600자
+연애 성향 → 대운·2026~2027 연애 흐름 → 재회 가능성(단정 금지, '가능성이 열리는 흐름/어려운 흐름'과 시기로) → 질문 2개 답(결론 먼저) → 좋은 달(만세력 월운만) → 한 줄 조언`,
+        match: `[두 사람 궁합 + 결혼 시기 풀이] 전체 2,500~3,000자 (두 사람 만세력 데이터가 모두 있어야 함. 한 사람뿐이면 "[상대방 정보 필요]"만 적기)
+두 사람 원국 요약 → 오행 보완·부딪힘 → 서로를 보는 시선 → 갈등이 생기기 쉬운 생활 지점과 대화법 → 결혼하기 좋은 흐름(연·월, 만세력 세운·월운만) → 조언`,
+        career: `[취업·이직·시험 시기 풀이 + 질문 1개] 전체 2,000~2,600자
+적성(십성 구조, 쉬운 말) → 대운 → 2026~2027 취업·이직·시험 흐름과 좋은 달(만세력 월운만) → 질문 1개 답 → 준비 체크리스트 2~3개`
       }[selectedPaidTier] || '';
 
       let extraModules = '';
@@ -2064,7 +2085,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
     // ==================== [2026-11-30] 실제 판매 상품 카탈로그: 가격이 바뀌면 여기 한 곳만 고치세요 ====================
     const PRODUCT_CATALOG = {
-      intro:    { name: '원국표 + 궁금한 질문 1개 쉬운 풀이', short: '입문', delivery: '1일 안에 채팅(글) + 원국표 이미지',
+      intro:    { name: '처음이라면 · 원국표 + 궁금한 질문 1개 쉬운 풀이', short: '입문', delivery: '1일 안에 채팅(글) + 원국표 이미지',
                   prices: { expert: '3,000원 (후기 이벤트·선착순, 정가 9,000원)', daangn: '5,000원', site: '5,000원 (계좌이체)', kmong: '5,000원 (승인 대기)' },
                   need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '궁금한 질문 1개'] },
       tarot1:   { name: '질문 하나 타로로 깊게 보기', short: '타로 1질문', delivery: '1일 안에 채팅(글)',
@@ -2072,10 +2093,17 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       tarot12:  { name: '2027 열두 달 타로', short: '열두 달 타로', delivery: '2일 안에 채팅(글)',
                   prices: { expert: '9,000원 (정가 15,000원)' }, need: ['닉네임', '2027년에 가장 신경 쓰이는 분야 1~2개'] },
       text2027: { name: '2027 신년운세 글 리포트 + 질문 1개', short: '신년운세 글', delivery: '2일 안에 채팅(글)',
-                  prices: { expert: '10,000원', kmong: '10,000원 (승인 대기)' }, need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '궁금한 질문 1개'] },
+                  prices: { expert: '10,000원', daangn: '10,000원~', kmong: '10,000원 (승인 대기)' }, perk: '두 분이 함께 신청하시면 궁합 풀이 무료 (당근 단골 혜택)', need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '궁금한 질문 1개'] },
       pdf2027:  { name: '2027 신년 사주 리포트 PDF + 이름 달력', short: 'PDF 리포트', delivery: '정보를 받은 뒤 48시간 안에 PDF (50~60쪽) + 이름 넣은 2027 좋은 날 달력',
-                  prices: { expert: '19,800원 (첫 10분 할인)', daangn: '19,800원 (첫 10분, 정가 29,800원)', site: '19,800원 (첫 10분, 당근 예약)', kmong: '19,000원 (승인 대기)' },
+                  prices: { expert: '19,800원 (첫 10분 특가, 정가 30,000원)', daangn: '19,800원 (첫 10분 특가, 정가 30,000원)', site: '19,800원 (첫 10분 특가, 정가 30,000원 · 당근 예약)', kmong: '19,000원 (승인 대기)' }, perk: '두 분이 함께 신청하시면 궁합 풀이 무료 (당근 단골 혜택)',
                   need: ['성함 (달력에 넣을 이름)', '성별', '생년월일시 (양력/음력·윤달 여부)', '태어난 곳 (시·군)', '직업·지금 상황 한 줄', '궁금한 질문 3개'] }
+      ,
+      love:     { name: '재회·연애운 집중 풀이 + 질문 2개', short: '재회·연애', delivery: '채팅(글)로 전달',
+                  prices: { expert: '15,000원', daangn: '15,000원~' }, need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '궁금한 질문 2개와 지금 상황 한두 줄'] },
+      match:    { name: '두 사람 궁합 + 결혼 시기 풀이', short: '궁합', delivery: '채팅(글)로 전달',
+                  prices: { expert: '20,000원', daangn: '20,000원~' }, need: ['두 분 각각: 성함 또는 닉네임', '두 분 각각: 성별', '두 분 각각: 생년월일시 (양력/음력·윤달 여부)', '궁금한 점 한 줄'] },
+      career:   { name: '취업·이직·시험 시기 풀이 + 질문 1개', short: '취업·이직', delivery: '채팅(글)로 전달',
+                  prices: { expert: '15,000원', daangn: '15,000원~' }, need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '지금 하는 일·준비 중인 것 한 줄', '궁금한 질문 1개'] }
     };
     const CHANNEL_LABEL = { expert: '네이버 엑스퍼트', daangn: '당근', site: '30초 사주 사이트', kmong: '크몽' };
     let priceChannel = 'expert';
@@ -2663,7 +2691,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         ctx.fillStyle = 'rgba(255,255,255,0.82)';
         ctx.font = `700 27px ${fontStack}`;
-        ctx.fillText('정가 29,800원 · 첫 10분 할인', 108, 314);
+        ctx.fillText('정가 30,000원 · 첫 10분 특가', 108, 314);
 
         ctx.fillStyle = '#fde68a';
         ctx.font = `800 32px ${fontStack}`;
