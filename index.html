@@ -195,7 +195,7 @@
             <p class="text-xs text-slate-500">판매 중인 상품 기준 원고 생성 · 채널별 실제 가격 안내 · 전달 메시지 초안</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <select id="priceChannelSelect" onchange="priceChannel=this.value" class="px-2 py-1.5 rounded-lg border border-amber-300 text-xs font-bold text-amber-900"><option value="expert">엑스퍼트</option><option value="daangn">당근</option><option value="site">사이트</option><option value="kmong">크몽</option></select>
+            <select id="priceChannelSelect" onchange="priceChannel=this.value; if (typeof selectPaidTier==='function') selectPaidTier(selectedPaidTier)" class="px-2 py-1.5 rounded-lg border border-amber-300 text-xs font-bold text-amber-900"><option value="expert">엑스퍼트</option><option value="daangn">당근</option><option value="site">사이트</option><option value="kmong">크몽</option></select>
             <button onclick="copyPriceMenuScript()" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
               💰 채널별 가격 안내 멘트 복사
             </button>
@@ -208,7 +208,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <button id="tier-intro" onclick="selectPaidTier('intro')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
             <span class="text-xs font-extrabold text-slate-800">입문</span>
-            <p class="text-[11px] text-slate-600 mt-1">원국표 + 질문 1개 쉬운 풀이</p>
+            <p class="text-[11px] text-slate-600 mt-1">원국표 1장 + 질문 1개 (같은 질문 보완 1번)</p>
             <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 3,000 · 당근 1,000(체험) · 사이트 5,000</p>
           </button>
           <button id="tier-tarot1" onclick="selectPaidTier('tarot1')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
@@ -1485,7 +1485,7 @@ ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
           : 'p-3 rounded-xl border-2 border-slate-200 text-left hover:border-indigo-400 transition';
       });
       const p = PRODUCT_CATALOG[tier], note = document.getElementById('paidProductNote');
-      if (note) note.textContent = '선택: ' + p.name + ' · 전달: ' + p.delivery + ' · 판매: ' + Object.entries(p.prices).map(([c, v]) => CHANNEL_LABEL[c] + ' ' + v).join(' / ') + (tier === 'pdf2027' ? ' · ※ 여기서는 맞춤 원고(총평·상황·질문 3개 답)를 만들고, 50~60쪽 PDF와 이름 달력은 리포트 제작 도구로 완성해요.' : '');
+      if (note) note.textContent = '선택: ' + p.name + ' · 전달: ' + p.delivery + ' · 판매: ' + Object.entries(p.prices).map(([c, v]) => CHANNEL_LABEL[c] + ' ' + v).join(' / ') + (p.scope ? ' · ' + introScopeLine(p) : '') + (tier === 'pdf2027' ? ' · ※ 여기서는 맞춤 원고(총평·상황·질문 3개 답)를 만들고, 50~60쪽 PDF와 이름 달력은 리포트 제작 도구로 완성해요.' : '');
       updateEmailDraftPreview();
     }
 
@@ -1505,7 +1505,7 @@ ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
     function copyWelcomeScript() {
       const name = getCounselorName();
       const p = PRODUCT_CATALOG[selectedPaidTier] || PRODUCT_CATALOG.pdf2027;
-      const text = `신청해 주셔서 감사합니다. ${brandSig(name)}입니다.\n[${p.name}] 준비를 위해 아래 정보를 남겨 주세요.\n\n` + p.need.map((x, i) => `${i + 1}. ${x}:`).join('\n') + `\n\n전달: ${p.delivery}\n남겨 주신 정보는 풀이에만 쓰고, 전달 후 30일 안에 지워요.`;
+      const text = `신청해 주셔서 감사합니다. ${brandSig(name)}입니다.\n[${p.name}] 준비를 위해 아래 정보를 남겨 주세요.\n\n` + p.need.map((x, i) => `${i + 1}. ${x}:`).join('\n') + (p.scope ? `\n\n※ ${p.scope}` : '') + `\n\n전달: ${p.delivery}\n남겨 주신 정보는 풀이에만 쓰고, 전달 후 30일 안에 지워요.`;
       navigator.clipboard.writeText(text).then(() => showToast('[' + p.short + '] 정보 요청 멘트가 복사되었습니다!'));
     }
 
@@ -1536,7 +1536,10 @@ ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
 1. 첫인사 한 줄
 2. 내 사주 한눈에: 타고난 기운을 쉬운 비유로 3~5줄 (만세력 데이터의 글자만 근거로)
 3. 질문 답: 결론 먼저 → 근거(어떤 글자·대운·세운 때문인지 쉬운 말로) → 오늘부터 해 볼 일 1~2개
-4. 마무리 한 줄`,
+4. 마무리 한 줄
+5. 맨 끝에 아래 두 줄을 글자 그대로 붙이기(할인·가격 약속이나 다른 결제 방법 안내는 쓰지 말 것):
+※ ${PRODUCT_CATALOG.intro.scope}
+${introUpsellLine(PRODUCT_CATALOG.intro)}`,
         tarot1: `[질문 하나 타로로 깊게 보기] 전체 1,000~1,500자
 - 질문 내용에 뽑은 카드가 있으면 그 카드로 풀이(정·역방향 포함). 카드가 없으면 풀이를 쓰지 말고 맨 위에 "[카드 입력 필요]"라고만 적으세요.
 - 3장(현재 · 숨은 마음/장애물 · 조언) 순서, 결론 먼저, 현실 행동 1~2개.`,
@@ -1966,7 +1969,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       const isPdf = selectedPaidTier === 'pdf2027';
       document.getElementById('pdfFileNamePreview').textContent = isPdf ? `파일명: ${fileName}.pdf` : '글 상품: 채팅으로 전달';
       document.getElementById('emailSubjectDraft').value = `[30초 사주] ${clientName}님의 ${p.name} 전해 드려요`;
-      document.getElementById('emailBodyDraft').value = `안녕하세요, ${clientName}님.\n${brandSig(counselorName)}입니다.\n\n신청해 주신 [${p.name}] ${isPdf ? '파일(' + fileName + '.pdf)과 이름 달력을 함께 보내드려요.' : '풀이를 아래에 정리해 드려요.'}\n읽어 보시고 더 궁금한 점이 있으면 편하게 말씀해 주세요. 24시간 안에 말씀해 주시면 한 번 더 풀어 드려요.\n\n사주는 한 해를 준비하는 참고 자료예요. 건강·돈·법률처럼 중요한 결정은 전문가와 꼭 함께 확인해 주세요.\n\n감사합니다.\n${brandSig(counselorName)} 드림`;
+      document.getElementById('emailBodyDraft').value = `안녕하세요, ${clientName}님.\n${brandSig(counselorName)}입니다.\n\n신청해 주신 [${p.name}] ${isPdf ? '파일(' + fileName + '.pdf)과 이름 달력을 함께 보내드려요.' : '풀이를 아래에 정리해 드려요.'}\n읽어 보시고 더 궁금한 점이 있으면 편하게 말씀해 주세요. 24시간 안에 말씀해 주시면 한 번 더 풀어 드려요.\n\n${p.scope ? '※ ' + p.scope + '\n' + introUpsellLine(p) + '\n\n' : ''}사주는 한 해를 준비하는 참고 자료예요. 건강·돈·법률처럼 중요한 결정은 전문가와 꼭 함께 확인해 주세요.\n\n감사합니다.\n${brandSig(counselorName)} 드림`;
     }
 
     function copyEmailDraft() {
@@ -2087,7 +2090,9 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     const PRODUCT_CATALOG = {
       intro:    { name: '처음이라면 · 원국표 + 궁금한 질문 1개 쉬운 풀이', short: '입문', delivery: '1일 안에 채팅(글) + 원국표 이미지',
                   prices: { expert: '3,000원 (후기 이벤트·선착순, 정가 9,000원)', daangn: '1,000원 (처음 오신 분 체험가)', site: '5,000원 (계좌이체)', kmong: '5,000원 (승인 대기)' },
-                  need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '궁금한 질문 1개'] },
+                  need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '궁금한 질문 1개'],
+                  scope: '원국표 1장 + 질문 1개, 같은 질문 보완 1번 / 다른 주제·열두 달 풀이는 미포함',
+                  upsell: { expert: '7일 안에 2027 리포트를 신청하시면 궁금한 질문 1개 더 답해 드려요.', daangn: '7일 안에 2027 리포트를 신청하시면 궁금한 질문 1개 더 답해 드려요.', site: '7일 안에 2027 사주 리포트 PDF를 신청하시면 궁금한 질문 1개 더 답해 드려요.', kmong: '7일 안에 2027 신년운세 글 리포트를 신청하시면 궁금한 질문 1개 더 답해 드려요.' } },
       tarot1:   { name: '질문 하나 타로로 깊게 보기', short: '타로 1질문', delivery: '1일 안에 채팅(글)',
                   prices: { expert: '5,000원 (정가 8,000원)' }, need: ['닉네임', '궁금한 질문 1개와 지금 상황 한두 줄'] },
       tarot12:  { name: '2027 열두 달 타로', short: '열두 달 타로', delivery: '2일 안에 채팅(글)',
@@ -2108,6 +2113,10 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     const CHANNEL_LABEL = { expert: '네이버 엑스퍼트', daangn: '당근', site: '30초 사주 사이트', kmong: '크몽' };
     let priceChannel = 'expert';
     const brandSig = n => (!n || n === '30초 사주') ? '30초 사주' : '30초 사주 ' + n;
+    // [2026-12-02] 체험(입문) 포함/미포함 + 채널별 추가 질문 안내 (할인·외부 결제 안내 없음)
+    const curChannel = () => (document.getElementById('priceChannelSelect') || {}).value || priceChannel;
+    const introScopeLine = p => p && p.scope ? '포함: ' + p.scope : '';
+    const introUpsellLine = p => (p && p.upsell) ? (p.upsell[curChannel()] || '') : '';
 
     function convertLunarToSolar(lYear, lMonth, lDay, isLeap) {
       try {
