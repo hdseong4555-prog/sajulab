@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>30초 사주 · 상담 작업실</title>
+  <title>30초 사주 노트 (30s Saju Note)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.6.12/lunar.js"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background-color: #f8fafc; color: #0f172a; }
@@ -25,10 +24,10 @@
         <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-xl">🔮</div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">30초 사주 <span class="text-amber-300 font-semibold text-sm">상담 작업실</span></h1>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">30초 사주 노트 <span class="text-amber-300 font-semibold text-sm">30s Saju Note</span></h1>
             <span class="hidden sm:inline-block text-[11px] bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full font-medium">사주 · 타로 · 꿈해몽 올인원</span>
           </div>
-          <p class="text-xs text-indigo-200 mt-0.5">자연 물상 비유 · 연말 감성 위로 · 타로 &amp; 꿈 해몽 통합 상담 OS</p>
+          <p class="text-xs text-indigo-200 mt-0.5">자연 물상 비유 · 지식iN 정책 안전형 · 타로 &amp; 꿈 해몽 통합 상담 OS</p>
         </div>
       </div>
 
@@ -51,7 +50,7 @@
         <span>✨ AI 답변기 (사주·타로·꿈)</span>
       </button>
       <button id="tab-paidai" onclick="switchTab('paidai')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
-        <span>📜 유료 상품 풀이</span>
+        <span>📜 유료 정밀 감정서 (PDF)</span>
       </button>
       <button id="tab-manseryeok" onclick="switchTab('manseryeok')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
         <span>🧭 정밀 만세력</span>
@@ -79,7 +78,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-base font-extrabold text-slate-900">✨ 유입용 AI 맞춤 답변기</h2>
-              <p class="text-xs text-slate-500 mt-0.5">연말 따뜻한 위로 + 사주·타로·꿈해몽 자동 맞춤 풀이</p>
+              <p class="text-xs text-slate-500 mt-0.5">지식iN 정책 안전형 · 매번 다른 첫 문장 · 유료 유도 제외</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button onclick="undoFreeText()" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
@@ -96,12 +95,23 @@
             <label class="block text-xs font-bold text-slate-700 mb-1.5">1. 답변 채널 선택</label>
             <div class="grid grid-cols-2 gap-2">
               <button id="btnChannelKin" onclick="setFreeChannelMode('kin')" class="py-2 px-3 rounded-xl bg-indigo-900 text-white text-xs font-bold border border-indigo-900 transition">
-                🟢 네이버 지식iN (연말 1:1 유도)
+                🟢 네이버 지식iN (정책 안전형)
               </button>
               <button id="btnChannelDaangn" onclick="setFreeChannelMode('daangn')" class="py-2 px-3 rounded-xl bg-slate-50 text-slate-600 text-xs font-semibold border border-slate-200 hover:bg-slate-100 transition">
                 🥕 당근 동네생활 (이웃 댓글형)
               </button>
             </div>
+          </div>
+
+          <!-- 지식iN 정책 안전 옵션 (무료 사주표 가벼운 안내 선택) -->
+          <div id="kinSafetyOptionBox" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 space-y-1">
+            <label class="flex items-start gap-2 text-xs font-bold text-emerald-950 cursor-pointer">
+              <input id="optFreeChartHint" type="checkbox" class="w-4 h-4 mt-0.5 accent-emerald-700 rounded shrink-0" />
+              <span>
+                본문 끝에 <strong class="underline decoration-emerald-400">"프로필의 무료 사주표"</strong> 가벼운 안내 넣기
+                <span class="block text-[11px] font-medium text-emerald-700 mt-0.5">※ 반복 패턴 방지를 위해 3~4번 중 1번만 체크하세요 (유료·1:1 유도는 항상 제외)</span>
+              </span>
+            </label>
           </div>
 
           <!-- 상담 분야 선택 (자동/사주/타로/꿈해몽) -->
@@ -157,7 +167,7 @@
           </div>
 
           <button id="btnGenerateFree" onclick="generateFreeSajuAnswer()" class="w-full py-3.5 rounded-xl gold-gradient hover:opacity-95 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
-            <span>✨ 따뜻한 연말 공감 + 맞춤 풀이 생성하기</span>
+            <span>✨ 질문 맞춤 풀이 생성하기 (지식iN 안전형)</span>
           </button>
         </div>
 
@@ -166,7 +176,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
             <div>
               <h3 class="text-base font-extrabold text-slate-900">📝 생성된 답변 (터치하여 직접 수정 가능)</h3>
-              <p class="text-xs text-slate-500">별표(**) 기호 없는 깔끔한 순수 텍스트 · 연말 위로 및 상황별 1:1 유도 자동 포함</p>
+              <p class="text-xs text-slate-500">별표(**) 없는 순수 텍스트 · 매번 질문에 맞춘 다른 첫 문장 · 유료 상담 유도 자동 차단</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button onclick="adjustFontSize('freeOutputBox', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">가-</button>
@@ -178,9 +188,7 @@
             </div>
           </div>
 
-          <textarea id="freeOutputBox" rows="17" style="font-size: 15px;" placeholder="왼쪽에 질문자 사연이나 타로·꿈 내용을 입력하고 생성 버튼을 누르면, 연말 따뜻한 공감 위로와 쉬운 비유 풀이, 상황별 1:1 상담 유도 클로징이 이곳에 완성됩니다." class="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
-          <div class="mt-2 flex justify-end"><button type="button" onclick="showDraftCheck('freeOutputBox','freeCheckBox')" class="rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900">🔍 간지·표현 검사</button></div>
-          <div id="freeCheckBox" class="hidden"></div>
+          <textarea id="freeOutputBox" rows="17" style="font-size: 15px;" placeholder="왼쪽에 질문자 사연이나 타로·꿈 내용을 입력하고 생성 버튼을 누르면, 날씨·연말 상투어 없이 질문 내용에 꼭 맞춘 첫 문장과 쉬운 비유 풀이가 완성됩니다. (유료 상담 유도는 엑스퍼트 자동 카드에 맡기고 본문에는 넣지 않습니다.)" class="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
         </div>
       </div>
     </section>
@@ -191,13 +199,12 @@
       <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow no-print space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900">📜 유료 상품 풀이 스튜디오 (실제 판매 상품 8종)</h2>
-            <p class="text-xs text-slate-500">판매 중인 상품 기준 원고 생성 · 채널별 실제 가격 안내 · 전달 메시지 초안</p>
+            <h2 class="text-base font-extrabold text-slate-900">📜 유료 정밀 감정서 스튜디오 (3단계 상품 체계)</h2>
+            <p class="text-xs text-slate-500">사주 원국 + 주역 크로스 검증 + 타로/꿈 심층 해석 + PDF 북 자동 파일명 &amp; 메일 초안 생성</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <select id="priceChannelSelect" onchange="priceChannel=this.value; if (typeof selectPaidTier==='function') selectPaidTier(selectedPaidTier)" class="px-2 py-1.5 rounded-lg border border-amber-300 text-xs font-bold text-amber-900"><option value="expert">엑스퍼트</option><option value="daangn">당근</option><option value="site">사이트</option><option value="kmong">크몽</option></select>
             <button onclick="copyPriceMenuScript()" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
-              💰 채널별 가격 안내 멘트 복사
+              💰 3단계 가격표 안내 멘트 복사
             </button>
             <button onclick="copyWelcomeScript()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">
               📩 결제 후 정보 요청 멘트 복사
@@ -205,49 +212,29 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button id="tier-intro" onclick="selectPaidTier('intro')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
-            <span class="text-xs font-extrabold text-slate-800">입문</span>
-            <p class="text-[11px] text-slate-600 mt-1">원국표 1장 + 질문 1개 (같은 질문 보완 1번)</p>
-            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 3,000 · 당근 1,000(체험) · 사이트 5,000</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="tier-9900" onclick="selectPaidTier('9900')" class="p-3 rounded-xl border-2 border-slate-200 text-left hover:border-indigo-400 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700">라이트 핵심형</span>
+              <span class="text-sm font-black text-indigo-900">9,900원</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">맨 앞 3쪽 요약 + 향후 10년 연표 + 핵심 질문 1가지 명쾌 해법</p>
           </button>
-          <button id="tier-tarot1" onclick="selectPaidTier('tarot1')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
-            <span class="text-xs font-extrabold text-slate-800">타로 1질문</span>
-            <p class="text-[11px] text-slate-600 mt-1">질문 하나 타로로 깊게 보기</p>
-            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 5,000</p>
+          <button id="tier-19000" onclick="selectPaidTier('19000')" class="p-3 rounded-xl border-2 border-indigo-900 bg-indigo-50/60 text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-indigo-900">스탠다드 종합형 ★BEST</span>
+              <span class="text-sm font-black text-indigo-900">19,000원</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">라이트 전체 + 기질·재물·인연 심층 + 향후 12개월 월별 행동 캘린더</p>
           </button>
-          <button id="tier-tarot12" onclick="selectPaidTier('tarot12')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
-            <span class="text-xs font-extrabold text-slate-800">열두 달 타로</span>
-            <p class="text-[11px] text-slate-600 mt-1">2027 열두 달 타로</p>
-            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 9,000</p>
-          </button>
-          <button id="tier-text2027" onclick="selectPaidTier('text2027')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
-            <span class="text-xs font-extrabold text-slate-800">신년운세 글</span>
-            <p class="text-[11px] text-slate-600 mt-1">2027 신년운세 글 리포트 + 질문 1개</p>
-            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 10,000</p>
-          </button>
-          <button id="tier-pdf2027" onclick="selectPaidTier('pdf2027')" class="p-3 rounded-xl border-2 border-indigo-900 bg-indigo-50/60 text-left transition">
-            <span class="text-xs font-extrabold text-slate-800">PDF 리포트 ★</span>
-            <p class="text-[11px] text-slate-600 mt-1">2027 신년 사주 리포트 PDF + 이름 달력</p>
-            <p class="text-[11px] font-bold text-indigo-900 mt-1">첫 10분 19,800 (정가 30,000)</p>
-          </button>
-          <button id="tier-love" onclick="selectPaidTier('love')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
-            <span class="text-xs font-extrabold text-slate-800">재회·연애</span>
-            <p class="text-[11px] text-slate-600 mt-1">재회·연애운 집중 풀이 + 질문 2개</p>
-            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 15,000 · 당근 15,000~</p>
-          </button>
-          <button id="tier-match" onclick="selectPaidTier('match')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
-            <span class="text-xs font-extrabold text-slate-800">궁합</span>
-            <p class="text-[11px] text-slate-600 mt-1">두 사람 궁합 + 결혼 시기 풀이</p>
-            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 20,000 · 당근 20,000~</p>
-          </button>
-          <button id="tier-career" onclick="selectPaidTier('career')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-indigo-400 text-left transition">
-            <span class="text-xs font-extrabold text-slate-800">취업·이직</span>
-            <p class="text-[11px] text-slate-600 mt-1">취업·이직·시험 시기 풀이 + 질문 1개</p>
-            <p class="text-[11px] font-bold text-indigo-900 mt-1">엑스퍼트 15,000 · 당근 15,000~</p>
+          <button id="tier-29000" onclick="selectPaidTier('29000')" class="p-3 rounded-xl border-2 border-slate-200 text-left hover:border-indigo-400 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-800">프리미엄 마스터 북</span>
+              <span class="text-sm font-black text-amber-800">29,000원</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">스탠다드 전체 + 5년 시간의 지도 + 인생 대운 전성기 &amp; 맞춤 개운 처방</p>
           </button>
         </div>
-        <p id="paidProductNote" class="text-[11px] text-slate-500"></p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -267,7 +254,7 @@
               <input id="paidClientName" type="text" oninput="saveDraftState(); updateEmailDraftPreview();" placeholder="예: 김지현" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">고객 이메일 (사이트 신청 손님만)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">고객 이메일 (PDF 발송용)</label>
               <input id="paidClientEmail" type="email" oninput="saveDraftState(); updateEmailDraftPreview();" placeholder="example@naver.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>
@@ -286,8 +273,8 @@
           <!-- 시그니처 무기 체크박스 -->
           <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 space-y-2">
             <label class="flex items-center gap-2 text-xs font-bold text-indigo-950 cursor-pointer">
-              <input id="optIching" type="checkbox" class="w-4 h-4 accent-indigo-900 rounded" />
-              <span>☯️ 주역 괘 해석 추가 <span class="font-normal text-slate-500">(판매 상품 설명에 없음 · 손님이 따로 요청할 때만)</span></span>
+              <input id="optIching" type="checkbox" checked class="w-4 h-4 accent-indigo-900 rounded" />
+              <span>☯️ 사주 원국 + 주역 64괘 크로스 검증 포함</span>
             </label>
             <label class="flex items-center gap-2 text-xs font-bold text-indigo-950 cursor-pointer">
               <input id="optTarotDream" type="checkbox" class="w-4 h-4 accent-indigo-900 rounded" />
@@ -339,7 +326,7 @@
           </div>
 
           <button id="btnGeneratePaid" onclick="generatePaidReport()" class="w-full py-3.5 rounded-xl gold-gradient hover:opacity-95 text-white font-extrabold text-sm shadow-md transition">
-            📜 선택한 상품으로 풀이 원고 만들기
+            📜 선택한 등급으로 정밀 감정서 집필하기
           </button>
         </div>
 
@@ -347,7 +334,7 @@
         <div id="paidOutputCol" class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow flex flex-col space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 no-print">
             <div>
-              <h3 class="text-base font-extrabold text-slate-900">📖 완성된 풀이 원고</h3>
+              <h3 class="text-base font-extrabold text-slate-900">📖 완성된 정밀 감정서 원고</h3>
               <p class="text-xs text-slate-500">PDF 저장 시 파일명이 <strong class="text-indigo-800">[고객명_30초사주_날짜.pdf]</strong>로 자동 설정됩니다</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
@@ -362,14 +349,12 @@
           </div>
 
           <textarea id="paidOutputText" rows="16" style="font-size: 14.5px;" placeholder="내담자 정보와 질문을 입력한 뒤 '정밀 감정서 집필하기'를 누르면 한자어 없는 자연 물상 비유와 따뜻한 위로가 담긴 고품격 감정서가 작성됩니다." class="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
-          <div class="mt-2 flex justify-end"><button type="button" onclick="showDraftCheck('paidOutputText','paidCheckBox')" class="rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900">🔍 간지·표현 검사</button></div>
-          <div id="paidCheckBox" class="hidden"></div>
 
           <!-- 이메일 발송 초안 박스 -->
           <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 space-y-2.5 no-print">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold text-indigo-950">📧 고객 전달 메시지 초안 (채팅·이메일 공용)</span>
+                <span class="text-xs font-extrabold text-indigo-950">📧 고객 발송용 이메일 제목 · 본문 초안</span>
                 <span id="pdfFileNamePreview" class="text-[11px] bg-white px-2 py-0.5 rounded border border-indigo-200 text-indigo-800 font-semibold">파일명: 고객님.pdf</span>
               </div>
               <div class="flex items-center gap-1.5">
@@ -442,17 +427,6 @@
           <button onclick="calculateManseryeok()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl gold-gradient hover:opacity-95 text-white text-sm font-extrabold shadow-md transition">
             🔮 만세력 원국 산출하기
           </button>
-          <details class="mt-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs">
-            <summary class="cursor-pointer font-bold text-indigo-900">📷 생일 없이 명식(캡처)만 있을 때: 8글자로 역산</summary>
-            <p class="mt-2 text-slate-600">년→월→일→시 순서로 입력 (예: 甲子 丁丑 癸酉 己未 또는 갑자 정축 계유 기미). 시주를 모르면 6글자만.</p>
-            <div class="mt-2 flex flex-wrap items-center gap-2">
-              <input id="msReverseInput" class="flex-1 min-w-[220px] rounded-lg border border-slate-300 p-2" placeholder="甲子 丁丑 癸酉 己未">
-              <input id="msReverseMin" type="number" class="w-20 rounded-lg border border-slate-300 p-2" value="1930" title="찾을 시작 연도">~
-              <input id="msReverseMax" type="number" class="w-20 rounded-lg border border-slate-300 p-2" value="" placeholder="올해" title="찾을 끝 연도(비우면 올해)">
-              <button type="button" onclick="reverseFromPillars()" class="rounded-lg bg-indigo-900 px-3 py-2 font-bold text-white">역산하기</button>
-            </div>
-            <p class="mt-1 text-[11px] text-slate-500">같은 8글자는 60년마다 반복돼요. 질문 속 나이로 연도 범위를 좁히면 정확해요. 역산 날짜는 답변에 쓰지 마세요.</p>
-          </details>
         </div>
       </div>
 
@@ -660,7 +634,7 @@
         <!-- TOP 5 카드 브리핑 결과 영역 -->
         <div id="top5CardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           <div class="col-span-full bg-slate-50 border border-dashed border-slate-300 rounded-xl p-8 text-center text-xs text-slate-500">
-            위 3개 채널 버튼 중 하나를 누르면 오늘 날짜 기준 상위 5개 팀의 주력 상품·가격대·후킹 전략과 '30초 사주'의 역공 전략이 채널별 전용 화면으로 자동 저장됩니다.
+            위 3개 채널 버튼 중 하나를 누르면 오늘 날짜 기준 상위 5개 팀의 주력 상품·가격대·후킹 전략과 '30초 사주 노트'의 역공 전략이 채널별 전용 화면으로 자동 저장됩니다.
           </div>
         </div>
 
@@ -771,13 +745,14 @@
 
   <!-- 유료 정밀 감정서 PDF 북 전용 미리보기 & 저장 모달 -->
   <div id="paidPdfPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex flex-col p-3 sm:p-6">
-    <div class="max-w-4xl w-full mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col h-full overflow-hidden">
+    <div class="max-w-4xl w-full mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col h-full min-h-0 overflow-hidden">
       <!-- 상단 액션 바 -->
       <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div>
-          <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+          <h3 class="text-sm sm:text-base font-extrabold flex flex-wrap items-center gap-2">
             <span>📖 정밀 감정서 PDF 북 미리보기</span>
             <span id="modalPdfFileBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold"></span>
+            <span id="modalPdfCharCount" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold"></span>
           </h3>
           <p class="text-[11px] text-slate-300 mt-0.5">표지와 전체 본문을 아래로 스크롤하여 확인하신 뒤 PDF 저장 또는 파일 다운로드를 진행하세요</p>
         </div>
@@ -794,13 +769,13 @@
         </div>
       </div>
 
-      <!-- A4 북 스크롤 미리보기 본문 -->
-      <div class="flex-1 overflow-y-auto bg-slate-200/80 p-4 sm:p-8 space-y-8">
+      <!-- A4 북 스크롤 미리보기 본문 (min-h-0 적용으로 끝까지 스크롤 보장) -->
+      <div id="paidPdfScrollContainer" class="flex-1 min-h-0 overflow-y-auto bg-slate-200/80 p-4 sm:p-8 space-y-8">
         <!-- 1페이지: 네이비·골드 프리미엄 표지 미리보기 -->
         <div class="max-w-[760px] mx-auto rounded-2xl shadow-xl overflow-hidden border-4 border-amber-500/80 p-8 sm:p-14 flex flex-col justify-between min-h-[520px] sm:min-h-[680px]" style="background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%); color: #ffffff;">
           <div>
-            <p class="tracking-[0.25em] text-amber-400 text-xs font-extrabold">30-SECOND SAJU · REPORT</p>
-            <h1 class="text-3xl sm:text-4xl font-black mt-4 leading-snug text-white">30초 사주<br/>맞춤 사주 풀이</h1>
+            <p class="tracking-[0.25em] text-amber-400 text-xs font-extrabold">30S SAJU NOTE · PREMIUM REPORT</p>
+            <h1 class="text-3xl sm:text-4xl font-black mt-4 leading-snug text-white">30초 사주 노트<br/>인생 정밀 감정서</h1>
             <div class="w-16 h-1 bg-amber-400 mt-5 rounded-full"></div>
           </div>
 
@@ -822,10 +797,10 @@
         <!-- 2페이지 이후: 본문 전체 미리보기 (잘림 없이 전체 출력) -->
         <div class="max-w-[760px] mx-auto bg-white rounded-2xl shadow-xl border border-slate-300 p-7 sm:p-14">
           <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-200 text-xs text-slate-400 font-semibold">
-            <span>30초 사주 · 맞춤 사주 풀이</span>
+            <span>30초 사주 노트 · 맞춤 정밀 감정 리포트</span>
             <span id="previewBodyHeaderClient"></span>
           </div>
-          <div id="previewBookBodyContent" class="text-slate-800 text-[15px] leading-[1.9] whitespace-pre-wrap break-words overflow-visible"></div>
+          <div id="previewBookBodyContent" class="text-slate-800 text-[15px] leading-[1.9] break-words space-y-3"></div>
         </div>
       </div>
     </div>
@@ -838,7 +813,7 @@
     // ==================== 전역 상태 및 프로필·API 설정 ====================
     let freeChannelMode = 'kin';
     let freeTopicMode = 'auto';
-    let selectedPaidTier = 'pdf2027';
+    let selectedPaidTier = '19000';
     let msGender = '여';
     let lastComputedManseryeokText = '';
     let undoFreeStack = '';
@@ -1052,7 +1027,7 @@
 
       const prompt = `
 당신은 대한민국 운세·사주·타로 온라인 마케팅 데이터 분석가입니다.
-오늘 날짜(${todayStr}) 기준 '${channelInfo.name}' 분야에서 현재 가장 인기 있고 전환율이 높은 상위 5개 팀(유형별 대표 포지셔닝 1위~5위)의 트렌드를 분석하고, 우리 브랜드 '30초 사주(상담가: ${counselorName})'가 이를 역공할 수 있는 전략을 아래 JSON 형식으로만 정확히 출력하세요. 마크다운 코드블록(\`\`\`)이나 부가 설명 없이 순수 JSON만 반환하세요.
+오늘 날짜(${todayStr}) 기준 '${channelInfo.name}' 분야에서 현재 가장 인기 있고 전환율이 높은 상위 5개 팀(유형별 대표 포지셔닝 1위~5위)의 트렌드를 분석하고, 우리 브랜드 '[30초 사주 노트](상담가: ${counselorName})'가 이를 역공할 수 있는 전략을 아래 JSON 형식으로만 정확히 출력하세요. 마크다운 코드블록(\`\`\`)이나 부가 설명 없이 순수 JSON만 반환하세요.
 
 {
   "teams": [
@@ -1063,7 +1038,7 @@
       "mainProduct": "주력 상품 및 대표 가격대",
       "hookStrategy": "고객을 끌어당기는 핵심 후킹 멘트/장치",
       "weakness": "고객 입장에서 느끼는 아쉬운 빈틈",
-      "counterAttack": "'30초 사주'의 구체적 역공 포인트"
+      "counterAttack": "'30초 사주 노트'의 구체적 역공 포인트"
     }
   ],
   "todayHookCopy": "오늘 바로 ${channelInfo.name}에 복사해 올릴 수 있는 3~4줄짜리 강력한 역공 홍보 문구 (별표 기호 없이 작성)"
@@ -1334,7 +1309,7 @@
     }
 
     // ==================== Gemini API 호출 ====================
-    async function callGeminiAPI(promptText, images = [], maxTokens = 8192) {
+    async function callGeminiAPI(promptText, images = []) {
       const apiKey = getStoredApiKey();
       if (!apiKey) {
         openApiModal();
@@ -1354,15 +1329,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ parts }],
-            generationConfig: { temperature: 0.78, maxOutputTokens: maxTokens }
+            generationConfig: { temperature: 0.78, maxOutputTokens: 8192 }
           })
         });
         const data = await res.json();
         if (res.ok) {
-          const cand = data.candidates?.[0] || {};
-          const rawText = (cand.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
-          if (cand.finishReason === 'MAX_TOKENS') alert('⚠️ 분량 한도에 걸려 글 끝이 잘렸을 수 있어요. 마지막 문단을 꼭 확인해 주세요.');
-          if (!rawText.trim()) throw new Error('AI 응답이 비어 있습니다. (안전 필터 또는 분량 한도) 다시 시도해 주세요.');
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
           return rawText.replace(/\*\*/g, '').replace(/##+/g, '').trim();
         }
         lastErrorMsg = data.error?.message || lastErrorMsg;
@@ -1373,7 +1345,7 @@
       throw new Error(lastErrorMsg);
     }
 
-    // ==================== 1. 유입용 AI 답변기 (사주 · 타로 · 꿈해몽 + 연말 클로징) ====================
+    // ==================== 1. 유입용 AI 답변기 (사주 · 타로 · 꿈해몽 + 지식iN 정책 안전형) ====================
     function setFreeChannelMode(mode) {
       freeChannelMode = mode;
       document.getElementById('btnChannelKin').className = mode === 'kin'
@@ -1382,6 +1354,8 @@
       document.getElementById('btnChannelDaangn').className = mode === 'daangn'
         ? 'py-2 px-3 rounded-xl bg-amber-600 text-white text-xs font-bold border border-amber-600 transition'
         : 'py-2 px-3 rounded-xl bg-slate-50 text-slate-600 text-xs font-semibold border border-slate-200 hover:bg-slate-100 transition';
+      const safetyBox = document.getElementById('kinSafetyOptionBox');
+      if (safetyBox) safetyBox.classList.toggle('hidden', mode !== 'kin');
     }
 
     function setFreeTopicMode(topic) {
@@ -1399,63 +1373,60 @@
       const imgs = imageStore.free;
       if (!q && imgs.length === 0) return showToast('질문 내용이나 캡처 이미지를 입력해 주세요.');
 
-      // [2026-11-30 추가] 사주 풀이는 AI가 직접 계산하지 않고 정밀 만세력 탭 결과만 쓰도록 연결
-      const useChart = (freeTopicMode === 'saju' || freeTopicMode === 'auto') && !!lastComputedManseryeokText;
-      if ((freeTopicMode === 'saju') && !lastComputedManseryeokText) {
-        if (!confirm('정밀 만세력 탭에서 먼저 원국을 산출하면 글자가 정확해집니다.\n계산 없이 AI에게 맡겨 진행할까요? (간지 오류 위험)')) return;
-      }
-      if (useChart) {
-        const firstLines = lastComputedManseryeokText.split('\n').slice(0, 2).join(' / ');
-        if (!confirm('아래 만세력 데이터로 풀이합니다. 이 질문자의 생년월일시가 맞나요?\n\n' + firstLines)) return;
-      }
       const btn = document.getElementById('btnGenerateFree');
       btn.disabled = true;
-      btn.textContent = '⏳ 연말 따뜻한 공감과 맞춤 풀이를 작성하는 중...';
+      btn.textContent = '⏳ 질문에 맞춘 안전한 풀이를 작성하는 중...';
 
       const counselorName = getCounselorName();
+      const includeFreeChartHint = document.getElementById('optFreeChartHint')?.checked || false;
+
+      // 답변마다 첫 문장과 도입 구조가 겹치지 않도록 4가지 도입 스타일 중 하나를 무작위로 배정
+      const openingStyles = [
+        '질문자가 적어준 구체적인 상황이나 고민의 핵심 단어를 그대로 짚어주며 바로 본론에 가깝게 시작하세요.',
+        '질문자가 가장 궁금해하는 결론의 방향성을 첫 문장부터 담백하고 명쾌하게 열어주며 시작하세요.',
+        '질문자의 사연 속에서 느껴지는 현실적인 갈등이나 선택의 기로에 조용히 공감하는 구체적 문장으로 시작하세요.',
+        '질문자의 생년월일/사연의 특징을 쉬운 자연 비유 한 줄로 바로 그려주며 흥미롭게 시작하세요.'
+      ];
+      const chosenOpeningStyle = openingStyles[Math.floor(Math.random() * openingStyles.length)];
+
       const topicInstruction = {
         auto: '질문자의 사연과 첨부 이미지를 읽고 사주 풀이, 타로카드 풀이, 꿈 해몽 중 해당하는 분야(복합 질문이면 모두 함께)를 자동으로 판별하여 깊고 정확하게 풀이하세요.',
-        saju: '사주 명리 중심으로 풀이하세요. 아래에 [정밀 만세력 계산 결과]가 있으면 그 글자와 대운만 사용하고 직접 계산하지 마세요. 계산 결과가 없으면 원국 글자를 단정하지 말고 생년월일시 확인이 필요하다고 적으세요.',
+        saju: '사주 명리 중심으로 풀이하세요. 음력이나 윤달 생일이 적혀 있으면 반드시 양력 절기 기준으로 정확히 환산해 원국을 짚으세요.',
         tarot: '타로카드 상담가로서 풀이하세요. 질문자가 뽑은 카드명이나 첨부된 카드 사진이 있으면 각 카드의 상징·정역방향·카드 간 에너지 연결을 깊이 해석하고, 카드가 적혀 있지 않다면 질문자의 고민에 맞춰 지금 뽑아낸 3장 스프레드(1.현재 상황 / 2.상대 속마음·장애물 / 3.조언과 앞으로의 흐름)를 제시하며 현실적인 해법을 풀어주세요.',
         dream: '동양 전통 해몽과 심층 심리 해몽 전문가로서 꿈을 넓고 정확하게 풀이하세요. 단순히 길몽·흉몽 한 줄로 끝내지 말고 ① 꿈속 핵심 상징물(동물·자연·물·불·조상·상황·색감 등)의 전통 해몽 의미, ② 현재 질문자의 무의식과 마음 상태 해석, ③ 재물·인연·직장·건강 등 현실 생활에서 주의하거나 기회를 잡아야 할 구체적인 시기와 행동 처방까지 세심하게 알려주세요.'
       }[freeTopicMode];
 
       const closingRule = freeChannelMode === 'kin'
-        ? `
-[마지막 클로징: 연말 시즌 맞춤형 따뜻한 위로 + 상황별 1:1 상담 유도 문구]
-연말을 맞아 올 한 해 마음고생하며 버텨온 질문자의 마음을 진심으로 어루만져 주면서, 더 궁금한 분은 프로필의 30초 사주 상품으로 이어질 수 있게 한 문장만 자연스럽게 안내하세요(상품명은 실제 이름만: 원국표 + 질문 1개 쉬운 풀이, 2027 신년 사주 리포트 PDF 등). 질문자의 사연 성격을 파악해 아래 3가지 유형 중 가장 어울리는 1가지를 선택하고, 아래 예시 문장을 그대로 베끼지 말고 이번 사연에 맞게 매번 다른 표현으로, 상담 안내는 한 문장 이내로 짧게 줄여, 홍보나 영업 티가 나지 않는 따뜻하고 품격 있는 '해요'체로 마지막 문단을 작성한 뒤 끝에 "- ${counselorName}"을 붙이세요. (외부 URL이나 가격 직접 표기는 지식iN 정책상 금지)
-1) 연애·궁합·재회·중요한 선택(이직/사업/계약) 고민인 경우:
-   "올 한 해 혼자서 마음을 졸이며 버텨오시느라 정말 고생 많으셨어요. 사주와 타로는 큰 지도이고, 특히 한 해가 바뀌는 길목에서는 두 사람의 세밀한 기운 조합과 다가올 새해의 월별 흐름까지 함께 살펴봐야 후회 없는 선택을 할 수 있어요. 연말을 맞아 관계의 방향을 차분히 정리하고 싶으시다면 프로필을 통해 1:1 상담으로 편하게 이야기 건네주세요. 새해를 맞이하기 전, 지금 상황에 딱 맞는 현실적인 해법을 꼼꼼히 짚어드리겠습니다. - ${counselorName}"
-2) 한 해 마무리·새해 운세·재물·진로·꿈해몽/종합 흐름 질문인 경우:
-   "다사다난했던 올해를 묵묵히 견뎌내신 것만으로도 이미 충분히 잘해오셨어요. 공개된 공간이라 큰 흐름 위주로만 핵심을 짚어드렸지만, 내 사주 원국의 더 깊은 속뜻과 다가오는 새해에 움직여야 할 정확한 월별 타이밍·맞춤 개운 처방이 궁금하시다면 편하게 1:1로 문을 두드려 주세요. 한 해를 정리하고 새해를 준비하시는 마음에 맞춰 30초 사주 리포트로 차분히 정리해 드릴게요. - ${counselorName}"
-3) 마음이 지치고 위로가 필요한 막막한 사연인 경우:
-   "올 한 해 남모를 고민을 안고 애쓰시느라 마음이 참 많이 무거우셨을 텐데, 오늘 전해드린 이야기가 조금이나마 따뜻한 온기가 되었기를 바랍니다. 지친 마음을 다독이고 다가오는 새해의 희망찬 방향성을 함께 찾고 싶으실 땐 언제든 1:1 문의로 찾아주세요. 연말의 추위 속에서도 늘 진심을 담아 곁에서 응원하겠습니다. - ${counselorName}"
+        ? (includeFreeChartHint
+          ? `
+[마지막 마무리 규칙 - 지식iN 정책 안전형 + 무료 사주표 가벼운 안내 1줄]
+- 네이버 지식iN 답변 하단에 엑스퍼트 상담 카드가 자동으로 노출되므로, 본문에 "1:1 상담", "유료 상담", "프로필로 문의 주세요", "정밀 감정서", "엑스퍼트", 가격, 외부 URL 등 유료/상담 유도 문구를 절대 단 한 글자도 쓰지 마세요.
+- 질문자 사연에 맞춘 담백한 응원 한 문장을 적은 뒤, 맨 마지막에 "더 자세한 오행 균형이나 대운 흐름은 프로필의 무료 사주표에서 직접 확인해 보실 수 있어요."처럼 무료 도구만 가볍게 알리는 한 문장으로 자연스럽게 마무리하세요. (매번 표현을 조금씩 다르게 쓰고, 고정 서명이나 상투적 끝인사는 붙이지 마세요.)
 `
+          : `
+[마지막 마무리 규칙 - 지식iN 정책 안전형 (유도 문구 완전 제외)]
+- 네이버 지식iN 답변 하단에 엑스퍼트 상담 카드가 자동으로 노출되므로, 본문에 "1:1 상담", "유료 상담", "프로필", "문의 주세요", "정밀 감정서", "엑스퍼트", 가격, 외부 URL 등 어떠한 상담·프로필 유도 문구도 절대 쓰지 마세요.
+- 반복적인 고정 서명(예: "- ${counselorName}")이나 계절/연말 상투어 없이, 오직 질문자의 고민에 맞춘 진심 어리고 담백한 응원 한 문장으로 깔끔하게 끝맺으세요.
+`)
         : `
-[마지막 클로징: 당근 동네생활 이웃 댓글용]
-올 한 해 수고했다는 따뜻한 연말 인사와 응원 한 줄을 담아 "- ${counselorName}"으로 담백하게 마무리하세요.
+[마지막 마무리 규칙 - 당근 동네생활 이웃 댓글용]
+- 유료 상담이나 영업 느낌 없이, 동네 이웃에게 건네는 담백하고 따뜻한 응원 한 문장으로 자연스럽게 마무리하세요.
 `;
 
       const prompt = `
-당신은 따뜻한 공감력과 명쾌한 통찰을 지닌 상담가 '${counselorName}'입니다.
-아래 원칙을 반드시 지켜 답변을 작성하세요.
+당신은 따뜻한 공감력과 명쾌한 통찰을 지닌 사주·타로·꿈해몽 전문가입니다.
+특히 네이버 지식iN 운영정책(유사·반복 패턴 방지 및 홍보성 문구 금지)을 철저히 지켜, 매번 사람이 직접 사연을 읽고 정성껏 쓴 것처럼 자연스럽고 고유한 답변을 작성하세요.
 
-[문체 및 구성 원칙]
+[문체 및 정책 안전 원칙]
 1. 별표(**)나 마크다운 헤더(##) 기호를 절대 사용하지 마세요. 문단과 문단 사이는 빈 줄 한 칸으로 깔끔하게 구분하세요.
 2. 어려운 한자어(을목, 병화, 자오충, 용신 등)를 절대 쓰지 말고, "이른 봄에 핀 꽃나무", "한여름의 태양", "맑은 강물"처럼 머릿속에 그림이 그려지는 쉬운 한글 자연 물상 비유로 풀어주세요.
 3. 전체 말투는 다정하고 품격 있는 구어체('~해요', '~예요')를 사용하세요.
-4. [도입부 공감]: 한 해를 마무리하는 연말 시기에 이런 고민을 안고 계신 질문자의 심정에 먼저 진심으로 깊이 공감하며 마음을 다독여 주세요.
-5. [두괄식 핵심 결론]: 공감 바로 다음 문단에서 질문자가 가장 궁금해하는 결론부터 명쾌하게 짚어주세요.
+4. [첫 문장 반복 절대 금지]: "바람이 차가워지고", "날씨가 부쩍 쌀쌀해지고", "한 해를 정리하는", "연말을 맞아", "올 한 해 고생 많으셨어요", "안녕하세요" 같은 천편일률적인 계절·날씨·연말 상투어로 절대 시작하지 마세요.
+   → 이번 답변의 도입 방식: ${chosenOpeningStyle}
+5. [두괄식 핵심 결론]: 도입 직후 질문자가 가장 궁금해하는 결론부터 명쾌하게 짚어주세요.
 6. [상세 풀이]: ${topicInstruction}
-7. [현실 행동 처방]: 막연한 기다림이 아니라 오늘부터 당장 실천할 수 있는 구체적인 대화법이나 행동 처방을 1~2가지 알려주세요.
+7. [현실 행동 처방]: 막연한 기다림이 아니라 질문자의 상황에 맞춰 당장 실천할 수 있는 구체적인 대화법이나 행동 처방을 1~2가지 알려주세요.
 ${closingRule}
-
-${useChart ? `[정밀 만세력 계산 결과 - 원국·대운 글자는 반드시 이 데이터만 사용하고 직접 다시 계산하지 마세요]\n${lastComputedManseryeokText}\n\n` : ''}
-[안전·신뢰 원칙]
-- 원국·대운·세운·월운 간지는 [정밀 만세력] 데이터에 있는 것만 쓰고, 없는 연도·달 간지는 새로 만들어 내지 마세요.
-- 건강은 질병·수술·사고·수명을 단정하지 말고 생활 습관 수준으로만 말하고, 불편이 있으면 의료진 상담을 권하세요.
-- 돈·투자·계약·법률 문제는 확정적으로 말하지 말고(수익 보장·대박·로또·반드시 금지) 최종 결정은 본인과 전문가 확인으로 안내하세요.
-- 겁을 주는 표현(죽음, 큰 화, 망한다 등)을 쓰지 마세요. 사주는 참고용 해석이라는 톤을 지키세요.
 
 [질문자 입력 내용]
 ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
@@ -1464,28 +1435,24 @@ ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
       try {
         const reply = await callGeminiAPI(prompt, imgs);
         document.getElementById('freeOutputBox').value = reply;
-        if (useChart) showDraftCheck('freeOutputBox', 'freeCheckBox');
-        showToast('맞춤 풀이가 완성되었습니다!');
+        showToast('지식iN 정책 안전형 맞춤 풀이가 완성되었습니다!');
       } catch (err) {
         alert(err.message);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>✨ 따뜻한 연말 공감 + 맞춤 풀이 생성하기</span>';
+        btn.innerHTML = '<span>✨ 질문 맞춤 풀이 생성하기 (지식iN 안전형)</span>';
       }
     }
 
     // ==================== 2. 유료 정밀 감정서 & PDF 자동 파일명 & 메일 초안 ====================
     function selectPaidTier(tier) {
-      if (!PRODUCT_CATALOG[tier]) tier = 'pdf2027';
       selectedPaidTier = tier;
-      Object.keys(PRODUCT_CATALOG).forEach(t => {
-        const el = document.getElementById('tier-' + t); if (!el) return;
+      ['9900', '19000', '29000'].forEach(t => {
+        const el = document.getElementById('tier-' + t);
         el.className = (t === tier)
           ? 'p-3 rounded-xl border-2 border-indigo-900 bg-indigo-50/60 text-left transition'
           : 'p-3 rounded-xl border-2 border-slate-200 text-left hover:border-indigo-400 transition';
       });
-      const p = PRODUCT_CATALOG[tier], note = document.getElementById('paidProductNote');
-      if (note) note.textContent = '선택: ' + p.name + ' · 전달: ' + p.delivery + ' · 판매: ' + Object.entries(p.prices).map(([c, v]) => CHANNEL_LABEL[c] + ' ' + v).join(' / ') + (p.scope ? ' · ' + introScopeLine(p) : '') + (tier === 'pdf2027' ? ' · ※ 여기서는 맞춤 원고(총평·상황·질문 3개 답)를 만들고, 50~60쪽 PDF와 이름 달력은 리포트 제작 도구로 완성해요.' : '');
       updateEmailDraftPreview();
     }
 
@@ -1496,17 +1463,15 @@ ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
 
     function copyPriceMenuScript() {
       const name = getCounselorName();
-      const ch = (document.getElementById('priceChannelSelect') || {}).value || priceChannel;
-      const items = Object.values(PRODUCT_CATALOG).filter(p => p.prices[ch]);
-      const text = `안녕하세요, ${brandSig(name)}입니다.\n${CHANNEL_LABEL[ch]}에서 신청하실 수 있는 상품을 안내드려요.\n\n` + items.map((p, i) => `${i + 1}. ${p.name} · ${p.prices[ch]}\n- ${p.delivery}${(p.perk && ch === 'daangn') ? '\n- ' + p.perk : ''}`).join('\n\n') + `\n\n원하시는 상품을 말씀해 주시면 필요한 정보를 바로 안내드릴게요.`;
-      navigator.clipboard.writeText(text).then(() => showToast(CHANNEL_LABEL[ch] + ' 가격 안내 멘트가 복사되었습니다!'));
+      const pitch = getTrustPitch();
+      const text = `안녕하세요, ${name}입니다.\n${pitch}\n\n[30초 사주 노트] 1:1 정밀 감정서 안내드립니다.\n\n1. 라이트 핵심형 (9,900원)\n- 맨 앞 3쪽 핵심 요약 + 향후 10년 운세 연표 + 가장 시급한 핵심 질문 1가지 사주·주역 크로스 해법\n\n2. 스탠다드 종합형 ★BEST (19,000원)\n- 라이트 구성 전체 + 타고난 기질·강점 + 직업·재물·인연·건강 상세 풀이 + 향후 12개월 월별 행동 캘린더\n\n3. 프리미엄 마스터 북 (29,000원)\n- 스탠다드 구성 전체 + 지금부터 5년 상세 시간의 지도 + 인생 대운 전성기 & 맞춤형 개운 처방전 (PDF 소장본 제공)\n\n원하시는 상품과 생년월일시(양력/음력 구분), 가장 궁금한 질문을 남겨주시면 정성껏 정리해 드리겠습니다.`;
+      navigator.clipboard.writeText(text).then(() => showToast('3단계 가격표 안내 멘트가 복사되었습니다!'));
     }
 
     function copyWelcomeScript() {
       const name = getCounselorName();
-      const p = PRODUCT_CATALOG[selectedPaidTier] || PRODUCT_CATALOG.pdf2027;
-      const text = `신청해 주셔서 감사합니다. ${brandSig(name)}입니다.\n[${p.name}] 준비를 위해 아래 정보를 남겨 주세요.\n\n` + p.need.map((x, i) => `${i + 1}. ${x}:`).join('\n') + (p.scope ? `\n\n※ ${p.scope}` : '') + `\n\n전달: ${p.delivery}\n남겨 주신 정보는 풀이에만 쓰고, 전달 후 30일 안에 지워요.`;
-      navigator.clipboard.writeText(text).then(() => showToast('[' + p.short + '] 정보 요청 멘트가 복사되었습니다!'));
+      const text = `상담 신청해 주셔서 감사합니다. ${name}입니다.\n정확한 만세력 원국 산출과 정밀 감정서 작성을 위해 아래 정보를 남겨주세요.\n\n1. 성함(또는 닉네임):\n2. 성별:\n3. 생년월일시 (양력 / 음력·윤달 여부 필수 기재):\n4. 가장 깊이 알고 싶은 핵심 고민 (상대방 궁합·타로·꿈 해몽이 필요하시면 함께 적어주세요):\n5. 완성된 PDF 감정서를 받으실 이메일 주소:\n\n한 분 한 분의 시간을 깊이 읽어 차분히 정리해 보내드리겠습니다.`;
+      navigator.clipboard.writeText(text).then(() => showToast('결제 후 정보 요청 멘트가 복사되었습니다!'));
     }
 
     async function generatePaidReport() {
@@ -1525,48 +1490,30 @@ ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
         return showToast('만세력 데이터나 내담자의 질문 내용을 입력해 주세요.');
       }
 
-      if (!msData && !confirm('만세력 원국 데이터가 비어 있어요. 정밀 만세력 탭에서 계산 후 [감정서로 보내기]를 누르면 정확해집니다.\n그래도 진행할까요? (간지 오류 위험)')) return;
-      if (msData && !/세운\(/.test(msData) && !confirm('예전에 만든 만세력 데이터라 연도·월 간지 정보가 없어요. 만세력 탭에서 다시 계산하면 더 정확합니다.\n그대로 진행할까요?')) return;
       const btn = document.getElementById('btnGeneratePaid');
       btn.disabled = true;
-      btn.textContent = '⏳ 풀이 원고를 만드는 중...';
+      btn.textContent = '⏳ 고품격 정밀 감정서를 집필하고 있습니다...';
 
       const tierSpec = {
-        intro: `[입문: 원국표 + 궁금한 질문 1개 쉬운 풀이] 전체 1,200~1,800자
-1. 첫인사 한 줄
-2. 내 사주 한눈에: 타고난 기운을 쉬운 비유로 3~5줄 (만세력 데이터의 글자만 근거로)
-3. 질문 답: 결론 먼저 → 근거(어떤 글자·대운·세운 때문인지 쉬운 말로) → 오늘부터 해 볼 일 1~2개
-4. 마무리 한 줄
-5. 맨 끝에 아래 두 줄을 글자 그대로 붙이기(할인·가격 약속이나 다른 결제 방법 안내는 쓰지 말 것):
-※ ${PRODUCT_CATALOG.intro.scope}
-${introUpsellLine(PRODUCT_CATALOG.intro)}`,
-        tarot1: `[질문 하나 타로로 깊게 보기] 전체 1,000~1,500자
-- 질문 내용에 뽑은 카드가 있으면 그 카드로 풀이(정·역방향 포함). 카드가 없으면 풀이를 쓰지 말고 맨 위에 "[카드 입력 필요]"라고만 적으세요.
-- 3장(현재 · 숨은 마음/장애물 · 조언) 순서, 결론 먼저, 현실 행동 1~2개.`,
-        tarot12: `[2027 열두 달 타로] 전체 2,000~3,000자
-- 질문 내용에 달별로 뽑은 카드 12장이 있으면 1월~12월 각 카드 한 장과 2~3줄 풀이. 카드가 없으면 "[카드 12장 입력 필요]"만 적으세요.
-- 마지막에 한 해 흐름 요약 3줄.`,
-        text2027: `[2027 신년운세 글 리포트 + 질문 1개] 전체 3,500~5,000자
-1. 2027년 한 줄 총평과 올해 할 일 3가지
-2. 운세 6분야(총운·재물·직업·연애·건강 생활습관·대인관계) 각 3~4줄
-3. 좋은 달 3개·살필 달 3개: 만세력 데이터의 월운(절입일) 표기만 사용
-4. 질문 1개 답: 결론 → 근거 → 해 볼 일
-5. 마무리`,
-        pdf2027: `[2027 신년 사주 리포트 PDF용 맞춤 원고] (50~60쪽 PDF의 표·월별 쪽·대운·10년 표·이름 달력은 리포트 제작 도구가 자동 계산하므로 여기서는 쓰지 마세요)
-아래 블록만 제목을 붙여 작성하세요:
-[한 줄 총평] 1문장
-[올해 할 일 3가지] 각 1문장
-[운세 6분야] 총운·재물·직업·연애·건강(생활습관)·대인관계 각 한 줄 요약 + 2문단
-[내 상황에 맞춘 2027] 의뢰인의 직업·상황을 반영해 4~6문단
-[질문 3개] 각 질문마다 결론 → 근거 → 더 볼 점
-[마무리 편지] 3~5문장`
-        ,love: `[재회·연애운 집중 풀이 + 질문 2개] 전체 2,000~2,600자
-연애 성향 → 대운·2026~2027 연애 흐름 → 재회 가능성(단정 금지, '가능성이 열리는 흐름/어려운 흐름'과 시기로) → 질문 2개 답(결론 먼저) → 좋은 달(만세력 월운만) → 한 줄 조언`,
-        match: `[두 사람 궁합 + 결혼 시기 풀이] 전체 2,500~3,000자 (두 사람 만세력 데이터가 모두 있어야 함. 한 사람뿐이면 "[상대방 정보 필요]"만 적기)
-두 사람 원국 요약 → 오행 보완·부딪힘 → 서로를 보는 시선 → 갈등이 생기기 쉬운 생활 지점과 대화법 → 결혼하기 좋은 흐름(연·월, 만세력 세운·월운만) → 조언`,
-        career: `[취업·이직·시험 시기 풀이 + 질문 1개] 전체 2,000~2,600자
-적성(십성 구조, 쉬운 말) → 대운 → 2026~2027 취업·이직·시험 흐름과 좋은 달(만세력 월운만) → 질문 1개 답 → 준비 체크리스트 2~3개`
-      }[selectedPaidTier] || '';
+        '9900': `[라이트 핵심형 - 9,900원 구성]
+1. 프롤로그: ${clientName}님의 한 해를 다독이는 따뜻한 공감 인사
+2. 맨 앞 3쪽 핵심 요약: 타고난 본성 한 줄 비유, 지금 가장 중요한 결정적 결론, 움직일 타이밍 요약
+3. 향후 10년 흐름 연표: 올해부터 10년간의 큰 기운 흐름과 주의할 해·기회의 해 정리
+4. 핵심 질문 1가지 정밀 해법 & 현실 행동 처방`,
+        '19000': `[스탠다드 종합형 - 19,000원 구성]
+1. 프롤로그: ${clientName}님의 마음을 어루만지는 따뜻한 위로와 전체 총평
+2. 1장. 타고난 기질과 강점 (어려운 한자 없이 자연 물상 비유로 설명)
+3. 2장. 직업·재물·인연·건강 4대 영역 심층 풀이
+4. 3장. 향후 12개월 월별 행동 캘린더 (1개월 단위로 움직일 달과 쉬어갈 달 구체 제시)
+5. 핵심 질문 정밀 해법 & 맞춤형 개운 처방`,
+        '29000': `[프리미엄 마스터 북 - 29,000원 구성]
+1. 프롤로그: ${clientName}님만을 위한 인생 시간의 지도 서문
+2. 1장. 타고난 원국의 핵심 기질과 숨겨진 잠재력 (자연 물상 비유)
+3. 2장. 직업·사업·재물·연애·배우자·건강 전 영역 심층 분석
+4. 3장. 향후 12개월 월별 상세 행동 캘린더 & 지금부터 5년 시간의 지도
+5. 4장. 인생 전체 대운의 전성기 & ${clientName}님만의 맞춤형 개운(開運) 처방전
+6. 에필로그: 따뜻한 격려와 응원의 편지`
+      }[selectedPaidTier];
 
       let extraModules = '';
       if (useIching) {
@@ -1581,28 +1528,21 @@ ${introUpsellLine(PRODUCT_CATALOG.intro)}`,
 
       const counselorName = getCounselorName();
       const prompt = `
-당신은 사주·타로 상담 브랜드 '30초 사주'의 상담가 '${brandSig(counselorName)}'입니다.
-의뢰인 '${clientName}'님이 구매한 상품 [${(PRODUCT_CATALOG[selectedPaidTier] || {}).name || ''}]의 풀이 원고를 아래 구성과 분량에 맞춰 작성해 주세요. 상품 설명에 없는 내용(주역, 부적, 개운 물품 등)을 추가로 약속하지 마세요. 단, 아래 [필수 추가 섹션]이 있으면 손님이 따로 요청한 것이니 포함하세요.
+당신은 프리미엄 사주·타로 상담 브랜드 '[30초 사주 노트]'의 수석 상담가 '${counselorName}'입니다.
+의뢰인 '${clientName}'님을 위한 유료 정밀 감정서를 정성껏 집필해 주세요.
 
 [작성 원칙]
 1. 별표(**)나 마크다운(#) 기호를 절대 쓰지 마세요. 장(Chapter) 제목은 [1장. 제목] 형태로 깔끔하게 표기하세요.
 2. 어려운 한자 용어(갑을병정, 자축인묘, 십성 한자 등)를 쓰지 말고, 누구나 읽자마자 고개를 끄덕이는 쉬운 한글 비유(봄날의 꽃나무, 한여름의 태양, 깊은 호수 등)와 따뜻한 '해요'체로 서술하세요.
-3. 원국·대운·세운·월운 간지는 아래 만세력 데이터만 근거로 쓰세요. 데이터에 없는 간지를 추측해 적지 마세요.
-
-
-[안전·신뢰 원칙]
-- 원국·대운·세운·월운 간지는 [정밀 만세력] 데이터에 있는 것만 쓰고, 없는 연도·달 간지는 새로 만들어 내지 마세요.
-- 건강은 질병·수술·사고·수명을 단정하지 말고 생활 습관 수준으로만 말하고, 불편이 있으면 의료진 상담을 권하세요.
-- 돈·투자·계약·법률 문제는 확정적으로 말하지 말고(수익 보장·대박·로또·반드시 금지) 최종 결정은 본인과 전문가 확인으로 안내하세요.
-- 겁을 주는 표현(죽음, 큰 화, 망한다 등)을 쓰지 마세요. 사주는 참고용 해석이라는 톤을 지키세요.
+3. 음력 생일이 포함된 경우 양력 절기 기준으로 정확히 환산해 풀이하세요.
 
 [의뢰인 기본 정보]
 - 성함/닉네임: ${clientName}
 - 성별/양음력: ${gender || '본문 참고'}
 - 생년월일시: ${birth || '본문 참고'}
-- 만세력 원국 데이터(이 글자만 사용, 직접 재계산 금지): ${msData || '(없음: 원국 글자를 단정하지 말 것)'}
+- 만세력 원국 데이터: ${msData || '생년월일시 및 첨부 이미지 기준 산출'}
 
-[상품 구성과 분량]
+[상품 등급별 필수 목차]
 ${tierSpec}
 ${extraModules}
 
@@ -1611,16 +1551,15 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 `;
 
       try {
-        const report = await callGeminiAPI(prompt, imgs, 32768);
+        const report = await callGeminiAPI(prompt, imgs);
         document.getElementById('paidOutputText').value = report;
-        if (msData && window.lastChartFacts) showDraftCheck('paidOutputText', 'paidCheckBox');
         updateEmailDraftPreview();
-        showToast('풀이 원고가 완성되었습니다!');
+        showToast('정밀 감정서 원고가 완성되었습니다!');
       } catch (err) {
         alert(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = '📜 선택한 상품으로 풀이 원고 만들기';
+        btn.textContent = '📜 선택한 등급으로 정밀 감정서 집필하기';
       }
     }
 
@@ -1638,6 +1577,34 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
         .replace(/"/g, '&quot;');
     }
 
+    function formatReportBlocksHtml(content, mode = 'print') {
+      const lines = (content || '작성된 감정서 본문이 없습니다.').replace(/\r\n/g, '\n').split('\n');
+      let html = '';
+      lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) {
+          html += mode === 'print' ? '<div class="para-gap"></div>' : '<div class="h-2"></div>';
+          return;
+        }
+        const isHeading = /^\[.*\]$/.test(line) || /^\d+장[\.\s]/.test(line) || /^(프롤로그|에필로그)[:\.\s]?/.test(line);
+        if (isHeading) {
+          if (mode === 'print') {
+            html += `<h2 class="section-heading">${escapeHtmlSafe(line)}</h2>`;
+          } else {
+            html += `<h3 class="text-base font-extrabold text-indigo-950 bg-slate-100 border-l-4 border-amber-500 px-3 py-2 rounded-r-lg mt-5 mb-2">${escapeHtmlSafe(line)}</h3>`;
+          }
+        } else {
+          if (mode === 'print') {
+            html += `<p class="body-para">${escapeHtmlSafe(rawLine)}</p>`;
+          } else {
+            html += `<p class="text-[15px] leading-[1.85] text-slate-800 whitespace-pre-wrap">${escapeHtmlSafe(rawLine)}</p>`;
+          }
+        }
+      });
+      return html;
+    }
+
+    // 크롬/엣지 Flexbox 인쇄 잘림 버그를 원천 차단한 A4 전용 HTML 생성기
     function buildPaidBookStandaloneHtml() {
       const content = document.getElementById('paidOutputText').value.trim();
       const clientName = document.getElementById('paidClientName').value.trim() || '의뢰인';
@@ -1648,86 +1615,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       const fileName = getFormattedPdfFileName();
       const counselorName = getCounselorName();
       const pitch = getTrustPitch();
-
-      // 줄바꿈(\n)을 보존하면서 문단/장 단위로 나누어 A4 페이지마다 전체 내용이 잘리지 않도록 구성
-      const rawBlocks = content
-        ? content.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
-        : ['작성된 감정서 본문이 없습니다.'];
-
-      const pages = [];
-      let currentPageBlocks = [];
-      let currentChars = 0;
-      const maxCharsPerPage = 1350; // A4 한 장에 가독성 있게 들어갈 적정 글자 수 기준
-
-      rawBlocks.forEach(block => {
-        const lines = block.split('\n');
-        let chunkLines = [];
-        let chunkLen = 0;
-
-        lines.forEach(line => {
-          const lineWeight = Math.max(24, line.length * 1.15);
-          if (chunkLen + lineWeight > 680 && chunkLines.length > 0) {
-            const subBlock = chunkLines.join('\n');
-            if (currentPageBlocks.length > 0 && currentChars + subBlock.length > maxCharsPerPage) {
-              pages.push(currentPageBlocks);
-              currentPageBlocks = [subBlock];
-              currentChars = subBlock.length;
-            } else {
-              currentPageBlocks.push(subBlock);
-              currentChars += subBlock.length;
-            }
-            chunkLines = [line];
-            chunkLen = lineWeight;
-          } else {
-            chunkLines.push(line);
-            chunkLen += lineWeight;
-          }
-        });
-
-        if (chunkLines.length > 0) {
-          const finalSubBlock = chunkLines.join('\n');
-          if (currentPageBlocks.length > 0 && currentChars + finalSubBlock.length > maxCharsPerPage) {
-            pages.push(currentPageBlocks);
-            currentPageBlocks = [finalSubBlock];
-            currentChars = finalSubBlock.length;
-          } else {
-            currentPageBlocks.push(finalSubBlock);
-            currentChars += finalSubBlock.length;
-          }
-        }
-      });
-
-      if (currentPageBlocks.length > 0) {
-        pages.push(currentPageBlocks);
-      }
-
-      const totalPages = pages.length + 1; // 표지 1페이지 + 본문 페이지들
-      const bodyPagesHtml = pages.map((blocks, idx) => {
-        const pageNum = idx + 2;
-        const blocksHtml = blocks.map(b => {
-          const trimmed = b.trim();
-          const isHeading = /^\[.*\]$/.test(trimmed) || /^\d+장\./.test(trimmed);
-          if (isHeading) {
-            return `<h2 class="section-heading">${escapeHtmlSafe(trimmed)}</h2>`;
-          }
-          return `<p class="body-para">${escapeHtmlSafe(trimmed)}</p>`;
-        }).join('\n');
-
-        return `
-  <section class="a4-page content-page">
-    <div class="page-header">
-      <span>30초 사주 · ${escapeHtmlSafe(clientName)} 님 맞춤 풀이</span>
-      <span>${pageNum} / ${totalPages} 쪽</span>
-    </div>
-    <div class="page-body">
-      ${blocksHtml}
-    </div>
-    <div class="page-footer">
-      <span>${escapeHtmlSafe(counselorName)} · ${escapeHtmlSafe(fileName)}</span>
-      <span>발행일: ${today}</span>
-    </div>
-  </section>`;
-      }).join('\n');
+      const bodyHtml = formatReportBlocksHtml(content, 'print');
 
       return `<!DOCTYPE html>
 <html lang="ko">
@@ -1735,7 +1623,16 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
   <meta charset="UTF-8" />
   <title>${escapeHtmlSafe(fileName)}</title>
   <style>
-    @page { size: A4 portrait; margin: 12mm 14mm; }
+    /* 본문 페이지: 표준 A4 여백 적용 (절대 잘림 없음) */
+    @page {
+      size: A4 portrait;
+      margin: 18mm 16mm 18mm 16mm;
+    }
+    /* 표지 전용 페이지: 여백 0으로 꽉 찬 네이비·골드 표지 */
+    @page coverPage {
+      size: A4 portrait;
+      margin: 0;
+    }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -1746,31 +1643,19 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .a4-page {
-      width: 210mm;
-      min-height: 297mm;
-      margin: 8mm auto;
-      padding: 16mm 16mm;
-      background: #ffffff;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: visible;
-      page-break-after: always;
-      break-after: page;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
-    }
-    .a4-page:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
+
+    /* 1페이지 표지 */
     .cover-page {
-      height: 297mm;
+      page: coverPage;
+      width: 210mm;
+      height: 296mm;
+      margin: 8mm auto;
+      padding: 15mm;
       background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
       color: #ffffff;
-      padding: 18mm 16mm;
-      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
     }
     .cover-frame {
       width: 100%;
@@ -1788,30 +1673,34 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     .client-box {
       border-top: 1px solid rgba(251, 191, 36, 0.45);
       border-bottom: 1px solid rgba(251, 191, 36, 0.45);
-      padding: 18px 0;
+      padding: 20px 0;
     }
     .client-label { font-size: 11pt; color: #fde68a; margin: 0 0 6px 0; font-weight: 600; }
-    .client-name { font-size: 20pt; font-weight: 800; color: #ffffff; margin: 0; }
+    .client-name { font-size: 21pt; font-weight: 800; color: #ffffff; margin: 0; }
     .client-meta { font-size: 10.5pt; color: #cbd5e1; margin: 8px 0 0 0; }
     .cover-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
     .pitch-text { font-size: 10pt; color: #e2e8f0; margin: 0; line-height: 1.5; }
     .counselor-text { font-size: 12pt; font-weight: 800; color: #fbbf24; margin: 8px 0 0 0; }
     .date-text { font-size: 9.5pt; color: #94a3b8; margin: 0; white-space: nowrap; }
 
-    .page-header {
+    /* 본문 컨테이너: display: block으로 브라우저 자동 페이지 분할 100% 보장 */
+    .report-body {
+      display: block;
+      width: 210mm;
+      margin: 8mm auto 14mm auto;
+      padding: 16mm;
+      background: #ffffff;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+    .report-top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #cbd5e1;
+      border-bottom: 1.5px solid #cbd5e1;
       padding-bottom: 8px;
-      font-size: 9pt;
+      margin-bottom: 16px;
+      font-size: 9.5pt;
       color: #64748b;
-      flex-shrink: 0;
-    }
-    .page-body {
-      flex: 1;
-      padding-top: 10px;
-      overflow: visible;
     }
     .section-heading {
       font-size: 13pt;
@@ -1819,61 +1708,63 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       color: #1e1b4b;
       background: #f1f5f9;
       border-left: 4px solid #d97706;
-      padding: 6px 10px;
-      margin: 12px 0 8px 0;
+      padding: 7px 11px;
+      margin: 18px 0 10px 0;
       border-radius: 0 6px 6px 0;
       page-break-after: avoid;
       break-after: avoid;
     }
     .body-para {
       font-size: 10.5pt;
-      line-height: 1.72;
+      line-height: 1.78;
       color: #1e293b;
-      margin: 0 0 9px 0;
+      margin: 0 0 6px 0;
       white-space: pre-wrap;
       word-break: keep-all;
       overflow-wrap: break-word;
+      orphans: 3;
+      widows: 3;
     }
-    .page-footer {
+    .para-gap {
+      height: 8px;
+    }
+    .report-end-footer {
+      margin-top: 24px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      border-top: 1px solid #e2e8f0;
-      padding-top: 7px;
-      font-size: 8.5pt;
-      color: #94a3b8;
-      flex-shrink: 0;
-      margin-top: 12px;
+      font-size: 9pt;
+      color: #64748b;
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
 
     @media print {
-      @page { size: A4 portrait; margin: 0; }
       html, body {
         background: #ffffff;
-        width: 210mm;
-      }
-      .a4-page {
-        width: 210mm;
-        min-height: 297mm;
-        margin: 0;
-        box-shadow: none;
       }
       .cover-page {
-        height: 297mm;
-        padding: 14mm 14mm;
+        margin: 0;
+        width: 100%;
+        height: 296mm;
+        box-shadow: none;
       }
-      .content-page {
-        padding: 13mm 15mm;
+      .report-body {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
       }
     }
   </style>
 </head>
 <body>
-  <section class="a4-page cover-page">
+  <section class="cover-page">
     <div class="cover-frame">
       <div>
         <p class="brand-tag">30S SAJU NOTE · PREMIUM REPORT</p>
-        <h1 class="cover-title">30초 사주<br/>맞춤 사주 풀이</h1>
+        <h1 class="cover-title">30초 사주 노트<br/>인생 정밀 감정서</h1>
         <div class="gold-bar"></div>
       </div>
       <div class="client-box">
@@ -1890,7 +1781,18 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       </div>
     </div>
   </section>
-  ${bodyPagesHtml}
+
+  <main class="report-body">
+    <div class="report-top-bar">
+      <span>30초 사주 노트 · ${escapeHtmlSafe(clientName)} 님 인생 정밀 감정서</span>
+      <span>발행일: ${today}</span>
+    </div>
+    ${bodyHtml}
+    <div class="report-end-footer">
+      <span>상담가 ${escapeHtmlSafe(counselorName)} · 30초 사주 노트</span>
+      <span>${escapeHtmlSafe(fileName)}</span>
+    </div>
+  </main>
 </body>
 </html>`;
     }
@@ -1906,13 +1808,17 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       const fileName = getFormattedPdfFileName();
 
       document.getElementById('modalPdfFileBadge').textContent = `${fileName}.pdf`;
+      document.getElementById('modalPdfCharCount').textContent = `전체 ${content.length.toLocaleString()}자`;
       document.getElementById('previewCoverClientName').textContent = `${clientName} 님 전용 감정서`;
       document.getElementById('previewCoverClientMeta').textContent = [gender, birth].filter(Boolean).join(' · ');
       document.getElementById('previewCoverCounselorNote').textContent = getTrustPitch();
       document.getElementById('previewCoverCounselorName').textContent = `상담가 ${getCounselorName()} 드림`;
       document.getElementById('previewCoverIssueDate').textContent = `발행일: ${today}`;
       document.getElementById('previewBodyHeaderClient').textContent = `${clientName} 님`;
-      document.getElementById('previewBookBodyContent').textContent = content;
+      document.getElementById('previewBookBodyContent').innerHTML = formatReportBlocksHtml(content, 'preview');
+
+      const scrollBox = document.getElementById('paidPdfScrollContainer');
+      if (scrollBox) scrollBox.scrollTop = 0;
 
       document.getElementById('paidPdfPreviewModal').classList.remove('hidden');
     }
@@ -1964,12 +1870,12 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     function updateEmailDraftPreview() {
       const clientName = document.getElementById('paidClientName').value.trim() || '고객';
       const counselorName = getCounselorName();
-      const p = PRODUCT_CATALOG[selectedPaidTier] || PRODUCT_CATALOG.pdf2027;
+      const tierLabel = { '9900': '라이트 핵심형', '19000': '스탠다드 종합형', '29000': '프리미엄 마스터 북' }[selectedPaidTier];
       const fileName = getFormattedPdfFileName();
-      const isPdf = selectedPaidTier === 'pdf2027';
-      document.getElementById('pdfFileNamePreview').textContent = isPdf ? `파일명: ${fileName}.pdf` : '글 상품: 채팅으로 전달';
-      document.getElementById('emailSubjectDraft').value = `[30초 사주] ${clientName}님의 ${p.name} 전해 드려요`;
-      document.getElementById('emailBodyDraft').value = `안녕하세요, ${clientName}님.\n${brandSig(counselorName)}입니다.\n\n신청해 주신 [${p.name}] ${isPdf ? '파일(' + fileName + '.pdf)과 이름 달력을 함께 보내드려요.' : '풀이를 아래에 정리해 드려요.'}\n읽어 보시고 더 궁금한 점이 있으면 편하게 말씀해 주세요. 24시간 안에 말씀해 주시면 한 번 더 풀어 드려요.\n\n${p.scope ? '※ ' + p.scope + '\n' + introUpsellLine(p) + '\n\n' : ''}사주는 한 해를 준비하는 참고 자료예요. 건강·돈·법률처럼 중요한 결정은 전문가와 꼭 함께 확인해 주세요.\n\n감사합니다.\n${brandSig(counselorName)} 드림`;
+
+      document.getElementById('pdfFileNamePreview').textContent = `파일명: ${fileName}.pdf`;
+      document.getElementById('emailSubjectDraft').value = `[30초 사주 노트] ${clientName}님의 정밀 감정서(${tierLabel})가 도착했습니다.`;
+      document.getElementById('emailBodyDraft').value = `안녕하세요, ${clientName}님.\n상담가 ${counselorName}입니다.\n\n올 한 해를 정리하고 다가올 새해를 준비하시는 마음에 작은 등불이 되길 바라는 마음으로, ${clientName}님만의 사주 원국과 흐름을 한 장 한 장 정성껏 담아내었습니다.\n\n첨부해 드린 [${fileName}.pdf] 파일을 열어 차분히 읽어보시고, 읽으시면서 추가로 궁금하신 점이나 한 번 더 짚어보고 싶은 부분이 있으시면 언제든 편하게 답장 남겨주세요.\n\n${clientName}님의 앞으로의 시간 위에 따뜻한 행운과 평안이 가득하길 진심으로 응원하겠습니다.\n\n감사합니다.\n${counselorName} 드림`;
     }
 
     function copyEmailDraft() {
@@ -2008,115 +1914,6 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     function toggleMsTimeInput() {
       document.getElementById('msBirthTime').disabled = document.getElementById('msUnknownTime').checked;
     }
-
-    // 한국 시각 이력: 1954-03-21~1961-08-09 UTC+8:30, 서머타임(1948~51, 1955~60, 1987~88) +1시간. 출처: 한국천문연구원·국가기록원 표
-    const KR_DST = {1948:[[6,1,0],[9,13,0]],1949:[[4,3,0],[9,11,0]],1950:[[4,1,0],[9,10,0]],1951:[[5,6,0],[9,9,0]],1955:[[5,5,0],[9,9,0]],1956:[[5,20,0],[9,30,0]],1957:[[5,5,0],[9,22,0]],1958:[[5,4,0],[9,21,0]],1959:[[5,3,0],[9,20,0]],1960:[[5,1,0],[9,18,0]],1987:[[5,10,2],[10,11,3]],1988:[[5,8,2],[10,9,3]]};
-    function krClockOffset(Y, M, D, hh, mm) {
-      const key = (mo, da, h) => ((mo * 100 + da) * 24 + h) * 60;
-      const k = key(M, D, hh) + mm; let off = 540; const notes = [];
-      const day = Y * 10000 + M * 100 + D;
-      if (day >= 19540321 && day <= 19610809) { off = 510; notes.push('1954~61년 한국 표준시(UTC+8:30) 적용'); }
-      const r = KR_DST[Y];
-      if (r) { const s = key(...r[0]), e = key(...r[1]); if (k >= s && k < e) { off += 60; notes.push(Y + '년 서머타임: 1시간 빼고 계산'); } }
-      return { off, notes };
-    }
-
-
-    // ==================== [2026-11-30 추가] 검증 도구: 강약 판정 · 답변 검사기 · 사진 명식 역산 ====================
-    const HAN_GAN = '甲乙丙丁戊己庚辛壬癸', HAN_JI = '子丑寅卯辰巳午未申酉戌亥', KO_GAN = '갑을병정무기경신임계', KO_JI = '자축인묘진사오미신유술해';
-    const toKoGz = s => [...s].map(c => HAN_GAN.includes(c) ? KO_GAN[HAN_GAN.indexOf(c)] : HAN_JI.includes(c) ? KO_JI[HAN_JI.indexOf(c)] : c).join('');
-    const toHanGz = s => [...s].map((c, i) => i === 0 && KO_GAN.includes(c) ? HAN_GAN[KO_GAN.indexOf(c)] : i === 1 && KO_JI.includes(c) ? HAN_JI[KO_JI.indexOf(c)] : c).join('');
-    const EL_OF = {'甲':'木','乙':'木','寅':'木','卯':'木','丙':'火','丁':'火','巳':'火','午':'火','戊':'土','己':'土','辰':'土','戌':'土','丑':'土','未':'土','庚':'金','辛':'金','申':'金','酉':'金','壬':'水','癸':'水','亥':'水','子':'水'};
-    const GEN_OF = {'木':'水','火':'木','土':'火','金':'土','水':'金'};
-    function sajuStrength(p) { // p: [년,월,일,시|null] 한자 간지
-      const dm = p[2][0], me = EL_OF[dm], sup = [me, GEN_OF[me]];
-      const LU = {'甲':'寅','乙':'卯','丙':'巳','丁':'午','戊':'巳','己':'午','庚':'申','辛':'酉','壬':'亥','癸':'子'}, REN = {'甲':'卯','丙':'午','戊':'午','庚':'酉','壬':'子'};
-      const W = [[p[0][0],0.7],[p[1][0],1],[p[3]?p[3][0]:null,1],[p[0][1],1],[p[1][1],3],[p[2][1],1.5],[p[3]?p[3][1]:null,1]];
-      let tot = 0, s = 0; for (const [c, w] of W) { if (!c) continue; tot += w; if (sup.includes(EL_OF[c])) s += w; }
-      const roots = [p[0][1], p[1][1], p[2][1], p[3] ? p[3][1] : null].filter(b => b && (LU[dm] === b || REN[dm] === b)).length;
-      const pct = Math.round(s / tot * 100);
-      let band = pct >= 58 ? '신강' : (pct <= 35 && roots === 0 ? '신약' : '경계');
-      return { pct, band, roots, deukryeong: sup.includes(EL_OF[p[1][1]]) };
-    }
-    function verifySajuDraft(draft, facts) {
-      const issues = [];
-      if (!facts) return { ok: false, issues: ['정밀 만세력 탭에서 먼저 원국을 산출해야 검사할 수 있어요.'] };
-      const allow = new Set(facts.allow.concat(facts.allow.map(toKoGz)));
-      for (const g of (draft.match(new RegExp('[' + HAN_GAN + '][' + HAN_JI + ']', 'g')) || [])) if (!allow.has(g)) issues.push('한자 간지 ' + g + ': 원국·대운·세운·월운 어디에도 없음');
-      const valid = g => (KO_GAN.indexOf(g[0]) % 2) === (KO_JI.indexOf(g[1]) % 2);
-      for (const g of (draft.match(new RegExp('[' + KO_GAN + '][' + KO_JI + '](?=[년월일시]|\\s*대운|\\s*일주|\\()', 'g')) || [])) { if (valid(g) && !allow.has(g)) issues.push('한글 간지 ' + g + ': 계산 결과에 없음'); }
-      const st = facts.strength;
-      if (st.band === '경계' && /신강|신약/.test(draft) && !/기준에 따라|보는 방식에 따라|경계/.test(draft)) issues.push('강약 경계 사주(' + st.pct + '%)인데 신강/신약을 단정함 → "보는 기준에 따라 갈려요"로 고치기');
-      if (st.band === '신강' && /신약/.test(draft) && !/기준에 따라/.test(draft)) issues.push('계산은 신강 쪽인데 신약이라고 씀');
-      if (st.band === '신약' && /신강/.test(draft) && !/기준에 따라/.test(draft)) issues.push('계산은 신약 쪽인데 신강이라고 씀');
-      if (facts.reverse && /(19|20)\d\d년\s*\d{1,2}월\s*\d{1,2}일/.test(draft)) issues.push('사진 명식(역산)인데 생년월일이 본문에 있음 → 삭제');
-      if (facts.boundaryWarn && !/경계/.test(draft)) issues.push(facts.boundaryWarn);
-      for (const x of draft.matchAll(/(\d{1,2})월\s*(\d{1,2})일\s*(?:무렵)?\s*~/g)) { const k = (+x[1]) + '/' + (+x[2]); if (!facts.monthStarts.includes(k)) issues.push('월 시작일 ' + k + ': 절기 시작일과 다름 → ' + facts.monthStarts.join(', ') + ' 중에서 확인'); }
-      for (const w of ['반드시', '무조건', '대박', '로또', '100%']) if (draft.includes(w)) issues.push('단정·과장 표현 "' + w + '" 사용');
-      return { ok: issues.length === 0, issues };
-    }
-    function showDraftCheck(targetId, boxId) {
-      const box = document.getElementById(boxId); const text = document.getElementById(targetId).value || '';
-      if (!text.trim()) { box.classList.add('hidden'); return; }
-      const r = verifySajuDraft(text, window.lastChartFacts);
-      box.classList.remove('hidden');
-      box.className = 'mt-2 rounded-xl border p-3 text-xs ' + (r.ok ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-rose-300 bg-rose-50 text-rose-900');
-      box.innerHTML = r.ok ? '✅ 검사 통과: 원국·대운·세운·월운과 맞지 않는 간지, 단정 표현이 없어요.' : '<b>⚠️ 고칠 곳 ' + r.issues.length + '개</b><br>' + r.issues.map(i => '• ' + escapeHtmlSafe(i)).join('<br>');
-    }
-    function reverseFromPillars() {
-      const raw = document.getElementById('msReverseInput').value.replace(/[^甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥갑을병정무기경신임계자축인묘진사오미유술해]/g, '');
-      const parts = []; for (let i = 0; i + 1 < raw.length; i += 2) parts.push(toHanGz(raw.slice(i, i + 2)));
-      if (parts.length < 3) return showToast('년·월·일주(6글자) 이상을 년→월→일→시 순서로 입력해 주세요.');
-      const [yP, mP, dP, hP] = parts;
-      const minY = +document.getElementById('msReverseMin').value || 1930, maxY = +document.getElementById('msReverseMax').value || new Date().getFullYear();
-      let found = null;
-      for (let y = maxY; y >= minY && !found; y--) {
-        if (Solar.fromYmd(y, 6, 1).getLunar().getYearInGanZhiByLiChun() !== yP && Solar.fromYmd(y, 1, 15).getLunar().getEightChar().getYear() !== yP) continue;
-        for (let mo = 1; mo <= 12 && !found; mo++) { const days = new Date(y, mo, 0).getDate(); for (let d = 1; d <= days && !found; d++) {
-          const e0 = Solar.fromYmdHms(y, mo, d, 12, 0, 0).getLunar().getEightChar(); if (e0.getYear() !== yP || e0.getMonth() !== mP || e0.getDay() !== dP) continue;
-          for (const hh of (hP ? [0,2,4,6,8,10,12,14,16,18,20,22] : [12])) { const e = Solar.fromYmdHms(y, mo, d, hh, 30, 0).getLunar().getEightChar(); if (e.getDay() === dP && (!hP || e.getTime() === hP)) { found = { y, mo, d, hh }; break; } }
-        } }
-      }
-      if (!found) return showToast('해당 글자 조합을 ' + minY + '~' + maxY + '년에서 찾지 못했어요. 글자 순서(년→월→일→시)를 확인해 주세요.');
-      document.getElementById('msCalendarType').value = 'solar';
-      document.getElementById('msBirthDate').value = found.y + '-' + String(found.mo).padStart(2, '0') + '-' + String(found.d).padStart(2, '0');
-      document.getElementById('msUnknownTime').checked = !hP; toggleMsTimeInput();
-      document.getElementById('msBirthTime').value = String(found.hh).padStart(2, '0') + ':30';
-      window.__msReverseMode = true; try { calculateManseryeok(); } finally { window.__msReverseMode = false; }
-      showToast('사진 명식으로 역산했어요. 역산 날짜는 답변 본문에 쓰지 마세요.');
-    }
-
-    // ==================== [2026-11-30] 실제 판매 상품 카탈로그: 가격이 바뀌면 여기 한 곳만 고치세요 ====================
-    const PRODUCT_CATALOG = {
-      intro:    { name: '처음이라면 · 원국표 + 궁금한 질문 1개 쉬운 풀이', short: '입문', delivery: '1일 안에 채팅(글) + 원국표 이미지',
-                  prices: { expert: '3,000원 (후기 이벤트·선착순, 정가 9,000원)', daangn: '1,000원 (처음 오신 분 체험가)', site: '5,000원 (계좌이체)', kmong: '5,000원 (승인 대기)' },
-                  need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '궁금한 질문 1개'],
-                  scope: '원국표 1장 + 질문 1개, 같은 질문 보완 1번 / 다른 주제·열두 달 풀이는 미포함',
-                  upsell: { expert: '7일 안에 2027 리포트를 신청하시면 궁금한 질문 1개 더 답해 드려요.', daangn: '7일 안에 2027 리포트를 신청하시면 궁금한 질문 1개 더 답해 드려요.', site: '7일 안에 2027 사주 리포트 PDF를 신청하시면 궁금한 질문 1개 더 답해 드려요.', kmong: '7일 안에 2027 신년운세 글 리포트를 신청하시면 궁금한 질문 1개 더 답해 드려요.' } },
-      tarot1:   { name: '질문 하나 타로로 깊게 보기', short: '타로 1질문', delivery: '1일 안에 채팅(글)',
-                  prices: { expert: '5,000원 (정가 8,000원)' }, need: ['닉네임', '궁금한 질문 1개와 지금 상황 한두 줄'] },
-      tarot12:  { name: '2027 열두 달 타로', short: '열두 달 타로', delivery: '2일 안에 채팅(글)',
-                  prices: { expert: '9,000원 (정가 15,000원)' }, need: ['닉네임', '2027년에 가장 신경 쓰이는 분야 1~2개'] },
-      text2027: { name: '2027 신년운세 글 리포트 + 질문 1개', short: '신년운세 글', delivery: '2일 안에 채팅(글)',
-                  prices: { expert: '10,000원', daangn: '10,000원~', kmong: '10,000원 (승인 대기)' }, perk: '두 분이 함께 신청하시면 궁합 풀이 무료 (당근 단골 혜택)', need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '궁금한 질문 1개'] },
-      pdf2027:  { name: '2027 신년 사주 리포트 PDF + 이름 달력', short: 'PDF 리포트', delivery: '정보를 받은 뒤 48시간 안에 PDF (50~60쪽) + 이름 넣은 2027 좋은 날 달력',
-                  prices: { expert: '19,800원 (첫 10분 특가, 정가 30,000원)', daangn: '19,800원 (첫 10분 특가, 정가 30,000원)', site: '19,800원 (첫 10분 특가, 정가 30,000원 · 당근 예약)', kmong: '19,000원 (승인 대기)' }, perk: '두 분이 함께 신청하시면 궁합 풀이 무료 (당근 단골 혜택)',
-                  need: ['성함 (달력에 넣을 이름)', '성별', '생년월일시 (양력/음력·윤달 여부)', '태어난 곳 (시·군)', '직업·지금 상황 한 줄', '궁금한 질문 3개'] }
-      ,
-      love:     { name: '재회·연애운 집중 풀이 + 질문 2개', short: '재회·연애', delivery: '채팅(글)로 전달',
-                  prices: { expert: '15,000원', daangn: '15,000원~' }, need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '궁금한 질문 2개와 지금 상황 한두 줄'] },
-      match:    { name: '두 사람 궁합 + 결혼 시기 풀이', short: '궁합', delivery: '채팅(글)로 전달',
-                  prices: { expert: '20,000원', daangn: '20,000원~' }, need: ['두 분 각각: 성함 또는 닉네임', '두 분 각각: 성별', '두 분 각각: 생년월일시 (양력/음력·윤달 여부)', '궁금한 점 한 줄'] },
-      career:   { name: '취업·이직·시험 시기 풀이 + 질문 1개', short: '취업·이직', delivery: '채팅(글)로 전달',
-                  prices: { expert: '15,000원', daangn: '15,000원~' }, need: ['성함 또는 닉네임', '성별', '생년월일시 (양력/음력·윤달 여부)', '지금 하는 일·준비 중인 것 한 줄', '궁금한 질문 1개'] }
-    };
-    const CHANNEL_LABEL = { expert: '네이버 엑스퍼트', daangn: '당근', site: '30초 사주 사이트', kmong: '크몽' };
-    let priceChannel = 'expert';
-    const brandSig = n => (!n || n === '30초 사주') ? '30초 사주' : '30초 사주 ' + n;
-    // [2026-12-02] 체험(입문) 포함/미포함 + 채널별 추가 질문 안내 (할인·외부 결제 안내 없음)
-    const curChannel = () => (document.getElementById('priceChannelSelect') || {}).value || priceChannel;
-    const introScopeLine = p => p && p.scope ? '포함: ' + p.scope : '';
-    const introUpsellLine = p => (p && p.upsell) ? (p.upsell[curChannel()] || '') : '';
 
     function convertLunarToSolar(lYear, lMonth, lDay, isLeap) {
       try {
@@ -2184,27 +1981,37 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       const timeVal = document.getElementById('msBirthTime').value || '12:00';
       let [hh, mm] = timeVal.split(':').map(Number);
       const fixKorea = document.getElementById('msKoreaTimeFix').checked;
-      // [2026-11-30 수정] 한국 시각 이력(1954~61 UTC+8:30, 서머타임) + 경도 보정, 절기·대운은 lunar-javascript 정밀 계산
-      const kc = krClockOffset(sY, sM, sD, unknownTime ? 12 : hh, unknownTime ? 0 : mm);
-      const corr = (unknownTime || window.__msReverseMode) ? 0 : ((kc.off - 540) + (fixKorea ? Math.round(540 - 127.0 * 4) : 0));
-      let totalMin = (unknownTime ? 12 * 60 : hh * 60 + mm) - corr;
+      let totalMin = hh * 60 + mm - (fixKorea && !unknownTime ? 30 : 0);
       let dayShift = 0;
       if (totalMin < 0) { totalMin += 1440; dayShift = -1; }
-      if (totalMin >= 1440) { totalMin -= 1440; dayShift = 1; }
 
       const solarObj = new Date(Date.UTC(sY, sM - 1, sD + dayShift));
       const y = solarObj.getUTCFullYear();
       const m = solarObj.getUTCMonth() + 1;
       const d = solarObj.getUTCDate();
 
-      const GAN_HAN = '甲乙丙丁戊己庚辛壬癸', JI_HAN = '子丑寅卯辰巳午未申酉戌亥';
-      const ec = Solar.fromYmdHms(y, m, d, Math.floor(totalMin / 60), totalMin % 60, 0).getLunar().getEightChar();
-      const yearGan = GAN_HAN.indexOf(ec.getYear()[0]), yearJi = JI_HAN.indexOf(ec.getYear()[1]);
-      const monthGan = GAN_HAN.indexOf(ec.getMonth()[0]), monthJi = JI_HAN.indexOf(ec.getMonth()[1]);
-      const dayGan = GAN_HAN.indexOf(ec.getDay()[0]), dayJi = JI_HAN.indexOf(ec.getDay()[1]);
+      const sajuYear = (m < 2 || (m === 2 && d < 4)) ? y - 1 : y;
+      const yearGan = (sajuYear - 4 + 1000) % 10;
+      const yearJi = (sajuYear - 4 + 1200) % 12;
+
+      let termIdx = m - 1;
+      if (d < SOLAR_TERMS_APPROX[m - 1].d) termIdx = (m + 10) % 12;
+      const monthJi = (termIdx + 1) % 12;
+      const monthOffset = ((termIdx + 11) % 12);
+      const monthGan = ((yearGan % 5) * 2 + 2 + monthOffset) % 10;
+
+      const baseUtc = Date.UTC(1900, 0, 1);
+      const targetUtc = Date.UTC(y, m - 1, d);
+      const diffDays = Math.floor((targetUtc - baseUtc) / 86400000);
+      const dayGan = (0 + diffDays % 10 + 10) % 10;
+      const dayJi = (10 + diffDays % 12 + 12) % 12;
+
       let hourGan = -1, hourJi = -1;
-      if (!unknownTime) { hourGan = GAN_HAN.indexOf(ec.getTime()[0]); hourJi = JI_HAN.indexOf(ec.getTime()[1]); }
-      const timeNotes = kc.notes.slice();
+      if (!unknownTime) {
+        const adjH = Math.floor(totalMin / 60);
+        hourJi = Math.floor(((adjH + 1) % 24) / 2);
+        hourGan = ((dayGan % 5) * 2 + hourJi) % 10;
+      }
 
       const pillars = [
         { label: '시주', gan: hourGan, ji: hourJi },
@@ -2222,13 +2029,14 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
       const isYangYear = yearGan % 2 === 0;
       const forward = (msGender === '남' && isYangYear) || (msGender === '여' && !isYangYear);
-      const yun = ec.getYun(msGender === '남' ? 1 : 0);
-      const startY = yun.getStartYear(), startMo = yun.getStartMonth();
-      const daewoonStartAge = startY + (startMo >= 6 ? 1 : 0);
-      const daewoons = yun.getDaYun().slice(1, 9).map((dy, i) => {
-        const gz = dy.getGanZhi();
-        return { age: daewoonStartAge + i * 10, gan: CHEONGAN[GAN_HAN.indexOf(gz[0])], ji: JIJI[JI_HAN.indexOf(gz[1])] };
-      });
+      const daewoonStartAge = ((d % 9) + 2);
+      const daewoons = [];
+      for (let i = 1; i <= 8; i++) {
+        const step = forward ? i : -i;
+        const dg = (monthGan + step + 100) % 10;
+        const dj = (monthJi + step + 120) % 12;
+        daewoons.push({ age: daewoonStartAge + (i - 1) * 10, gan: CHEONGAN[dg], ji: JIJI[dj] });
+      }
 
       document.getElementById('msResultTitle').textContent = `${name} 님 (${msGender}성) 사주 원국 명식표`;
       document.getElementById('msResultSubBadge').textContent = `양력 ${sY}.${String(sM).padStart(2, '0')}.${String(sD).padStart(2, '0')} · ${unknownTime ? '시간모름' : timeVal}`;
@@ -2239,7 +2047,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       } else {
         lunarBadge.classList.add('hidden');
       }
-      document.getElementById('msResultMeta').textContent = `절기 기준: ${['대설','소한','입춘','경칩','청명','입하','망종','소서','입추','백로','한로','입동'][monthJi]} · 일간(본원): ${CHEONGAN[dayGan]}`;
+      document.getElementById('msResultMeta').textContent = `절기 기준: ${SOLAR_TERMS_APPROX[termIdx].name} · 일간(본원): ${CHEONGAN[dayGan]}`;
 
       const ohColor = {
         목: 'bg-emerald-50 text-emerald-800 border-emerald-200',
@@ -2305,7 +2113,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       const weak = Object.entries(counts).filter(([, v]) => v === 0).map(([k]) => k).join(', ') || '없음';
       document.getElementById('msOhaengSummaryText').textContent = `발달 오행: ${strong} / 부족(무재·결핍) 오행: ${weak}`;
 
-      document.getElementById('msDaewoonDir').textContent = `대운수: ${daewoonStartAge} (${forward ? '순행' : '역행'} · 만 ${startY}년 ${startMo}개월 후 시작)` + (timeNotes.length ? ' · ' + timeNotes.join(' / ') : '');
+      document.getElementById('msDaewoonDir').textContent = `대운수: ${daewoonStartAge}세 (${forward ? '순행' : '역행'})`;
       document.getElementById('msDaewoonGrid').innerHTML = daewoons.map(dw => `
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 text-center">
           <p class="text-[11px] font-bold text-indigo-900">${dw.age}세~</p>
@@ -2314,37 +2122,12 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
         </div>
       `).join('');
 
-      // [2026-11-30 추가] 세운(10년)·월운(12개월) 간지와 절입일: AI가 추측하지 않도록 계산값 제공
-      const nowD = new Date(); const thisY = nowD.getFullYear();
-      const seunList = []; for (let yy = thisY; yy < thisY + 10; yy++) seunList.push(yy + '년 ' + Solar.fromYmd(yy, 6, 15).getLunar().getYearInGanZhiByLiChun());
-      const wolunList = []; for (let k = 0; k < 12; k++) { const dt = new Date(nowD.getFullYear(), nowD.getMonth() + k, 15); const lu = Solar.fromYmd(dt.getFullYear(), dt.getMonth() + 1, 15).getLunar(); const jie = lu.getPrevJie().getSolar(); wolunList.push(lu.getMonthInGanZhiExact() + '월(' + jie.getMonth() + '/' + jie.getDay() + '~)'); }
-      const flowText = '오늘 날짜: ' + nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0') + '\n세운(해마다 간지, 입춘 기준): ' + seunList.join(' / ') + '\n월운(앞으로 12개월, 절입일 기준·날짜는 대략): ' + wolunList.join(' / ');
-      // 시 경계(15분 이내) 경고 + 검사기용 계산값 저장
-      let boundaryWarn = '', altHours = [];
-      if (!unknownTime) {
-        let gap = 999; for (let b = -60; b <= 25 * 60; b += 120) gap = Math.min(gap, Math.abs(totalMin - b));
-        if (gap <= 15) {
-          const shift = mins => { let t = totalMin + mins, ds = 0; if (t < 0) { t += 1440; ds = -1; } if (t >= 1440) { t -= 1440; ds = 1; } const b2 = new Date(Date.UTC(y, m - 1, d + ds)); return Solar.fromYmdHms(b2.getUTCFullYear(), b2.getUTCMonth() + 1, b2.getUTCDate(), Math.floor(t / 60), t % 60, 0).getLunar().getEightChar().getTime(); };
-          altHours = [...new Set([shift(-20), shift(20)])];
-          boundaryWarn = '시주 경계 ' + gap + '분 이내: ' + altHours.join(' / ') + ' 두 가능성을 함께 언급하고, 결론이 시주에 좌우되지 않게 쓰세요.';
-          timeNotes.push('시주 경계 ' + gap + '분 이내(' + altHours.map(toKoGz).join('/') + ')');
-        }
-      }
-      const pillarsHan = [ec.getYear(), ec.getMonth(), ec.getDay(), unknownTime ? null : ec.getTime()];
-      const seunGz = seunList.map(s => s.split(' ')[1]), wolunGz = wolunList.map(s => s.slice(0, 2));
-      const monthStarts = []; { const lu0 = Solar.fromYmd(nowD.getFullYear(), nowD.getMonth() + 1, 15).getLunar(); for (let k = 0; k < 13; k++) { const dt = new Date(nowD.getFullYear(), nowD.getMonth() + k, 15); const j = Solar.fromYmd(dt.getFullYear(), dt.getMonth() + 1, 15).getLunar().getPrevJie().getSolar(); monthStarts.push(j.getMonth() + '/' + j.getDay()); } }
-      window.lastChartFacts = { pillars: pillarsHan, strength: sajuStrength(pillarsHan), boundaryWarn, reverse: !!window.__msReverseMode, monthStarts: [...new Set(monthStarts)],
-        allow: [...new Set(pillarsHan.filter(Boolean).concat(altHours, daewoons.map(dw => HAN_GAN[CHEONGAN.indexOf(dw.gan)] + HAN_JI[JIJI.indexOf(dw.ji)]), seunGz, wolunGz))] };
-      const stInfo = window.lastChartFacts.strength;
-      { const meta = document.getElementById('msResultMeta'); meta.textContent += ' · 강약 참고: ' + stInfo.band + (boundaryWarn ? ' · ⚠️ ' + boundaryWarn : '') + (window.__msReverseMode ? ' · 📷 사진 명식 역산(날짜 비공개)' : ''); }
-      const extraText = '신강/신약 참고: ' + stInfo.band + ' (돕는 기운 ' + stInfo.pct + '%, ' + (stInfo.deukryeong ? '득령' : '실령') + ')' + (stInfo.band === '경계' ? ' → 단정 금지, "보는 기준에 따라 갈려요"로 표현' : '') + (boundaryWarn ? '\n' + boundaryWarn : '') + (window.__msReverseMode ? '\n사진 명식 역산: 역산된 생년월일은 답변 본문에 쓰지 말 것' : '');
       lastComputedManseryeokText = [
         `[만세력 원국 데이터] ${name} (${msGender}성)`,
         lunarBadgeText ? lunarBadgeText : `양력 ${sY}.${String(sM).padStart(2, '0')}.${String(sD).padStart(2, '0')} ${unknownTime ? '(시간모름)' : timeVal}`,
         `사주팔자: ${pillars.map(p => p.gan < 0 ? `${p.label}(모름)` : `${p.label}[${CHEONGAN[p.gan]}${JIJI[p.ji]}]`).join(' / ')}`,
         `일간(본원): ${CHEONGAN[dayGan]}(${GAN_OHAENG[dayGan]}) · 오행분포: 목${counts.목} 화${counts.화} 토${counts.토} 금${counts.금} 수${counts.수}`,
         `10년 대운(${forward ? '순행' : '역행'}): ${daewoons.map(dw => `${dw.age}세(${dw.gan}${dw.ji})`).join(' → ')}`
-        , flowText, extraText
       ].join('\n');
 
       const resBox = document.getElementById('manseryeokResultBox');
@@ -2536,7 +2319,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         ctx.fillStyle = '#fde68a';
         ctx.font = `700 27px ${fontStack}`;
-        ctx.fillText('30초 사주 · 비대면 사주 풀이', 138, 93);
+        ctx.fillText('30초 사주 노트 · 비대면 정밀 상담', 138, 93);
 
         ctx.fillStyle = 'rgba(255,255,255,0.55)';
         ctx.font = `800 26px ${fontStack}`;
@@ -2554,7 +2337,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         ctx.fillStyle = 'rgba(255,255,255,0.86)';
         ctx.font = `500 34px ${fontStack}`;
-        ctx.fillText('어려운 한자 용어는 쉽게 풀고,', 76, 550);
+        ctx.fillText('어려운 한자 용어는 100% 빼고,', 76, 550);
         ctx.fillText('내 삶에 필요한 움직일 타이밍만 짚어드립니다.', 76, 602);
 
         drawCnRoundRect(ctx, 76, 745, 928, 250, 32);
@@ -2573,11 +2356,11 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         ctx.fillStyle = '#fde68a';
         ctx.font = `800 30px ${fontStack}`;
-        ctx.fillText('쉬운 말 풀이 · 계산 기준 공개', 286, 800);
+        ctx.fillText('어려운 한자 0% · 쉬운 비유 풀이', 286, 800);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = `900 36px ${fontStack}`;
-        ctx.fillText('2027 PDF 리포트 + 이름 넣은 좋은 날 달력', 118, 882);
+        ctx.fillText('내 인생 흐름 PDF 북 + 맞춤 심층 해설 이메일', 118, 882);
 
       } else if (cardIndex === 2) {
         ctx.fillStyle = '#fbbf24';
@@ -2645,10 +2428,10 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
         ctx.fillText('3', 138, 760);
 
         ctx.fillStyle = '#fbbf24';
-        ctx.fillText('[30초 사주]', 214, 744);
+        ctx.fillText('[30초 사주 노트]', 214, 744);
         ctx.fillStyle = '#ffffff';
-        ctx.fillText('PDF 리포트 +', 420, 744);
-        ctx.fillText('이름 달력까지 채팅으로 전달', 214, 804);
+        ctx.fillText('PDF 북 +', 515, 744);
+        ctx.fillText('별도 심층 해설 이메일 발송', 214, 804);
 
         ctx.strokeStyle = 'rgba(255,255,255,0.16)';
         ctx.beginPath();
@@ -2658,7 +2441,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         ctx.fillStyle = 'rgba(255,255,255,0.8)';
         ctx.font = `600 26px ${fontStack}`;
-        ctx.fillText('비대면 채팅 진행 · PDF로 소장', 76, 962);
+        ctx.fillText('100% 비대면 채팅 · 평생 소장 PDF 제공', 76, 962);
         ctx.fillStyle = '#fbbf24';
         ctx.font = `900 28px ${fontStack}`;
         ctx.textAlign = 'right';
@@ -2689,7 +2472,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         ctx.fillStyle = '#ffffff';
         ctx.font = `900 40px ${fontStack}`;
-        ctx.fillText('2027 PDF 리포트', 108, 252);
+        ctx.fillText('스탠다드 종합형', 108, 252);
 
         drawCnRoundRect(ctx, 815, 250, 156, 48, 24);
         ctx.fillStyle = '#fbbf24';
@@ -2700,14 +2483,14 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         ctx.fillStyle = 'rgba(255,255,255,0.82)';
         ctx.font = `700 27px ${fontStack}`;
-        ctx.fillText('정가 30,000원 · 첫 10분 특가', 108, 314);
+        ctx.fillText('정상가 29,000원 − 단골 쿠폰 10,000원', 108, 314);
 
         ctx.fillStyle = '#fde68a';
         ctx.font = `800 32px ${fontStack}`;
         ctx.fillText('최종 할인가', 108, 384);
         ctx.fillStyle = '#fbbf24';
         ctx.font = `900 66px ${fontStack}`;
-        ctx.fillText('19,800원', 295, 360);
+        ctx.fillText('19,000원', 295, 360);
 
         ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
         ctx.lineWidth = 2;
@@ -2718,12 +2501,12 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         ctx.fillStyle = '#fef3c7';
         ctx.font = `700 25px ${fontStack}`;
-        ctx.fillText('(PDF 50~60쪽 + 이름 넣은 2027 달력 · 48시간 안 전달)', 108, 466);
+        ctx.fillText('(종합 PDF 북 + 12개월 월별 행동 캘린더 + 별도 심층 이메일)', 108, 466);
 
         const items = [
-          { title: '처음이라면 · 입문', desc: '원국표 + 궁금한 질문 1개 쉬운 풀이', price: '5,000원' },
-          { title: '2027 신년운세 글', desc: '운세 6분야 + 좋은 달·살필 달 + 질문 1개', price: '10,000원' },
-          { title: '타로 · 질문 하나', desc: '지금 고민 하나를 카드 3장으로 깊게', price: '5,000원' }
+          { title: '라이트 핵심형', desc: '맨 앞 3쪽 요약 + 핵심 고민 1가지 해법', price: '9,900원' },
+          { title: '프리미엄 마스터 북', desc: '향후 5년 시간의 지도 + 대운·개운 처방', price: '29,000원' },
+          { title: '2인 궁합 · 자녀 종합', desc: '연인·부부 케미 처방 / 우리 아이 기질·진로', price: '29,000원' }
         ];
         items.forEach((it, idx) => {
           const y = 550 + idx * 155;
@@ -2758,9 +2541,9 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         ctx.fillStyle = '#ffffff';
         ctx.font = `900 58px ${fontStack}`;
-        ctx.fillText('계산은 검증하고,', 76, 120);
+        ctx.fillText('공장형 자동 풀이가', 76, 120);
         ctx.fillStyle = '#fbbf24';
-        ctx.fillText('발송 전 검토', 545, 120);
+        ctx.fillText('아닙니다', 580, 120);
 
         drawCnRoundRect(ctx, 68, 225, 385, 675, 28);
         const bookGrad = ctx.createLinearGradient(68, 225, 453, 900);
@@ -2783,7 +2566,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
         ctx.fillStyle = '#ffffff';
         ctx.font = `900 44px ${fontStack}`;
         ctx.fillText('30초', 102, 340);
-        ctx.fillText('사주', 102, 398);
+        ctx.fillText('사주 노트', 102, 398);
 
         ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
         ctx.lineWidth = 2;
@@ -2797,13 +2580,13 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
         ctx.fillStyle = '#fef3c7';
         ctx.font = `700 24px ${fontStack}`;
         ctx.fillText('《나를 이해하고', 102, 525);
-        ctx.fillText('2027년을 준비하는', 102, 568);
-        ctx.fillText('신년 사주', 102, 611);
-        ctx.fillText('리포트》', 102, 654);
+        ctx.fillText('가장 현명한 선택을', 102, 568);
+        ctx.fillText('준비하는 인생 정밀', 102, 611);
+        ctx.fillText('감정서》', 102, 654);
 
         ctx.fillStyle = 'rgba(255,255,255,0.78)';
         ctx.font = `700 21px ${fontStack}`;
-        ctx.fillText('PDF 50~60쪽', 102, 815);
+        ctx.fillText('소장용 PDF 북', 102, 815);
 
         drawCnRoundRect(ctx, 345, 808, 74, 38, 8);
         ctx.fillStyle = '#fbbf24';
@@ -2821,11 +2604,11 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 
         ctx.fillStyle = '#1e1b4b';
         ctx.font = `900 24px ${fontStack}`;
-        ctx.fillText('📅 이름 넣은 좋은 날 달력', 514, 260);
+        ctx.fillText('📱 별도 심층 해설 이메일', 514, 260);
 
         const rows = [
-          { t: '1. 운세 6분야 풀이', d: '총운·재물·직업·연애·건강·대인관계', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
-          { t: '2. 내 상황에 맞춘 2027', d: '직업·상황과 궁금한 질문 3개에 답변', bg: '#fffbeb', bd: '#fde68a', tc: '#78350f' },
+          { t: '1. 맞춤 심층 해설', d: '타고난 기질과 현재 상황 정밀 해석', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
+          { t: '2. 사주·주역·타로 교차 검증', d: '망설이는 선택의 명쾌한 결론', bg: '#fffbeb', bd: '#fde68a', tc: '#78350f' },
           { t: '3. 월별 행동 캘린더', d: '움직일 달과 쉬어갈 달 콕 집어 안내', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
           { t: '4. 2027년 새해 흐름', d: '다가오는 한 해 미리 준비할 핵심 포인트', bg: '#eef2ff', bd: '#c7d2fe', tc: '#1e1b4b' }
         ];
@@ -2919,7 +2702,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     // ==================== 전체 데이터 백업 ====================
     function exportAllBackup() {
       const backup = {
-        brand: '30초 사주 상담 작업실',
+        brand: '30초 사주 노트 (30s Saju Note)',
         exportedAt: new Date().toISOString(),
         nickname: getCounselorName(),
         trustPitch: getTrustPitch(),
