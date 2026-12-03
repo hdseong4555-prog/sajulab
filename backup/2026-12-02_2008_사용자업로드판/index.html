@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30초 사주 노트 (30s Saju Note)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tab-active { background-color: #1e1b4b; color: #ffffff; font-weight: 700; box-shadow: 0 4px 12px rgba(30, 27, 75, 0.25); }
+    .tab-inactive { background-color: #ffffff; color: #475569; border: 1px solid #e2e8f0; }
+    .tab-inactive:hover { background-color: #f1f5f9; color: #0f172a; }
+    .gold-gradient { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="gold-gradient text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-xl">🔮</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">30초 사주 노트 <span class="text-amber-300 font-semibold text-sm">30s Saju Note</span></h1>
+            <span class="hidden sm:inline-block text-[11px] bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full font-medium">사주 · 타로 · 꿈해몽 올인원</span>
+          </div>
+          <p class="text-xs text-indigo-200 mt-0.5">자연 물상 비유 · 지식iN 정책 안전형 · 타로 &amp; 꿈 해몽 통합 상담 OS</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="apiStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30 font-medium">API 키 미설정</span>
+        <button onclick="openApiModal()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition flex items-center gap-1.5">
+          <span>⚙️ 프로필 · API 설정</span>
+        </button>
+        <button onclick="exportAllBackup()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold transition shadow-sm">
+          💾 전체 백업
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 네비게이션 탭 -->
+  <nav class="max-w-7xl w-full mx-auto px-4 pt-4 pb-2">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      <button id="tab-freeai" onclick="switchTab('freeai')" class="tab-active py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>✨ AI 답변기 (사주·타로·꿈)</span>
+      </button>
+      <button id="tab-paidai" onclick="switchTab('paidai')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>📜 유료 정밀 감정서 (PDF)</span>
+      </button>
+      <button id="tab-manseryeok" onclick="switchTab('manseryeok')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>🧭 정밀 만세력</span>
+      </button>
+      <button id="tab-cardnews" onclick="switchTab('cardnews')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>🎨 카드뉴스 제작기</span>
+      </button>
+      <button id="tab-journal" onclick="switchTab('journal')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>📋 상담·매출 일지</span>
+      </button>
+      <button id="tab-competitor" onclick="switchTab('competitor')" class="tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+        <span>🏆 인기 TOP 5 벤치마킹</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-4 flex-1">
+
+    <!-- ==================== 1. AI 답변기 (사주 · 타로 · 꿈 해몽 통합) ==================== -->
+    <section id="section-freeai" class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 좌측 입력 영역 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">✨ 유입용 AI 맞춤 답변기</h2>
+              <p class="text-xs text-slate-500 mt-0.5">지식iN 정책 안전형 · 매번 다른 첫 문장 · 유료 유도 제외</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="undoFreeText()" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+                ↩️ 복구
+              </button>
+              <button onclick="resetAllFreeAi()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                🔄 전체 초기화
+              </button>
+            </div>
+          </div>
+
+          <!-- 채널 선택 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">1. 답변 채널 선택</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnChannelKin" onclick="setFreeChannelMode('kin')" class="py-2 px-3 rounded-xl bg-indigo-900 text-white text-xs font-bold border border-indigo-900 transition">
+                🟢 네이버 지식iN (정책 안전형)
+              </button>
+              <button id="btnChannelDaangn" onclick="setFreeChannelMode('daangn')" class="py-2 px-3 rounded-xl bg-slate-50 text-slate-600 text-xs font-semibold border border-slate-200 hover:bg-slate-100 transition">
+                🥕 당근 동네생활 (이웃 댓글형)
+              </button>
+            </div>
+          </div>
+
+          <!-- 지식iN 정책 안전 옵션 (무료 사주표 가벼운 안내 선택) -->
+          <div id="kinSafetyOptionBox" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 space-y-1">
+            <label class="flex items-start gap-2 text-xs font-bold text-emerald-950 cursor-pointer">
+              <input id="optFreeChartHint" type="checkbox" class="w-4 h-4 mt-0.5 accent-emerald-700 rounded shrink-0" />
+              <span>
+                본문 끝에 <strong class="underline decoration-emerald-400">"프로필의 무료 사주표"</strong> 가벼운 안내 넣기
+                <span class="block text-[11px] font-medium text-emerald-700 mt-0.5">※ 반복 패턴 방지를 위해 3~4번 중 1번만 체크하세요 (유료·1:1 유도는 항상 제외)</span>
+              </span>
+            </label>
+          </div>
+
+          <!-- 상담 분야 선택 (자동/사주/타로/꿈해몽) -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">2. 풀이 분야 선택 (자동 판별 지원)</label>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button id="btnTopicAuto" onclick="setFreeTopicMode('auto')" class="py-2 px-2 rounded-xl bg-amber-500 text-white text-xs font-bold transition">
+                ✨ 자동감지
+              </button>
+              <button id="btnTopicSaju" onclick="setFreeTopicMode('saju')" class="py-2 px-2 rounded-xl bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold transition">
+                🔮 사주풀이
+              </button>
+              <button id="btnTopicTarot" onclick="setFreeTopicMode('tarot')" class="py-2 px-2 rounded-xl bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold transition">
+                🃏 타로카드
+              </button>
+              <button id="btnTopicDream" onclick="setFreeTopicMode('dream')" class="py-2 px-2 rounded-xl bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold transition">
+                🌙 꿈 해몽
+              </button>
+            </div>
+          </div>
+
+          <!-- 질문 내용 입력 -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-bold text-slate-700">3. 질문자 사연 · 생년월일시 · 타로/꿈 내용</label>
+              <div class="flex items-center gap-1.5">
+                <button onclick="pasteToInput('freeQuestionInput')" class="px-2 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">
+                  📥 붙여넣기
+                </button>
+                <button onclick="clearSingleText('freeQuestionInput')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
+                  🧹 글 비우기
+                </button>
+              </div>
+            </div>
+            <textarea id="freeQuestionInput" rows="6" oninput="saveDraftState()" onpaste="handlePasteImage(event, 'free')" placeholder="예시1) 1995년 음력 8월 14일 여자입니다. 연말인데 남자친구랑 결혼 이야기가 안 나와서 고민이에요.&#10;예시2) 타로로 상대방 속마음 봤는데 연인, 완드 8번, 은둔자 나왔어요.&#10;예시3) 어젯밤 맑은 강물에서 큰 황금 잉어 두 마리를 잡는 꿈을 꿨어요.&#10;(※ 캡처한 사진은 화면 어디서든 Ctrl+V로 바로 붙여넣을 수 있습니다)" class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none leading-relaxed"></textarea>
+          </div>
+
+          <!-- 캡처 이미지 첨부 -->
+          <div class="bg-amber-50/70 border border-dashed border-amber-300 rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-xs font-bold text-amber-900">🖼️ 만세력·타로 캡처 첨부 (Ctrl+V 가능, 최대 5장)</span>
+              <div class="flex items-center gap-1.5">
+                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
+                  + 사진 선택
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event, 'free')" />
+                </label>
+                <button onclick="clearImages('free')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                  🗑️ 사진 비우기
+                </button>
+              </div>
+            </div>
+            <div id="freeImagePreview" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <button id="btnGenerateFree" onclick="generateFreeSajuAnswer()" class="w-full py-3.5 rounded-xl gold-gradient hover:opacity-95 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>✨ 질문 맞춤 풀이 생성하기 (지식iN 안전형)</span>
+          </button>
+        </div>
+
+        <!-- 우측 결과 영역 -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">📝 생성된 답변 (터치하여 직접 수정 가능)</h3>
+              <p class="text-xs text-slate-500">별표(**) 없는 순수 텍스트 · 매번 질문에 맞춘 다른 첫 문장 · 유료 상담 유도 자동 차단</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustFontSize('freeOutputBox', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">가-</button>
+              <button onclick="adjustFontSize('freeOutputBox', 1)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">가+</button>
+              <button onclick="clearSingleText('freeOutputBox')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-bold">비우기</button>
+              <button onclick="copyText('freeOutputBox')" class="px-3.5 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm transition">
+                📋 전체 복사
+              </button>
+            </div>
+          </div>
+
+          <textarea id="freeOutputBox" rows="17" style="font-size: 15px;" placeholder="왼쪽에 질문자 사연이나 타로·꿈 내용을 입력하고 생성 버튼을 누르면, 날씨·연말 상투어 없이 질문 내용에 꼭 맞춘 첫 문장과 쉬운 비유 풀이가 완성됩니다. (유료 상담 유도는 엑스퍼트 자동 카드에 맡기고 본문에는 넣지 않습니다.)" class="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 유료 정밀 감정서 (PDF 북 + 메일 자동 초안) ==================== -->
+    <section id="section-paidai" class="hidden space-y-4">
+      <!-- 상단 상품 선택 & 안내 멘트 바 -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow no-print space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">📜 유료 정밀 감정서 스튜디오 (3단계 상품 체계)</h2>
+            <p class="text-xs text-slate-500">사주 원국 + 주역 크로스 검증 + 타로/꿈 심층 해석 + PDF 북 자동 파일명 &amp; 메일 초안 생성</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyPriceMenuScript()" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+              💰 3단계 가격표 안내 멘트 복사
+            </button>
+            <button onclick="copyWelcomeScript()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">
+              📩 결제 후 정보 요청 멘트 복사
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="tier-9900" onclick="selectPaidTier('9900')" class="p-3 rounded-xl border-2 border-slate-200 text-left hover:border-indigo-400 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700">라이트 핵심형</span>
+              <span class="text-sm font-black text-indigo-900">9,900원</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">맨 앞 3쪽 요약 + 향후 10년 연표 + 핵심 질문 1가지 명쾌 해법</p>
+          </button>
+          <button id="tier-19000" onclick="selectPaidTier('19000')" class="p-3 rounded-xl border-2 border-indigo-900 bg-indigo-50/60 text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-indigo-900">스탠다드 종합형 ★BEST</span>
+              <span class="text-sm font-black text-indigo-900">19,000원</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1">라이트 전체 + 기질·재물·인연 심층 + 향후 12개월 월별 행동 캘린더</p>
+          </button>
+          <button id="tier-29000" onclick="selectPaidTier('29000')" class="p-3 rounded-xl border-2 border-slate-200 text-left hover:border-indigo-400 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-800">프리미엄 마스터 북</span>
+              <span class="text-sm font-black text-amber-800">29,000원</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">스탠다드 전체 + 5년 시간의 지도 + 인생 대운 전성기 &amp; 맞춤 개운 처방</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 좌측 입력 폼 -->
+        <div id="paidInputCol" class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-3.5 no-print">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-sm font-extrabold text-slate-900">내담자 정보 &amp; 상담 옵션</h3>
+            <div class="flex items-center gap-1.5">
+              <button onclick="undoPaidText()" class="px-2 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">↩️ 복구</button>
+              <button onclick="resetAllPaidForm()" class="px-2 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">🔄 입력 초기화</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">내담자 이름 / 닉네임</label>
+              <input id="paidClientName" type="text" oninput="saveDraftState(); updateEmailDraftPreview();" placeholder="예: 김지현" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">고객 이메일 (PDF 발송용)</label>
+              <input id="paidClientEmail" type="email" oninput="saveDraftState(); updateEmailDraftPreview();" placeholder="example@naver.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">성별 · 양/음력</label>
+              <input id="paidClientGender" type="text" oninput="saveDraftState()" placeholder="예: 여성 / 음력(평달)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">생년월일시</label>
+              <input id="paidBirthInfo" type="text" oninput="saveDraftState()" placeholder="예: 1994.08.14 14:30" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <!-- 시그니처 무기 체크박스 -->
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 space-y-2">
+            <label class="flex items-center gap-2 text-xs font-bold text-indigo-950 cursor-pointer">
+              <input id="optIching" type="checkbox" checked class="w-4 h-4 accent-indigo-900 rounded" />
+              <span>☯️ 사주 원국 + 주역 64괘 크로스 검증 포함</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold text-indigo-950 cursor-pointer">
+              <input id="optTarotDream" type="checkbox" class="w-4 h-4 accent-indigo-900 rounded" />
+              <span>🃏🌙 타로카드 / 꿈 해몽 심층 해석 섹션 함께 포함</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold text-indigo-950 cursor-pointer">
+              <input id="optPartner" type="checkbox" onchange="togglePartnerBox()" class="w-4 h-4 accent-indigo-900 rounded" />
+              <span>💞 상대방(연인·배우자·동료) 궁합·케미 처방전 추가</span>
+            </label>
+            <div id="partnerInputBox" class="hidden pt-1">
+              <input id="paidPartnerInfo" type="text" oninput="saveDraftState()" placeholder="상대방 성별 / 생년월일시 (예: 남성 양력 1992.03.10 09:00)" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs outline-none" />
+            </div>
+          </div>
+
+          <!-- 만세력 원국 데이터 -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">🧭 만세력 원국 &amp; 대운 데이터</label>
+              <button onclick="clearSingleText('paidManseryeokData')" class="text-[11px] font-bold text-slate-500 hover:text-rose-600">🧹 비우기</button>
+            </div>
+            <textarea id="paidManseryeokData" rows="3" oninput="saveDraftState()" placeholder="정밀 만세력 탭에서 자동 전송되거나 직접 붙여넣으세요." class="w-full rounded-xl border border-slate-300 p-2.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <!-- 캡처 첨부 -->
+          <div class="bg-amber-50/70 border border-dashed border-amber-300 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-900">🖼️ 원국·타로 캡처 첨부 (Ctrl+V 가능, 최대 5장)</span>
+              <div class="flex items-center gap-1.5">
+                <label class="cursor-pointer px-2 py-1 rounded bg-amber-500 text-white text-[11px] font-bold">
+                  + 추가
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event, 'paid')" />
+                </label>
+                <button onclick="clearImages('paid')" class="px-2 py-1 rounded bg-white text-rose-600 border border-rose-200 text-[11px] font-bold">비우기</button>
+              </div>
+            </div>
+            <div id="paidImagePreview" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- 핵심 질문 -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">내담자 핵심 고민 &amp; 질문 (타로·꿈 내용 포함 가능)</label>
+              <div class="flex items-center gap-1.5">
+                <button onclick="pasteToInput('paidQuestions')" class="text-[11px] font-bold text-indigo-700">📥 붙여넣기</button>
+                <button onclick="clearSingleText('paidQuestions')" class="text-[11px] font-bold text-slate-500 hover:text-rose-600">🧹 비우기</button>
+              </div>
+            </div>
+            <textarea id="paidQuestions" rows="4" oninput="saveDraftState()" onpaste="handlePasteImage(event, 'paid')" placeholder="내담자의 상세 질문, 연말 고민, 혹은 함께 봐드릴 타로/꿈 내용을 적어주세요." class="w-full rounded-xl border border-slate-300 p-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <button id="btnGeneratePaid" onclick="generatePaidReport()" class="w-full py-3.5 rounded-xl gold-gradient hover:opacity-95 text-white font-extrabold text-sm shadow-md transition">
+            📜 선택한 등급으로 정밀 감정서 집필하기
+          </button>
+        </div>
+
+        <!-- 우측 감정서 출력 & PDF 북 & 이메일 발송 도우미 -->
+        <div id="paidOutputCol" class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow flex flex-col space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 no-print">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">📖 완성된 정밀 감정서 원고</h3>
+              <p class="text-xs text-slate-500">PDF 저장 시 파일명이 <strong class="text-indigo-800">[고객명_30초사주_날짜.pdf]</strong>로 자동 설정됩니다</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="adjustFontSize('paidOutputText', -1)" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">가-</button>
+              <button onclick="adjustFontSize('paidOutputText', 1)" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">가+</button>
+              <button onclick="clearSingleText('paidOutputText')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">비우기</button>
+              <button onclick="copyText('paidOutputText')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">📋 본문 복사</button>
+              <button onclick="openPaidPdfPreviewModal()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm">
+                📖 PDF 북 미리보기 · 저장
+              </button>
+            </div>
+          </div>
+
+          <textarea id="paidOutputText" rows="16" style="font-size: 14.5px;" placeholder="내담자 정보와 질문을 입력한 뒤 '정밀 감정서 집필하기'를 누르면 한자어 없는 자연 물상 비유와 따뜻한 위로가 담긴 고품격 감정서가 작성됩니다." class="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+
+          <!-- 이메일 발송 초안 박스 -->
+          <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 space-y-2.5 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-indigo-950">📧 고객 발송용 이메일 제목 · 본문 초안</span>
+                <span id="pdfFileNamePreview" class="text-[11px] bg-white px-2 py-0.5 rounded border border-indigo-200 text-indigo-800 font-semibold">파일명: 고객님.pdf</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="copyEmailDraft()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 text-xs font-bold">
+                  📋 메일 내용 복사
+                </button>
+                <button onclick="openMailClientWithDraft()" class="px-3 py-1 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm">
+                  ✉️ 메일 앱 바로 열기
+                </button>
+              </div>
+            </div>
+            <input id="emailSubjectDraft" type="text" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 outline-none" />
+            <textarea id="emailBodyDraft" rows="4" class="w-full rounded-lg border border-indigo-200 bg-white p-2.5 text-xs text-slate-700 leading-relaxed outline-none"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 정밀 만세력 원국 & 대운 계산기 ==================== -->
+    <section id="section-manseryeok" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">🧭 정밀 만세력 원국 &amp; 대운 계산기</h2>
+            <p class="text-xs text-slate-500">양력 · 음력(평달/윤달) 자동 변환 · 24절기 절입시각 · 한국 표준시(-30분) 보정</p>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-100 cursor-pointer">
+            <input id="msKoreaTimeFix" type="checkbox" checked class="w-4 h-4 accent-indigo-900" />
+            <span>한국 표준시(-30분) 보정 적용</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">내담자 성함</label>
+            <input id="msName" type="text" placeholder="예: 김지현" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">성별</label>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button id="msGenderF" onclick="setMsGender('여')" class="py-1.5 rounded-lg bg-white text-indigo-900 font-bold text-xs shadow-sm">여성</button>
+              <button id="msGenderM" onclick="setMsGender('남')" class="py-1.5 rounded-lg text-slate-600 font-semibold text-xs">남성</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">양력 / 음력 구분</label>
+            <select id="msCalendarType" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="solar">양력</option>
+              <option value="lunar">음력 (평달)</option>
+              <option value="lunar_leap">음력 (윤달)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">생년월일</label>
+            <input id="msBirthDate" type="date" value="1994-08-14" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">태어난 시간</label>
+              <label class="flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer">
+                <input id="msUnknownTime" type="checkbox" onchange="toggleMsTimeInput()" class="accent-indigo-900" />
+                <span>시간 모름</span>
+              </label>
+            </div>
+            <input id="msBirthTime" type="time" value="14:30" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="calculateManseryeok()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl gold-gradient hover:opacity-95 text-white text-sm font-extrabold shadow-md transition">
+            🔮 만세력 원국 산출하기
+          </button>
+        </div>
+      </div>
+
+      <!-- 만세력 산출 결과 -->
+      <div id="manseryeokResultBox" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 id="msResultTitle" class="text-lg font-extrabold text-slate-900"></h3>
+              <span id="msResultSubBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 font-semibold"></span>
+              <span id="msLunarInfoBadge" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold"></span>
+            </div>
+            <p id="msResultMeta" class="text-xs text-slate-500 mt-1"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyManseryeokSummary()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+              📋 명식 텍스트 복사
+            </button>
+            <button onclick="sendManseryeokToPaidReport()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm transition">
+              📑 이 만세력으로 유료 정밀 감정서 바로 작성 →
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- 사주 팔자 원국표 -->
+          <div class="lg:col-span-7 overflow-x-auto">
+            <table class="w-full text-center border-collapse rounded-xl overflow-hidden border border-slate-200 text-xs">
+              <thead>
+                <tr class="bg-slate-900 text-white">
+                  <th class="py-2 px-2">구분</th>
+                  <th class="py-2 px-2">시주 (말년/자식)</th>
+                  <th class="py-2 px-2 bg-indigo-900">일주 (나/배우자)</th>
+                  <th class="py-2 px-2">월주 (청년/사회)</th>
+                  <th class="py-2 px-2">년주 (초년/조상)</th>
+                </tr>
+              </thead>
+              <tbody id="msPillarTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <!-- 오행 분포 막대 -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">☯️ 오행 분포 및 일간 요약</span>
+              <span id="msDayMasterTag" class="text-xs px-2 py-0.5 rounded bg-white border border-slate-200 font-bold text-indigo-900"></span>
+            </div>
+            <div id="msOhaengBars" class="space-y-2"></div>
+            <p id="msOhaengSummaryText" class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200"></p>
+          </div>
+        </div>
+
+        <!-- 10년 대운 흐름표 -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-extrabold text-slate-800">🌊 10년 대운(大運) 흐름표</h4>
+            <span id="msDaewoonDir" class="text-xs text-slate-500 font-semibold"></span>
+          </div>
+          <div id="msDaewoonGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 상담 · 매출 일지 ==================== -->
+    <section id="section-journal" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">📋 상담 · 광고 수익화 일지</h2>
+            <p class="text-xs text-slate-500">숫자 칸을 클릭하면 바로 수정됩니다 · 브라우저에 자동 저장</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setPeriodFilter('thisMonth')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-900 text-xs font-bold">이번 달</button>
+            <button onclick="setPeriodFilter('lastMonth')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">지난 달</button>
+            <button onclick="setPeriodFilter('7days')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">최근 7일</button>
+            <button onclick="setPeriodFilter('all')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">전체</button>
+            <button onclick="downloadJournalCSV()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">📥 엑셀(CSV)</button>
+          </div>
+        </div>
+
+        <!-- KPI 요약 카드 -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <p class="text-[11px] text-slate-500 font-semibold">총 주문건수</p>
+            <p id="kpiOrders" class="text-lg font-black text-slate-900 mt-0.5">0건</p>
+          </div>
+          <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100">
+            <p class="text-[11px] text-indigo-700 font-semibold">총 매출액</p>
+            <p id="kpiRevenue" class="text-lg font-black text-indigo-950 mt-0.5">0원</p>
+          </div>
+          <div class="bg-rose-50 p-3 rounded-xl border border-rose-100">
+            <p class="text-[11px] text-rose-700 font-semibold">총 광고비</p>
+            <p id="kpiAdSpend" class="text-lg font-black text-rose-900 mt-0.5">0원</p>
+          </div>
+          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100">
+            <p class="text-[11px] text-emerald-700 font-semibold">순수익</p>
+            <p id="kpiNetProfit" class="text-lg font-black text-emerald-900 mt-0.5">0원</p>
+          </div>
+          <div class="bg-amber-50 p-3 rounded-xl border border-amber-100 col-span-2 sm:col-span-1">
+            <p class="text-[11px] text-amber-800 font-semibold">광고 수익률(ROAS)</p>
+            <p id="kpiRoas" class="text-lg font-black text-amber-900 mt-0.5">0%</p>
+          </div>
+        </div>
+
+        <!-- 행 추가 폼 -->
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <input id="jDate" type="date" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+          <input id="jChannel" type="text" placeholder="채널 (지식iN/당근/엑스퍼트)" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+          <input id="jOrders" type="number" placeholder="주문건수" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+          <input id="jRevenue" type="number" placeholder="매출액(원)" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+          <input id="jAdSpend" type="number" placeholder="광고비(원)" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+          <button onclick="addJournalRow()" class="rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold py-1.5">+ 기록 추가</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3">날짜</th>
+                <th class="py-2.5 px-3">유입 채널</th>
+                <th class="py-2.5 px-3 text-right">주문건수</th>
+                <th class="py-2.5 px-3 text-right">매출액</th>
+                <th class="py-2.5 px-3 text-right">광고비</th>
+                <th class="py-2.5 px-3 text-right">순수익</th>
+                <th class="py-2.5 px-3 text-center">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="journalTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 실시간 채널별 인기 TOP 5 벤치마킹 ==================== -->
+    <section id="section-competitor" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">🏆 채널별 실시간 인기 TOP 5 벤치마킹</h2>
+            <p class="text-xs text-slate-500">매일 클릭 한 번으로 당근 · 지식iN · 엑스퍼트 상위 5개 팀의 트렌드와 역공 전략을 조회합니다</p>
+          </div>
+          <span id="top5DateBadge" class="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold"></span>
+        </div>
+
+        <!-- 실제 채널 원클릭 바로가기 바 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-700">🔗 실제 플랫폼 인기 순위·게시물 직접 열기:</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://www.daangn.com/kr/local-profile/?category=%EC%9A%B4%EC%84%B8%2F%EC%82%AC%EC%A3%BC" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold transition flex items-center gap-1">
+              <span>🥕 당근 운세/사주 비즈프로필 ↗</span>
+            </a>
+            <a href="https://kin.naver.com/qna/list.naver?dirId=100402" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-bold transition flex items-center gap-1">
+              <span>🟢 네이버 지식iN 사주·운세 Q&amp;A ↗</span>
+            </a>
+            <a href="https://m.expert.naver.com/mobile/expert/category/home?categoryId=100000105" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-300 text-xs font-bold transition flex items-center gap-1">
+              <span>💎 네이버 엑스퍼트 운세·사주 홈 ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 채널 선택 & 즉시 조회 버튼 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="flex flex-col gap-1">
+            <button id="btnTop5Daangn" onclick="selectTop5Channel('daangn')" class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
+              <span>🥕 당근 동네생활 · 비즈프로필 TOP 5</span>
+              <span id="badgeTop5Daangn" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white">조회완료</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-1">
+            <button id="btnTop5Kin" onclick="selectTop5Channel('kin')" class="py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
+              <span>🟢 네이버 지식iN 답변가 TOP 5</span>
+              <span id="badgeTop5Kin" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white">조회완료</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-1">
+            <button id="btnTop5Expert" onclick="selectTop5Channel('expert')" class="py-3 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 text-indigo-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
+              <span>💎 네이버 엑스퍼트 운세 TOP 5</span>
+              <span id="badgeTop5Expert" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-indigo-700 text-white">조회완료</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 현재 선택된 채널 전용 헤더 & 재조회 바 -->
+        <div id="top5ActiveChannelBar" class="hidden rounded-2xl p-3.5 border flex flex-wrap items-center justify-between gap-2 transition">
+          <div class="flex items-center gap-2.5">
+            <span id="top5ChannelIcon" class="text-xl">🥕</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 id="top5ChannelTitle" class="text-sm font-black">당근 동네생활 · 비즈프로필 TOP 5 브리핑</h3>
+                <span id="top5ChannelCachedTime" class="text-[11px] px-2 py-0.5 rounded-full bg-white/80 font-bold"></span>
+              </div>
+              <p id="top5ChannelSubtitle" class="text-xs opacity-85 mt-0.5"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <a id="top5ChannelDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white hover:opacity-90 text-xs font-extrabold border shadow-2xs transition">
+              🔗 해당 채널 바로가기 ↗
+            </a>
+            <button id="btnRefreshTop5" onclick="refreshCurrentTop5Channel()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1">
+              <span>🔄 새로고침 재조회</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TOP 5 카드 브리핑 결과 영역 -->
+        <div id="top5CardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="col-span-full bg-slate-50 border border-dashed border-slate-300 rounded-xl p-8 text-center text-xs text-slate-500">
+            위 3개 채널 버튼 중 하나를 누르면 오늘 날짜 기준 상위 5개 팀의 주력 상품·가격대·후킹 전략과 '30초 사주 노트'의 역공 전략이 채널별 전용 화면으로 자동 저장됩니다.
+          </div>
+        </div>
+
+        <!-- 오늘 바로 써먹는 역공 카피 제안 박스 -->
+        <div id="top5ActionBox" class="hidden bg-indigo-950 text-white rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">⚡ 오늘의 TOP 5 역공 소식글·답변 후킹 문구 (자동 추천)</span>
+            <button onclick="copyTop5Hook()" class="px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition">
+              📋 카피 복사
+            </button>
+          </div>
+          <p id="top5HookText" class="text-xs sm:text-sm text-indigo-100 leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 1080×1080 카드뉴스 4장 세트 제작기 ==================== -->
+    <section id="section-cardnews" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">🎨 1080×1080 당근·인스타 카드뉴스 4장 세트 제작기</h2>
+            <p class="text-xs text-slate-500 mt-0.5">프로필 설정의 활동 닉네임이 자동 반영되며, 고화질 정사각형 PNG 이미지로 즉시 저장됩니다</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+              <button id="cnThemeNavy" onclick="setCardNewsTheme('navy')" class="px-3 py-1.5 rounded-lg bg-indigo-900 text-white transition">딥네이비·골드</button>
+              <button id="cnThemeWarm" onclick="setCardNewsTheme('warm')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">웜아이보리·다크</button>
+            </div>
+            <button id="btnDownloadAllCards" onclick="downloadAllCardNews()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+              <span>📥</span> 4장 전체 PNG 일괄 다운로드
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">1장 · 메인 썸네일</span>
+              <button onclick="downloadSingleCardNews(1)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">⬇️ PNG 저장</button>
+            </div>
+            <canvas id="cnPreview1" width="1080" height="1080" class="w-full aspect-square rounded-xl shadow-md bg-slate-900"></canvas>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">2장 · 진행 방식 3단계</span>
+              <button onclick="downloadSingleCardNews(2)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">⬇️ PNG 저장</button>
+            </div>
+            <canvas id="cnPreview2" width="1080" height="1080" class="w-full aspect-square rounded-xl shadow-md bg-slate-900"></canvas>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">3장 · 가격표 &amp; 단골 쿠폰</span>
+              <button onclick="downloadSingleCardNews(3)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">⬇️ PNG 저장</button>
+            </div>
+            <canvas id="cnPreview3" width="1080" height="1080" class="w-full aspect-square rounded-xl shadow-md bg-slate-900"></canvas>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">4장 · 결과물 미리보기</span>
+              <button onclick="downloadSingleCardNews(4)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">⬇️ PNG 저장</button>
+            </div>
+            <canvas id="cnPreview4" width="1080" height="1080" class="w-full aspect-square rounded-xl shadow-md bg-slate-900"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 프로필 · API 설정 모달 -->
+  <div id="apiConfigModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">⚙️ 상담가 프로필 · Gemini API 설정</h3>
+          <p class="text-xs text-slate-500 mt-0.5">입력하신 정보는 현재 브라우저에만 안전하게 저장됩니다</p>
+        </div>
+        <button onclick="closeApiModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Google AI Studio Gemini API 키</label>
+          <input id="modalApiKeyInput" type="password" placeholder="AIzaSy... 로 시작하는 API 키 입력" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-[11px] text-slate-400 mt-1">※ 기존에 등록하신 API 키가 있으면 자동으로 불러옵니다.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">활동 닉네임 / 브랜드명</label>
+          <input id="modalCounselorNameInput" type="text" placeholder="예: 30초 사주" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">브랜드 한 줄 철학 (PDF 표지 · 가격표 인사말)</label>
+          <input id="modalTrustPitchInput" type="text" placeholder="예: 당신의 시간을 읽고, 가장 현명한 선택의 타이밍을 짚어드립니다." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeApiModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">닫기</button>
+        <button onclick="saveApiSettings()" class="px-5 py-2 rounded-xl gold-gradient hover:opacity-95 text-white text-xs font-extrabold shadow-sm transition">💾 설정 저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 유료 정밀 감정서 PDF 북 전용 미리보기 & 저장 모달 -->
+  <div id="paidPdfPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex flex-col p-3 sm:p-6">
+    <div class="max-w-4xl w-full mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col h-full min-h-0 overflow-hidden">
+      <!-- 상단 액션 바 -->
+      <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold flex flex-wrap items-center gap-2">
+            <span>📖 정밀 감정서 PDF 북 미리보기</span>
+            <span id="modalPdfFileBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold"></span>
+            <span id="modalPdfCharCount" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold"></span>
+          </h3>
+          <p class="text-[11px] text-slate-300 mt-0.5">표지와 전체 본문을 아래로 스크롤하여 확인하신 뒤 PDF 저장 또는 파일 다운로드를 진행하세요</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="executeCleanPdfSave()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-sm transition">
+            🖨️ PDF 다른 이름으로 저장
+          </button>
+          <button onclick="downloadPaidBookHtmlFile()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition">
+            📥 문서 파일 즉시 다운로드
+          </button>
+          <button onclick="closePaidPdfPreviewModal()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+            ✕ 닫기
+          </button>
+        </div>
+      </div>
+
+      <!-- A4 북 스크롤 미리보기 본문 (min-h-0 적용으로 끝까지 스크롤 보장) -->
+      <div id="paidPdfScrollContainer" class="flex-1 min-h-0 overflow-y-auto bg-slate-200/80 p-4 sm:p-8 space-y-8">
+        <!-- 1페이지: 네이비·골드 프리미엄 표지 미리보기 -->
+        <div class="max-w-[760px] mx-auto rounded-2xl shadow-xl overflow-hidden border-4 border-amber-500/80 p-8 sm:p-14 flex flex-col justify-between min-h-[520px] sm:min-h-[680px]" style="background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%); color: #ffffff;">
+          <div>
+            <p class="tracking-[0.25em] text-amber-400 text-xs font-extrabold">30S SAJU NOTE · PREMIUM REPORT</p>
+            <h1 class="text-3xl sm:text-4xl font-black mt-4 leading-snug text-white">30초 사주 노트<br/>인생 정밀 감정서</h1>
+            <div class="w-16 h-1 bg-amber-400 mt-5 rounded-full"></div>
+          </div>
+
+          <div class="border-y border-amber-400/40 py-7 my-8">
+            <p class="text-sm text-amber-200 font-semibold mb-1.5">의뢰인 귀하</p>
+            <p id="previewCoverClientName" class="text-2xl sm:text-3xl font-black text-white">귀하 전용 감정서</p>
+            <p id="previewCoverClientMeta" class="text-xs sm:text-sm text-slate-300 mt-2"></p>
+          </div>
+
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p id="previewCoverCounselorNote" class="text-xs sm:text-sm text-slate-200"></p>
+              <p id="previewCoverCounselorName" class="text-base font-extrabold text-amber-400 mt-1.5"></p>
+            </div>
+            <p id="previewCoverIssueDate" class="text-xs text-slate-400"></p>
+          </div>
+        </div>
+
+        <!-- 2페이지 이후: 본문 전체 미리보기 (잘림 없이 전체 출력) -->
+        <div class="max-w-[760px] mx-auto bg-white rounded-2xl shadow-xl border border-slate-300 p-7 sm:p-14">
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-200 text-xs text-slate-400 font-semibold">
+            <span>30초 사주 노트 · 맞춤 정밀 감정 리포트</span>
+            <span id="previewBodyHeaderClient"></span>
+          </div>
+          <div id="previewBookBodyContent" class="text-slate-800 text-[15px] leading-[1.9] break-words space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 상태 알림 토스트 -->
+  <div id="statusToast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl border border-amber-400/40 no-print"></div>
+
+  <script>
+    // ==================== 전역 상태 및 프로필·API 설정 ====================
+    let freeChannelMode = 'kin';
+    let freeTopicMode = 'auto';
+    let selectedPaidTier = '19000';
+    let msGender = '여';
+    let lastComputedManseryeokText = '';
+    let undoFreeStack = '';
+    let undoPaidStack = '';
+    let journalFilter = 'thisMonth';
+    let journalRows = [];
+    const imageStore = { free: [], paid: [], comp: [] };
+
+    function showToast(msg) {
+      const el = document.getElementById('statusToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getStoredApiKey() {
+      return (
+        localStorage.getItem('saju30_api_key') ||
+        localStorage.getItem('sajulab_gemini_api_key') ||
+        localStorage.getItem('gemini_api_key') ||
+        ''
+      ).trim();
+    }
+
+    function getCounselorName() {
+      return (localStorage.getItem('saju30_counselor_name') || '30초 사주').trim();
+    }
+
+    function getTrustPitch() {
+      return (
+        localStorage.getItem('saju30_trust_pitch') ||
+        '당신의 시간을 읽고, 가장 현명한 선택의 타이밍을 짚어드립니다.'
+      ).trim();
+    }
+
+    function updateApiStatusBadge() {
+      const badge = document.getElementById('apiStatusBadge');
+      if (!badge) return;
+      const key = getStoredApiKey();
+      if (key) {
+        badge.textContent = `● ${getCounselorName()} · API 연결됨`;
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-semibold';
+      } else {
+        badge.textContent = 'API 키 미설정';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30 font-medium';
+      }
+    }
+
+    function openApiModal() {
+      const modal = document.getElementById('apiConfigModal');
+      if (!modal) return;
+      document.getElementById('modalApiKeyInput').value = getStoredApiKey();
+      document.getElementById('modalCounselorNameInput').value = getCounselorName();
+      document.getElementById('modalTrustPitchInput').value = getTrustPitch();
+      modal.classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      const modal = document.getElementById('apiConfigModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveApiSettings() {
+      const apiKey = document.getElementById('modalApiKeyInput').value.trim();
+      const name = document.getElementById('modalCounselorNameInput').value.trim() || '30초 사주';
+      const pitch = document.getElementById('modalTrustPitchInput').value.trim() || '당신의 시간을 읽고, 가장 현명한 선택의 타이밍을 짚어드립니다.';
+
+      if (apiKey) {
+        localStorage.setItem('saju30_api_key', apiKey);
+        localStorage.setItem('sajulab_gemini_api_key', apiKey);
+      } else {
+        localStorage.removeItem('saju30_api_key');
+        localStorage.removeItem('sajulab_gemini_api_key');
+      }
+      localStorage.setItem('saju30_counselor_name', name);
+      localStorage.setItem('saju30_trust_pitch', pitch);
+
+      updateApiStatusBadge();
+      updateEmailDraftPreview();
+      if (typeof renderAllCardNewsPreviews === 'function') renderAllCardNewsPreviews();
+      closeApiModal();
+      showToast('✅ 프로필 및 API 설정이 저장되었습니다!');
+    }
+
+    function switchTab(tabKey) {
+      const tabs = ['freeai', 'paidai', 'manseryeok', 'cardnews', 'journal', 'competitor'];
+      tabs.forEach(t => {
+        const sec = document.getElementById('section-' + t);
+        const btn = document.getElementById('tab-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabKey);
+        if (btn) {
+          btn.className = (t === tabKey)
+            ? 'tab-active py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5'
+            : 'tab-inactive py-2.5 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5';
+        }
+      });
+      if (tabKey === 'cardnews' && typeof renderAllCardNewsPreviews === 'function') {
+        renderAllCardNewsPreviews();
+      }
+      if (tabKey === 'competitor' && typeof restoreSavedTop5 === 'function') {
+        restoreSavedTop5();
+      }
+    }
+
+    // ==================== 5. 채널별 실시간 인기 TOP 5 벤치마킹 (채널별 독립 캐시 & 전용 테마 화면) ====================
+    let activeTop5Channel = 'daangn';
+
+    const CHANNEL_DIRECT_LINKS = {
+      daangn: {
+        name: '당근 동네생활 · 비즈프로필 운세/사주',
+        icon: '🥕',
+        subtitle: '동네 이웃 신뢰 기반 · 단골 쿠폰 앵커링 & 채팅 첫 질문 맛보기 전략 중심',
+        btnId: 'btnTop5Daangn',
+        badgeId: 'badgeTop5Daangn',
+        url: 'https://www.daangn.com/kr/local-profile/?category=%EC%9A%B4%EC%84%B8%2F%EC%82%AC%EC%A3%BC',
+        searchBase: 'https://www.daangn.com/kr/search/',
+        barClass: 'bg-amber-50 border-amber-300 text-amber-950',
+        cardClass: 'bg-amber-50/40 border-amber-200',
+        rankBadgeClass: 'bg-amber-500 text-slate-950',
+        btnActiveClass: 'py-3 px-4 rounded-xl bg-amber-500 border-2 border-amber-600 text-slate-950 text-xs font-black transition flex items-center justify-center gap-2 shadow-md',
+        btnInactiveClass: 'py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs'
+      },
+      kin: {
+        name: '네이버 지식iN 사주·타로·신점 답변가',
+        icon: '🟢',
+        subtitle: '질문자 공감 위로 · 30초 두괄식 핵심 답변 & 프로필 1:1 자연 유도 전략 중심',
+        btnId: 'btnTop5Kin',
+        badgeId: 'badgeTop5Kin',
+        url: 'https://kin.naver.com/qna/list.naver?dirId=100402',
+        searchBase: 'https://kin.naver.com/search/list.naver?query=',
+        barClass: 'bg-emerald-50 border-emerald-300 text-emerald-950',
+        cardClass: 'bg-emerald-50/40 border-emerald-200',
+        rankBadgeClass: 'bg-emerald-600 text-white',
+        btnActiveClass: 'py-3 px-4 rounded-xl bg-emerald-600 border-2 border-emerald-700 text-white text-xs font-black transition flex items-center justify-center gap-2 shadow-md',
+        btnInactiveClass: 'py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs'
+      },
+      expert: {
+        name: '네이버 엑스퍼트 운세·사주·타로 클래스',
+        icon: '💎',
+        subtitle: '고단가 PDF 리포트 · 주역/타로 크로스 전문성 & 후기 전환 패키지 전략 중심',
+        btnId: 'btnTop5Expert',
+        badgeId: 'badgeTop5Expert',
+        url: 'https://m.expert.naver.com/mobile/expert/category/home?categoryId=100000105',
+        searchBase: 'https://m.expert.naver.com/mobile/expert/search?keyword=',
+        barClass: 'bg-indigo-50 border-indigo-300 text-indigo-950',
+        cardClass: 'bg-indigo-50/40 border-indigo-200',
+        rankBadgeClass: 'bg-indigo-900 text-amber-300',
+        btnActiveClass: 'py-3 px-4 rounded-xl bg-indigo-900 border-2 border-indigo-950 text-white text-xs font-black transition flex items-center justify-center gap-2 shadow-md',
+        btnInactiveClass: 'py-3 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 text-indigo-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs'
+      }
+    };
+
+    function getTop5Store() {
+      try {
+        return JSON.parse(localStorage.getItem('saju30_daily_top5_by_channel') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function updateTop5TabIndicators(selectedChannel) {
+      const store = getTop5Store();
+      Object.entries(CHANNEL_DIRECT_LINKS).forEach(([key, cfg]) => {
+        const btn = document.getElementById(cfg.btnId);
+        const badge = document.getElementById(cfg.badgeId);
+        if (btn) {
+          btn.className = (key === selectedChannel) ? cfg.btnActiveClass : cfg.btnInactiveClass;
+        }
+        if (badge) {
+          if (store[key] && store[key].data) badge.classList.remove('hidden');
+          else badge.classList.add('hidden');
+        }
+      });
+    }
+
+    // 채널 버튼 클릭 시: 이미 조회된 데이터가 있으면 즉시 표시(재조회 안 함), 없을 때만 새로 조회
+    async function selectTop5Channel(channelKey) {
+      activeTop5Channel = channelKey;
+      updateTop5TabIndicators(channelKey);
+      const store = getTop5Store();
+      if (store[channelKey] && store[channelKey].data) {
+        renderTop5Cards(store[channelKey].data, channelKey, store[channelKey].fetchedAt);
+        showToast(`저장된 [${CHANNEL_DIRECT_LINKS[channelKey].name}] 화면을 불러왔습니다.`);
+        return;
+      }
+      await fetchDailyTop5(channelKey, false);
+    }
+
+    // 명시적으로 '새로고침 재조회' 버튼을 눌렀을 때만 API 재호출
+    async function refreshCurrentTop5Channel() {
+      await fetchDailyTop5(activeTop5Channel, true);
+    }
+
+    async function fetchDailyTop5(channelKey, isForceRefresh = false) {
+      activeTop5Channel = channelKey;
+      updateTop5TabIndicators(channelKey);
+      const channelInfo = CHANNEL_DIRECT_LINKS[channelKey];
+
+      const btn = document.getElementById(channelInfo.btnId);
+      const refreshBtn = document.getElementById('btnRefreshTop5');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      if (refreshBtn) refreshBtn.disabled = true;
+      btn.textContent = `⏳ ${channelInfo.icon} TOP 5 데이터 분석 중...`;
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      const counselorName = getCounselorName();
+
+      const prompt = `
+당신은 대한민국 운세·사주·타로 온라인 마케팅 데이터 분석가입니다.
+오늘 날짜(${todayStr}) 기준 '${channelInfo.name}' 분야에서 현재 가장 인기 있고 전환율이 높은 상위 5개 팀(유형별 대표 포지셔닝 1위~5위)의 트렌드를 분석하고, 우리 브랜드 '[30초 사주 노트](상담가: ${counselorName})'가 이를 역공할 수 있는 전략을 아래 JSON 형식으로만 정확히 출력하세요. 마크다운 코드블록(\`\`\`)이나 부가 설명 없이 순수 JSON만 반환하세요.
+
+{
+  "teams": [
+    {
+      "rank": 1,
+      "teamType": "상위 팀 유형 및 대표 컨셉명",
+      "searchKeyword": "해당 플랫폼에서 이 유형을 바로 검색해볼 핵심 키워드 1개",
+      "mainProduct": "주력 상품 및 대표 가격대",
+      "hookStrategy": "고객을 끌어당기는 핵심 후킹 멘트/장치",
+      "weakness": "고객 입장에서 느끼는 아쉬운 빈틈",
+      "counterAttack": "'30초 사주 노트'의 구체적 역공 포인트"
+    }
+  ],
+  "todayHookCopy": "오늘 바로 ${channelInfo.name}에 복사해 올릴 수 있는 3~4줄짜리 강력한 역공 홍보 문구 (별표 기호 없이 작성)"
+}
+`;
+
+      try {
+        const raw = await callGeminiAPI(prompt, []);
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+
+        const store = getTop5Store();
+        const fetchedAt = `${todayStr} ${nowTime}`;
+        store[channelKey] = { date: todayStr, fetchedAt, data: parsed };
+        localStorage.setItem('saju30_daily_top5_by_channel', JSON.stringify(store));
+        localStorage.setItem('saju30_last_top5_channel', channelKey);
+
+        updateTop5TabIndicators(channelKey);
+        renderTop5Cards(parsed, channelKey, fetchedAt);
+        showToast(`${channelInfo.icon} ${channelInfo.name} TOP 5 ${isForceRefresh ? '재조회' : '조회'} 완료!`);
+      } catch (e) {
+        alert('조회 중 오류가 발생했습니다: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        if (refreshBtn) refreshBtn.disabled = false;
+        btn.innerHTML = origHtml;
+        updateTop5TabIndicators(activeTop5Channel);
+      }
+    }
+
+    function renderTop5Cards(parsed, channelKey, fetchedAt = '') {
+      const container = document.getElementById('top5CardsContainer');
+      const info = CHANNEL_DIRECT_LINKS[channelKey] || CHANNEL_DIRECT_LINKS.daangn;
+
+      // 상단 채널 전용 구분 헤더 바 업데이트
+      const bar = document.getElementById('top5ActiveChannelBar');
+      if (bar) {
+        bar.className = `rounded-2xl p-3.5 border flex flex-wrap items-center justify-between gap-2 transition ${info.barClass}`;
+        document.getElementById('top5ChannelIcon').textContent = info.icon;
+        document.getElementById('top5ChannelTitle').textContent = `${info.name} — 인기 TOP 5`;
+        document.getElementById('top5ChannelSubtitle').textContent = info.subtitle;
+        document.getElementById('top5ChannelCachedTime').textContent = fetchedAt ? `저장시각: ${fetchedAt}` : '저장됨';
+        document.getElementById('top5ChannelDirectLink').href = info.url;
+      }
+
+      const teams = parsed.teams || [];
+      container.innerHTML = teams.map(t => {
+        const kw = encodeURIComponent(t.searchKeyword || '사주풀이');
+        const directSearchUrl = `${info.searchBase}${kw}`;
+        return `
+        <div class="${info.cardClass} border rounded-2xl p-4 space-y-2.5 flex flex-col justify-between shadow-2xs">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full ${info.rankBadgeClass} text-xs font-black">${info.icon} TOP ${t.rank}</span>
+              <a href="${directSearchUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] px-2 py-0.5 rounded bg-white hover:opacity-80 text-slate-800 border border-slate-300 font-bold transition">
+                🔗 사례 검색 ↗
+              </a>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">${t.teamType}</h4>
+            <div class="text-xs bg-white p-2.5 rounded-xl border border-slate-200 space-y-1">
+              <p><strong class="text-indigo-900">주력 상품:</strong> ${t.mainProduct}</p>
+              <p><strong class="text-slate-700">후킹 전략:</strong> ${t.hookStrategy}</p>
+            </div>
+          </div>
+          <div class="text-xs bg-white/90 border border-slate-200 p-2.5 rounded-xl space-y-1">
+            <p class="text-rose-700"><strong>빈틈:</strong> ${t.weakness}</p>
+            <p class="text-indigo-950 font-semibold"><strong>⚡ 역공 포인트:</strong> ${t.counterAttack}</p>
+          </div>
+        </div>
+      `;
+      }).join('');
+
+      if (parsed.todayHookCopy) {
+        document.getElementById('top5HookText').textContent = parsed.todayHookCopy;
+        document.getElementById('top5ActionBox').classList.remove('hidden');
+      }
+    }
+
+    function restoreSavedTop5() {
+      const store = getTop5Store();
+      const lastCh = localStorage.getItem('saju30_last_top5_channel') || 'daangn';
+      const targetCh = store[lastCh] ? lastCh : Object.keys(store)[0];
+      updateTop5TabIndicators(targetCh || 'daangn');
+      if (targetCh && store[targetCh] && store[targetCh].data) {
+        activeTop5Channel = targetCh;
+        renderTop5Cards(store[targetCh].data, targetCh, store[targetCh].fetchedAt);
+      }
+    }
+
+    // ==================== 모바일 편의 기능 (삭제·복구·붙여넣기·폰트·임시저장) ====================
+    function clearSingleText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id.startsWith('free')) undoFreeStack = el.value;
+      if (id.startsWith('paid')) undoPaidStack = el.value;
+      el.value = '';
+      saveDraftState();
+    }
+    function undoFreeText() {
+      if (!undoFreeStack) return showToast('복구할 이전 내용이 없습니다.');
+      document.getElementById('freeQuestionInput').value = undoFreeStack;
+      saveDraftState();
+    }
+    function undoPaidText() {
+      if (!undoPaidStack) return showToast('복구할 이전 내용이 없습니다.');
+      document.getElementById('paidQuestions').value = undoPaidStack;
+      saveDraftState();
+    }
+    function resetAllFreeAi() {
+      undoFreeStack = document.getElementById('freeQuestionInput').value;
+      document.getElementById('freeQuestionInput').value = '';
+      document.getElementById('freeOutputBox').value = '';
+      clearImages('free');
+      saveDraftState();
+      showToast('입력 글과 첨부 사진이 초기화되었습니다.');
+    }
+    function resetAllPaidForm() {
+      undoPaidStack = document.getElementById('paidQuestions').value;
+      ['paidClientName', 'paidClientEmail', 'paidClientGender', 'paidBirthInfo', 'paidPartnerInfo', 'paidManseryeokData', 'paidQuestions', 'paidOutputText'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      clearImages('paid');
+      saveDraftState();
+      updateEmailDraftPreview();
+      showToast('유료 감정서 입력이 초기화되었습니다.');
+    }
+    async function pasteToInput(id) {
+      try {
+        const text = await navigator.clipboard.readText();
+        const el = document.getElementById(id);
+        el.value = el.value ? (el.value + '\n' + text) : text;
+        saveDraftState();
+        showToast('클립보드 텍스트를 붙여넣었습니다.');
+      } catch (e) {
+        showToast('브라우저 클립보드 권한 제한: 입력창을 길게 눌러 붙여넣어 주세요.');
+      }
+    }
+    function adjustFontSize(id, delta) {
+      const el = document.getElementById(id);
+      const curr = parseFloat(el.style.fontSize || '15');
+      el.style.fontSize = Math.min(22, Math.max(12, curr + delta)) + 'px';
+    }
+    function copyText(id) {
+      const val = document.getElementById(id).value;
+      if (!val.trim()) return showToast('복사할 내용이 없습니다.');
+      navigator.clipboard.writeText(val).then(() => showToast('클립보드에 복사되었습니다!'));
+    }
+    function saveDraftState() {
+      const draft = {
+        freeQ: document.getElementById('freeQuestionInput')?.value || '',
+        paidName: document.getElementById('paidClientName')?.value || '',
+        paidEmail: document.getElementById('paidClientEmail')?.value || '',
+        paidGender: document.getElementById('paidClientGender')?.value || '',
+        paidBirth: document.getElementById('paidBirthInfo')?.value || '',
+        paidPartner: document.getElementById('paidPartnerInfo')?.value || '',
+        paidMs: document.getElementById('paidManseryeokData')?.value || '',
+        paidQ: document.getElementById('paidQuestions')?.value || ''
+      };
+      localStorage.setItem('saju30_draft', JSON.stringify(draft));
+    }
+    function restoreDraftState() {
+      try {
+        const draft = JSON.parse(localStorage.getItem('saju30_draft') || '{}');
+        if (draft.freeQ) document.getElementById('freeQuestionInput').value = draft.freeQ;
+        if (draft.paidName) document.getElementById('paidClientName').value = draft.paidName;
+        if (draft.paidEmail) document.getElementById('paidClientEmail').value = draft.paidEmail;
+        if (draft.paidGender) document.getElementById('paidClientGender').value = draft.paidGender;
+        if (draft.paidBirth) document.getElementById('paidBirthInfo').value = draft.paidBirth;
+        if (draft.paidPartner) document.getElementById('paidPartnerInfo').value = draft.paidPartner;
+        if (draft.paidMs) document.getElementById('paidManseryeokData').value = draft.paidMs;
+        if (draft.paidQ) document.getElementById('paidQuestions').value = draft.paidQ;
+      } catch (e) {}
+    }
+
+    // ==================== 다중 이미지 첨부 & Ctrl+V 전역 붙여넣기 ====================
+    function addImageFileToStore(file, target) {
+      if (!file || !target) return;
+      if (imageStore[target].length >= 5) {
+        showToast('이미지는 최대 5장까지 첨부할 수 있습니다.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        const dataUrl = e.target.result;
+        const base64 = dataUrl.split(',')[1];
+        imageStore[target].push({ mimeType: file.type || 'image/png', data: base64, preview: dataUrl });
+        renderImagePreview(target);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleImageFiles(event, target) {
+      const files = Array.from(event.target.files || []);
+      files.forEach(file => addImageFileToStore(file, target));
+      event.target.value = '';
+    }
+
+    function extractImagesFromClipboard(clipboardData) {
+      const files = [];
+      if (!clipboardData) return files;
+      if (clipboardData.items && clipboardData.items.length > 0) {
+        for (let i = 0; i < clipboardData.items.length; i++) {
+          const item = clipboardData.items[i];
+          if (item.kind === 'file' && item.type && item.type.startsWith('image/')) {
+            const f = item.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+      }
+      if (files.length === 0 && clipboardData.files && clipboardData.files.length > 0) {
+        for (let i = 0; i < clipboardData.files.length; i++) {
+          if (clipboardData.files[i].type && clipboardData.files[i].type.startsWith('image/')) {
+            files.push(clipboardData.files[i]);
+          }
+        }
+      }
+      return files;
+    }
+
+    function getActiveImageTarget() {
+      if (!document.getElementById('section-freeai')?.classList.contains('hidden')) return 'free';
+      if (!document.getElementById('section-paidai')?.classList.contains('hidden')) return 'paid';
+      if (!document.getElementById('section-competitor')?.classList.contains('hidden')) return 'comp';
+      return null;
+    }
+
+    function handlePasteImage(event, target) {
+      const clipboard = event.clipboardData || window.clipboardData;
+      const imageFiles = extractImagesFromClipboard(clipboard);
+      if (imageFiles.length > 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        imageFiles.forEach(f => addImageFileToStore(f, target));
+        showToast(`📸 캡처 이미지 ${imageFiles.length}장이 첨부되었습니다!`);
+      }
+    }
+
+    window.addEventListener('paste', (event) => {
+      const target = getActiveImageTarget();
+      if (!target) return;
+      const clipboard = event.clipboardData || window.clipboardData;
+      const imageFiles = extractImagesFromClipboard(clipboard);
+      if (imageFiles.length > 0) {
+        event.preventDefault();
+        imageFiles.forEach(f => addImageFileToStore(f, target));
+        showToast(`📸 캡처 이미지 ${imageFiles.length}장이 첨부되었습니다!`);
+      }
+    });
+
+    function removeSingleImage(target, idx) {
+      imageStore[target].splice(idx, 1);
+      renderImagePreview(target);
+    }
+    function clearImages(target) {
+      imageStore[target] = [];
+      renderImagePreview(target);
+    }
+    function renderImagePreview(target) {
+      const box = document.getElementById(target + 'ImagePreview');
+      if (!box) return;
+      box.innerHTML = imageStore[target].map((img, i) => `
+        <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-300 bg-white shadow-xs">
+          <img src="${img.preview}" class="w-full h-full object-cover" />
+          <button onclick="removeSingleImage('${target}', ${i})" class="absolute top-0.5 right-0.5 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-black flex items-center justify-center shadow">×</button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== Gemini API 호출 ====================
+    async function callGeminiAPI(promptText, images = []) {
+      const apiKey = getStoredApiKey();
+      if (!apiKey) {
+        openApiModal();
+        throw new Error('먼저 우측 상단에서 Google AI Studio API 키를 등록해 주세요.');
+      }
+      const parts = [{ text: promptText }];
+      images.forEach(img => {
+        parts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
+      });
+
+      const candidateModels = ['gemini-3.8-flash', 'gemini-3.0-flash', 'gemini-2.5-flash'];
+      let lastErrorMsg = 'API 호출 중 오류가 발생했습니다.';
+
+      for (const modelName of candidateModels) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { temperature: 0.78, maxOutputTokens: 8192 }
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          return rawText.replace(/\*\*/g, '').replace(/##+/g, '').trim();
+        }
+        lastErrorMsg = data.error?.message || lastErrorMsg;
+        if (!/no longer available|not found|not supported/i.test(lastErrorMsg)) {
+          throw new Error(lastErrorMsg);
+        }
+      }
+      throw new Error(lastErrorMsg);
+    }
+
+    // ==================== 1. 유입용 AI 답변기 (사주 · 타로 · 꿈해몽 + 지식iN 정책 안전형) ====================
+    function setFreeChannelMode(mode) {
+      freeChannelMode = mode;
+      document.getElementById('btnChannelKin').className = mode === 'kin'
+        ? 'py-2 px-3 rounded-xl bg-indigo-900 text-white text-xs font-bold border border-indigo-900 transition'
+        : 'py-2 px-3 rounded-xl bg-slate-50 text-slate-600 text-xs font-semibold border border-slate-200 hover:bg-slate-100 transition';
+      document.getElementById('btnChannelDaangn').className = mode === 'daangn'
+        ? 'py-2 px-3 rounded-xl bg-amber-600 text-white text-xs font-bold border border-amber-600 transition'
+        : 'py-2 px-3 rounded-xl bg-slate-50 text-slate-600 text-xs font-semibold border border-slate-200 hover:bg-slate-100 transition';
+      const safetyBox = document.getElementById('kinSafetyOptionBox');
+      if (safetyBox) safetyBox.classList.toggle('hidden', mode !== 'kin');
+    }
+
+    function setFreeTopicMode(topic) {
+      freeTopicMode = topic;
+      const map = { auto: 'btnTopicAuto', saju: 'btnTopicSaju', tarot: 'btnTopicTarot', dream: 'btnTopicDream' };
+      Object.entries(map).forEach(([k, id]) => {
+        document.getElementById(id).className = (k === topic)
+          ? 'py-2 px-2 rounded-xl bg-amber-500 text-white text-xs font-bold transition'
+          : 'py-2 px-2 rounded-xl bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold transition';
+      });
+    }
+
+    async function generateFreeSajuAnswer() {
+      const q = document.getElementById('freeQuestionInput').value.trim();
+      const imgs = imageStore.free;
+      if (!q && imgs.length === 0) return showToast('질문 내용이나 캡처 이미지를 입력해 주세요.');
+
+      const btn = document.getElementById('btnGenerateFree');
+      btn.disabled = true;
+      btn.textContent = '⏳ 질문에 맞춘 안전한 풀이를 작성하는 중...';
+
+      const counselorName = getCounselorName();
+      const includeFreeChartHint = document.getElementById('optFreeChartHint')?.checked || false;
+
+      // 답변마다 첫 문장과 도입 구조가 겹치지 않도록 4가지 도입 스타일 중 하나를 무작위로 배정
+      const openingStyles = [
+        '질문자가 적어준 구체적인 상황이나 고민의 핵심 단어를 그대로 짚어주며 바로 본론에 가깝게 시작하세요.',
+        '질문자가 가장 궁금해하는 결론의 방향성을 첫 문장부터 담백하고 명쾌하게 열어주며 시작하세요.',
+        '질문자의 사연 속에서 느껴지는 현실적인 갈등이나 선택의 기로에 조용히 공감하는 구체적 문장으로 시작하세요.',
+        '질문자의 생년월일/사연의 특징을 쉬운 자연 비유 한 줄로 바로 그려주며 흥미롭게 시작하세요.'
+      ];
+      const chosenOpeningStyle = openingStyles[Math.floor(Math.random() * openingStyles.length)];
+
+      const topicInstruction = {
+        auto: '질문자의 사연과 첨부 이미지를 읽고 사주 풀이, 타로카드 풀이, 꿈 해몽 중 해당하는 분야(복합 질문이면 모두 함께)를 자동으로 판별하여 깊고 정확하게 풀이하세요.',
+        saju: '사주 명리 중심으로 풀이하세요. 음력이나 윤달 생일이 적혀 있으면 반드시 양력 절기 기준으로 정확히 환산해 원국을 짚으세요.',
+        tarot: '타로카드 상담가로서 풀이하세요. 질문자가 뽑은 카드명이나 첨부된 카드 사진이 있으면 각 카드의 상징·정역방향·카드 간 에너지 연결을 깊이 해석하고, 카드가 적혀 있지 않다면 질문자의 고민에 맞춰 지금 뽑아낸 3장 스프레드(1.현재 상황 / 2.상대 속마음·장애물 / 3.조언과 앞으로의 흐름)를 제시하며 현실적인 해법을 풀어주세요.',
+        dream: '동양 전통 해몽과 심층 심리 해몽 전문가로서 꿈을 넓고 정확하게 풀이하세요. 단순히 길몽·흉몽 한 줄로 끝내지 말고 ① 꿈속 핵심 상징물(동물·자연·물·불·조상·상황·색감 등)의 전통 해몽 의미, ② 현재 질문자의 무의식과 마음 상태 해석, ③ 재물·인연·직장·건강 등 현실 생활에서 주의하거나 기회를 잡아야 할 구체적인 시기와 행동 처방까지 세심하게 알려주세요.'
+      }[freeTopicMode];
+
+      const closingRule = freeChannelMode === 'kin'
+        ? (includeFreeChartHint
+          ? `
+[마지막 마무리 규칙 - 지식iN 정책 안전형 + 무료 사주표 가벼운 안내 1줄]
+- 네이버 지식iN 답변 하단에 엑스퍼트 상담 카드가 자동으로 노출되므로, 본문에 "1:1 상담", "유료 상담", "프로필로 문의 주세요", "정밀 감정서", "엑스퍼트", 가격, 외부 URL 등 유료/상담 유도 문구를 절대 단 한 글자도 쓰지 마세요.
+- 질문자 사연에 맞춘 담백한 응원 한 문장을 적은 뒤, 맨 마지막에 "더 자세한 오행 균형이나 대운 흐름은 프로필의 무료 사주표에서 직접 확인해 보실 수 있어요."처럼 무료 도구만 가볍게 알리는 한 문장으로 자연스럽게 마무리하세요. (매번 표현을 조금씩 다르게 쓰고, 고정 서명이나 상투적 끝인사는 붙이지 마세요.)
+`
+          : `
+[마지막 마무리 규칙 - 지식iN 정책 안전형 (유도 문구 완전 제외)]
+- 네이버 지식iN 답변 하단에 엑스퍼트 상담 카드가 자동으로 노출되므로, 본문에 "1:1 상담", "유료 상담", "프로필", "문의 주세요", "정밀 감정서", "엑스퍼트", 가격, 외부 URL 등 어떠한 상담·프로필 유도 문구도 절대 쓰지 마세요.
+- 반복적인 고정 서명(예: "- ${counselorName}")이나 계절/연말 상투어 없이, 오직 질문자의 고민에 맞춘 진심 어리고 담백한 응원 한 문장으로 깔끔하게 끝맺으세요.
+`)
+        : `
+[마지막 마무리 규칙 - 당근 동네생활 이웃 댓글용]
+- 유료 상담이나 영업 느낌 없이, 동네 이웃에게 건네는 담백하고 따뜻한 응원 한 문장으로 자연스럽게 마무리하세요.
+`;
+
+      const prompt = `
+당신은 따뜻한 공감력과 명쾌한 통찰을 지닌 사주·타로·꿈해몽 전문가입니다.
+특히 네이버 지식iN 운영정책(유사·반복 패턴 방지 및 홍보성 문구 금지)을 철저히 지켜, 매번 사람이 직접 사연을 읽고 정성껏 쓴 것처럼 자연스럽고 고유한 답변을 작성하세요.
+
+[문체 및 정책 안전 원칙]
+1. 별표(**)나 마크다운 헤더(##) 기호를 절대 사용하지 마세요. 문단과 문단 사이는 빈 줄 한 칸으로 깔끔하게 구분하세요.
+2. 어려운 한자어(을목, 병화, 자오충, 용신 등)를 절대 쓰지 말고, "이른 봄에 핀 꽃나무", "한여름의 태양", "맑은 강물"처럼 머릿속에 그림이 그려지는 쉬운 한글 자연 물상 비유로 풀어주세요.
+3. 전체 말투는 다정하고 품격 있는 구어체('~해요', '~예요')를 사용하세요.
+4. [첫 문장 반복 절대 금지]: "바람이 차가워지고", "날씨가 부쩍 쌀쌀해지고", "한 해를 정리하는", "연말을 맞아", "올 한 해 고생 많으셨어요", "안녕하세요" 같은 천편일률적인 계절·날씨·연말 상투어로 절대 시작하지 마세요.
+   → 이번 답변의 도입 방식: ${chosenOpeningStyle}
+5. [두괄식 핵심 결론]: 도입 직후 질문자가 가장 궁금해하는 결론부터 명쾌하게 짚어주세요.
+6. [상세 풀이]: ${topicInstruction}
+7. [현실 행동 처방]: 막연한 기다림이 아니라 질문자의 상황에 맞춰 당장 실천할 수 있는 구체적인 대화법이나 행동 처방을 1~2가지 알려주세요.
+${closingRule}
+
+[질문자 입력 내용]
+${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
+`;
+
+      try {
+        const reply = await callGeminiAPI(prompt, imgs);
+        document.getElementById('freeOutputBox').value = reply;
+        showToast('지식iN 정책 안전형 맞춤 풀이가 완성되었습니다!');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>✨ 질문 맞춤 풀이 생성하기 (지식iN 안전형)</span>';
+      }
+    }
+
+    // ==================== 2. 유료 정밀 감정서 & PDF 자동 파일명 & 메일 초안 ====================
+    function selectPaidTier(tier) {
+      selectedPaidTier = tier;
+      ['9900', '19000', '29000'].forEach(t => {
+        const el = document.getElementById('tier-' + t);
+        el.className = (t === tier)
+          ? 'p-3 rounded-xl border-2 border-indigo-900 bg-indigo-50/60 text-left transition'
+          : 'p-3 rounded-xl border-2 border-slate-200 text-left hover:border-indigo-400 transition';
+      });
+      updateEmailDraftPreview();
+    }
+
+    function togglePartnerBox() {
+      const checked = document.getElementById('optPartner').checked;
+      document.getElementById('partnerInputBox').classList.toggle('hidden', !checked);
+    }
+
+    function copyPriceMenuScript() {
+      const name = getCounselorName();
+      const pitch = getTrustPitch();
+      const text = `안녕하세요, ${name}입니다.\n${pitch}\n\n[30초 사주 노트] 1:1 정밀 감정서 안내드립니다.\n\n1. 라이트 핵심형 (9,900원)\n- 맨 앞 3쪽 핵심 요약 + 향후 10년 운세 연표 + 가장 시급한 핵심 질문 1가지 사주·주역 크로스 해법\n\n2. 스탠다드 종합형 ★BEST (19,000원)\n- 라이트 구성 전체 + 타고난 기질·강점 + 직업·재물·인연·건강 상세 풀이 + 향후 12개월 월별 행동 캘린더\n\n3. 프리미엄 마스터 북 (29,000원)\n- 스탠다드 구성 전체 + 지금부터 5년 상세 시간의 지도 + 인생 대운 전성기 & 맞춤형 개운 처방전 (PDF 소장본 제공)\n\n원하시는 상품과 생년월일시(양력/음력 구분), 가장 궁금한 질문을 남겨주시면 정성껏 정리해 드리겠습니다.`;
+      navigator.clipboard.writeText(text).then(() => showToast('3단계 가격표 안내 멘트가 복사되었습니다!'));
+    }
+
+    function copyWelcomeScript() {
+      const name = getCounselorName();
+      const text = `상담 신청해 주셔서 감사합니다. ${name}입니다.\n정확한 만세력 원국 산출과 정밀 감정서 작성을 위해 아래 정보를 남겨주세요.\n\n1. 성함(또는 닉네임):\n2. 성별:\n3. 생년월일시 (양력 / 음력·윤달 여부 필수 기재):\n4. 가장 깊이 알고 싶은 핵심 고민 (상대방 궁합·타로·꿈 해몽이 필요하시면 함께 적어주세요):\n5. 완성된 PDF 감정서를 받으실 이메일 주소:\n\n한 분 한 분의 시간을 깊이 읽어 차분히 정리해 보내드리겠습니다.`;
+      navigator.clipboard.writeText(text).then(() => showToast('결제 후 정보 요청 멘트가 복사되었습니다!'));
+    }
+
+    async function generatePaidReport() {
+      const clientName = document.getElementById('paidClientName').value.trim() || '의뢰인';
+      const gender = document.getElementById('paidClientGender').value.trim();
+      const birth = document.getElementById('paidBirthInfo').value.trim();
+      const msData = document.getElementById('paidManseryeokData').value.trim();
+      const questions = document.getElementById('paidQuestions').value.trim();
+      const useIching = document.getElementById('optIching').checked;
+      const useTarotDream = document.getElementById('optTarotDream').checked;
+      const usePartner = document.getElementById('optPartner').checked;
+      const partnerInfo = document.getElementById('paidPartnerInfo').value.trim();
+      const imgs = imageStore.paid;
+
+      if (!questions && !msData && imgs.length === 0) {
+        return showToast('만세력 데이터나 내담자의 질문 내용을 입력해 주세요.');
+      }
+
+      const btn = document.getElementById('btnGeneratePaid');
+      btn.disabled = true;
+      btn.textContent = '⏳ 고품격 정밀 감정서를 집필하고 있습니다...';
+
+      const tierSpec = {
+        '9900': `[라이트 핵심형 - 9,900원 구성]
+1. 프롤로그: ${clientName}님의 한 해를 다독이는 따뜻한 공감 인사
+2. 맨 앞 3쪽 핵심 요약: 타고난 본성 한 줄 비유, 지금 가장 중요한 결정적 결론, 움직일 타이밍 요약
+3. 향후 10년 흐름 연표: 올해부터 10년간의 큰 기운 흐름과 주의할 해·기회의 해 정리
+4. 핵심 질문 1가지 정밀 해법 & 현실 행동 처방`,
+        '19000': `[스탠다드 종합형 - 19,000원 구성]
+1. 프롤로그: ${clientName}님의 마음을 어루만지는 따뜻한 위로와 전체 총평
+2. 1장. 타고난 기질과 강점 (어려운 한자 없이 자연 물상 비유로 설명)
+3. 2장. 직업·재물·인연·건강 4대 영역 심층 풀이
+4. 3장. 향후 12개월 월별 행동 캘린더 (1개월 단위로 움직일 달과 쉬어갈 달 구체 제시)
+5. 핵심 질문 정밀 해법 & 맞춤형 개운 처방`,
+        '29000': `[프리미엄 마스터 북 - 29,000원 구성]
+1. 프롤로그: ${clientName}님만을 위한 인생 시간의 지도 서문
+2. 1장. 타고난 원국의 핵심 기질과 숨겨진 잠재력 (자연 물상 비유)
+3. 2장. 직업·사업·재물·연애·배우자·건강 전 영역 심층 분석
+4. 3장. 향후 12개월 월별 상세 행동 캘린더 & 지금부터 5년 시간의 지도
+5. 4장. 인생 전체 대운의 전성기 & ${clientName}님만의 맞춤형 개운(開運) 처방전
+6. 에필로그: 따뜻한 격려와 응원의 편지`
+      }[selectedPaidTier];
+
+      let extraModules = '';
+      if (useIching) {
+        extraModules += '\n- [필수 추가 섹션: 사주 + 주역 64괘 크로스 검증]: 내담자의 핵심 선택 고민에 대해 주역 괘상을 도출하여 사주 흐름과 교차 검증한 명쾌한 결론을 포함하세요.';
+      }
+      if (useTarotDream) {
+        extraModules += '\n- [필수 추가 섹션: 타로카드 / 꿈 해몽 심층 해석]: 질문에 타로나 꿈 내용이 있다면 상징·심리·현실적 징조를 넓고 정밀하게 풀어주고, 별도 언급이 없다면 현재 내담자에게 필요한 조언 타로 3장 스프레드를 뽑아 함께 해석해 주세요.';
+      }
+      if (usePartner) {
+        extraModules += `\n- [필수 추가 섹션: 상대방 궁합·케미 처방전]: 상대방 정보(${partnerInfo || '질문 본문 참고'})를 바탕으로 두 사람의 오행 케미, 갈등이 생기는 생활 지점, 오래 함께하기 위한 현실 대화 처방전을 상세히 작성하세요.`;
+      }
+
+      const counselorName = getCounselorName();
+      const prompt = `
+당신은 프리미엄 사주·타로 상담 브랜드 '[30초 사주 노트]'의 수석 상담가 '${counselorName}'입니다.
+의뢰인 '${clientName}'님을 위한 유료 정밀 감정서를 정성껏 집필해 주세요.
+
+[작성 원칙]
+1. 별표(**)나 마크다운(#) 기호를 절대 쓰지 마세요. 장(Chapter) 제목은 [1장. 제목] 형태로 깔끔하게 표기하세요.
+2. 어려운 한자 용어(갑을병정, 자축인묘, 십성 한자 등)를 쓰지 말고, 누구나 읽자마자 고개를 끄덕이는 쉬운 한글 비유(봄날의 꽃나무, 한여름의 태양, 깊은 호수 등)와 따뜻한 '해요'체로 서술하세요.
+3. 음력 생일이 포함된 경우 양력 절기 기준으로 정확히 환산해 풀이하세요.
+
+[의뢰인 기본 정보]
+- 성함/닉네임: ${clientName}
+- 성별/양음력: ${gender || '본문 참고'}
+- 생년월일시: ${birth || '본문 참고'}
+- 만세력 원국 데이터: ${msData || '생년월일시 및 첨부 이미지 기준 산출'}
+
+[상품 등급별 필수 목차]
+${tierSpec}
+${extraModules}
+
+[의뢰인 질문 및 사연]
+${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
+`;
+
+      try {
+        const report = await callGeminiAPI(prompt, imgs);
+        document.getElementById('paidOutputText').value = report;
+        updateEmailDraftPreview();
+        showToast('정밀 감정서 원고가 완성되었습니다!');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📜 선택한 등급으로 정밀 감정서 집필하기';
+      }
+    }
+
+    function getFormattedPdfFileName() {
+      const rawName = (document.getElementById('paidClientName').value.trim() || '고객님').replace(/[\\/:*?"<>|]/g, '');
+      const today = new Date().toISOString().slice(0, 10);
+      return `${rawName}_30초사주_${today}`;
+    }
+
+    function escapeHtmlSafe(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatReportBlocksHtml(content, mode = 'print') {
+      const lines = (content || '작성된 감정서 본문이 없습니다.').replace(/\r\n/g, '\n').split('\n');
+      let html = '';
+      lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) {
+          html += mode === 'print' ? '<div class="para-gap"></div>' : '<div class="h-2"></div>';
+          return;
+        }
+        const isHeading = /^\[.*\]$/.test(line) || /^\d+장[\.\s]/.test(line) || /^(프롤로그|에필로그)[:\.\s]?/.test(line);
+        if (isHeading) {
+          if (mode === 'print') {
+            html += `<h2 class="section-heading">${escapeHtmlSafe(line)}</h2>`;
+          } else {
+            html += `<h3 class="text-base font-extrabold text-indigo-950 bg-slate-100 border-l-4 border-amber-500 px-3 py-2 rounded-r-lg mt-5 mb-2">${escapeHtmlSafe(line)}</h3>`;
+          }
+        } else {
+          if (mode === 'print') {
+            html += `<p class="body-para">${escapeHtmlSafe(rawLine)}</p>`;
+          } else {
+            html += `<p class="text-[15px] leading-[1.85] text-slate-800 whitespace-pre-wrap">${escapeHtmlSafe(rawLine)}</p>`;
+          }
+        }
+      });
+      return html;
+    }
+
+    // 크롬/엣지 Flexbox 인쇄 잘림 버그를 원천 차단한 A4 전용 HTML 생성기
+    function buildPaidBookStandaloneHtml() {
+      const content = document.getElementById('paidOutputText').value.trim();
+      const clientName = document.getElementById('paidClientName').value.trim() || '의뢰인';
+      const gender = document.getElementById('paidClientGender').value.trim();
+      const birth = document.getElementById('paidBirthInfo').value.trim();
+      const meta = [gender, birth].filter(Boolean).join(' · ');
+      const today = new Date().toISOString().slice(0, 10);
+      const fileName = getFormattedPdfFileName();
+      const counselorName = getCounselorName();
+      const pitch = getTrustPitch();
+      const bodyHtml = formatReportBlocksHtml(content, 'print');
+
+      return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtmlSafe(fileName)}</title>
+  <style>
+    /* 본문 페이지: 표준 A4 여백 적용 (절대 잘림 없음) */
+    @page {
+      size: A4 portrait;
+      margin: 18mm 16mm 18mm 16mm;
+    }
+    /* 표지 전용 페이지: 여백 0으로 꽉 찬 네이비·골드 표지 */
+    @page coverPage {
+      size: A4 portrait;
+      margin: 0;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      color: #111827;
+      background: #e2e8f0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* 1페이지 표지 */
+    .cover-page {
+      page: coverPage;
+      width: 210mm;
+      height: 296mm;
+      margin: 8mm auto;
+      padding: 15mm;
+      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
+      color: #ffffff;
+      page-break-after: always;
+      break-after: page;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    }
+    .cover-frame {
+      width: 100%;
+      height: 100%;
+      border: 3px double #fbbf24;
+      border-radius: 8px;
+      padding: 16mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand-tag { letter-spacing: 0.22em; color: #fbbf24; font-size: 10.5pt; font-weight: 700; margin: 0; }
+    .cover-title { font-size: 26pt; font-weight: 900; line-height: 1.3; margin: 14px 0 0 0; color: #ffffff; }
+    .gold-bar { width: 60px; height: 4px; background: #fbbf24; margin-top: 18px; border-radius: 2px; }
+    .client-box {
+      border-top: 1px solid rgba(251, 191, 36, 0.45);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 20px 0;
+    }
+    .client-label { font-size: 11pt; color: #fde68a; margin: 0 0 6px 0; font-weight: 600; }
+    .client-name { font-size: 21pt; font-weight: 800; color: #ffffff; margin: 0; }
+    .client-meta { font-size: 10.5pt; color: #cbd5e1; margin: 8px 0 0 0; }
+    .cover-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .pitch-text { font-size: 10pt; color: #e2e8f0; margin: 0; line-height: 1.5; }
+    .counselor-text { font-size: 12pt; font-weight: 800; color: #fbbf24; margin: 8px 0 0 0; }
+    .date-text { font-size: 9.5pt; color: #94a3b8; margin: 0; white-space: nowrap; }
+
+    /* 본문 컨테이너: display: block으로 브라우저 자동 페이지 분할 100% 보장 */
+    .report-body {
+      display: block;
+      width: 210mm;
+      margin: 8mm auto 14mm auto;
+      padding: 16mm;
+      background: #ffffff;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+    .report-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      font-size: 9.5pt;
+      color: #64748b;
+    }
+    .section-heading {
+      font-size: 13pt;
+      font-weight: 800;
+      color: #1e1b4b;
+      background: #f1f5f9;
+      border-left: 4px solid #d97706;
+      padding: 7px 11px;
+      margin: 18px 0 10px 0;
+      border-radius: 0 6px 6px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .body-para {
+      font-size: 10.5pt;
+      line-height: 1.78;
+      color: #1e293b;
+      margin: 0 0 6px 0;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      orphans: 3;
+      widows: 3;
+    }
+    .para-gap {
+      height: 8px;
+    }
+    .report-end-footer {
+      margin-top: 24px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9pt;
+      color: #64748b;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff;
+      }
+      .cover-page {
+        margin: 0;
+        width: 100%;
+        height: 296mm;
+        box-shadow: none;
+      }
+      .report-body {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="cover-page">
+    <div class="cover-frame">
+      <div>
+        <p class="brand-tag">30S SAJU NOTE · PREMIUM REPORT</p>
+        <h1 class="cover-title">30초 사주 노트<br/>인생 정밀 감정서</h1>
+        <div class="gold-bar"></div>
+      </div>
+      <div class="client-box">
+        <p class="client-label">의뢰인 귀하</p>
+        <p class="client-name">${escapeHtmlSafe(clientName)} 님 전용 감정서</p>
+        <p class="client-meta">${escapeHtmlSafe(meta)}</p>
+      </div>
+      <div class="cover-footer">
+        <div>
+          <p class="pitch-text">${escapeHtmlSafe(pitch)}</p>
+          <p class="counselor-text">상담가 ${escapeHtmlSafe(counselorName)} 드림</p>
+        </div>
+        <p class="date-text">발행일: ${today}</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="report-body">
+    <div class="report-top-bar">
+      <span>30초 사주 노트 · ${escapeHtmlSafe(clientName)} 님 인생 정밀 감정서</span>
+      <span>발행일: ${today}</span>
+    </div>
+    ${bodyHtml}
+    <div class="report-end-footer">
+      <span>상담가 ${escapeHtmlSafe(counselorName)} · 30초 사주 노트</span>
+      <span>${escapeHtmlSafe(fileName)}</span>
+    </div>
+  </main>
+</body>
+</html>`;
+    }
+
+    function openPaidPdfPreviewModal() {
+      const content = document.getElementById('paidOutputText').value.trim();
+      if (!content) return showToast('먼저 정밀 감정서를 생성해 주세요.');
+
+      const clientName = document.getElementById('paidClientName').value.trim() || '의뢰인';
+      const gender = document.getElementById('paidClientGender').value.trim();
+      const birth = document.getElementById('paidBirthInfo').value.trim();
+      const today = new Date().toISOString().slice(0, 10);
+      const fileName = getFormattedPdfFileName();
+
+      document.getElementById('modalPdfFileBadge').textContent = `${fileName}.pdf`;
+      document.getElementById('modalPdfCharCount').textContent = `전체 ${content.length.toLocaleString()}자`;
+      document.getElementById('previewCoverClientName').textContent = `${clientName} 님 전용 감정서`;
+      document.getElementById('previewCoverClientMeta').textContent = [gender, birth].filter(Boolean).join(' · ');
+      document.getElementById('previewCoverCounselorNote').textContent = getTrustPitch();
+      document.getElementById('previewCoverCounselorName').textContent = `상담가 ${getCounselorName()} 드림`;
+      document.getElementById('previewCoverIssueDate').textContent = `발행일: ${today}`;
+      document.getElementById('previewBodyHeaderClient').textContent = `${clientName} 님`;
+      document.getElementById('previewBookBodyContent').innerHTML = formatReportBlocksHtml(content, 'preview');
+
+      const scrollBox = document.getElementById('paidPdfScrollContainer');
+      if (scrollBox) scrollBox.scrollTop = 0;
+
+      document.getElementById('paidPdfPreviewModal').classList.remove('hidden');
+    }
+
+    function closePaidPdfPreviewModal() {
+      const modal = document.getElementById('paidPdfPreviewModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // 깨짐 없는 깨끗한 A4 전용 인쇄/PDF 다른 이름으로 저장 창 실행
+    function executeCleanPdfSave() {
+      const content = document.getElementById('paidOutputText').value.trim();
+      if (!content) return showToast('먼저 정밀 감정서를 생성해 주세요.');
+
+      const htmlDoc = buildPaidBookStandaloneHtml();
+      const printWin = window.open('', '_blank', 'width=920,height=1050');
+      if (!printWin) {
+        showToast('팝업이 차단되었습니다. 브라우저 주소창 우측 팝업 허용 후 다시 눌러주세요.');
+        return;
+      }
+      printWin.document.open();
+      printWin.document.write(htmlDoc);
+      printWin.document.close();
+      printWin.focus();
+      setTimeout(() => {
+        printWin.print();
+      }, 350);
+    }
+
+    // 브라우저 인쇄창 없이 즉시 파일로 다운로드 (파일명: 고객명_30초사주_날짜.html)
+    function downloadPaidBookHtmlFile() {
+      const content = document.getElementById('paidOutputText').value.trim();
+      if (!content) return showToast('먼저 정밀 감정서를 생성해 주세요.');
+
+      const htmlDoc = buildPaidBookStandaloneHtml();
+      const fileName = getFormattedPdfFileName();
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${fileName}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(`✅ [${fileName}.html] 북 파일이 다운로드되었습니다!`);
+    }
+
+    function updateEmailDraftPreview() {
+      const clientName = document.getElementById('paidClientName').value.trim() || '고객';
+      const counselorName = getCounselorName();
+      const tierLabel = { '9900': '라이트 핵심형', '19000': '스탠다드 종합형', '29000': '프리미엄 마스터 북' }[selectedPaidTier];
+      const fileName = getFormattedPdfFileName();
+
+      document.getElementById('pdfFileNamePreview').textContent = `파일명: ${fileName}.pdf`;
+      document.getElementById('emailSubjectDraft').value = `[30초 사주 노트] ${clientName}님의 정밀 감정서(${tierLabel})가 도착했습니다.`;
+      document.getElementById('emailBodyDraft').value = `안녕하세요, ${clientName}님.\n상담가 ${counselorName}입니다.\n\n올 한 해를 정리하고 다가올 새해를 준비하시는 마음에 작은 등불이 되길 바라는 마음으로, ${clientName}님만의 사주 원국과 흐름을 한 장 한 장 정성껏 담아내었습니다.\n\n첨부해 드린 [${fileName}.pdf] 파일을 열어 차분히 읽어보시고, 읽으시면서 추가로 궁금하신 점이나 한 번 더 짚어보고 싶은 부분이 있으시면 언제든 편하게 답장 남겨주세요.\n\n${clientName}님의 앞으로의 시간 위에 따뜻한 행운과 평안이 가득하길 진심으로 응원하겠습니다.\n\n감사합니다.\n${counselorName} 드림`;
+    }
+
+    function copyEmailDraft() {
+      const subj = document.getElementById('emailSubjectDraft').value;
+      const body = document.getElementById('emailBodyDraft').value;
+      navigator.clipboard.writeText(`제목: ${subj}\n\n${body}`).then(() => showToast('이메일 제목과 본문 초안이 복사되었습니다!'));
+    }
+
+    function openMailClientWithDraft() {
+      const to = document.getElementById('paidClientEmail').value.trim();
+      const subj = encodeURIComponent(document.getElementById('emailSubjectDraft').value);
+      const body = encodeURIComponent(document.getElementById('emailBodyDraft').value);
+      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${subj}&body=${body}`;
+    }
+
+    // ==================== 3. 정밀 만세력 계산 엔진 (음력·윤달·24절기·한국표준시 보정) ====================
+    const CHEONGAN = ['갑(甲)', '을(乙)', '병(丙)', '정(丁)', '무(戊)', '기(己)', '경(庚)', '신(辛)', '임(壬)', '계(癸)'];
+    const JIJI = ['자(子)', '축(丑)', '인(寅)', '묘(卯)', '진(辰)', '사(巳)', '오(午)', '미(未)', '신(申)', '유(酉)', '술(戌)', '해(亥)'];
+    const GAN_OHAENG = ['목', '목', '화', '화', '토', '토', '금', '금', '수', '수'];
+    const JI_OHAENG = ['수', '토', '목', '목', '토', '화', '화', '토', '금', '금', '토', '수'];
+    const JIJANGGAN = ['임·계', '계·신·기', '무·병·갑', '갑·을', '을·계·무', '무·경·병', '병·기·정', '정·을·기', '무·임·경', '경·신', '신·정·무', '무·갑·임'];
+    const UNSEONG_12 = ['장생', '목욕', '관대', '건록', '제왕', '쇠', '병', '사', '묘', '절', '태', '양'];
+    const UNSEONG_START = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3];
+    const SOLAR_TERMS_APPROX = [
+      { m: 1, d: 6, name: '소한' }, { m: 2, d: 4, name: '입춘' }, { m: 3, d: 6, name: '경칩' },
+      { m: 4, d: 5, name: '청명' }, { m: 5, d: 6, name: '입하' }, { m: 6, d: 6, name: '망종' },
+      { m: 7, d: 7, name: '소서' }, { m: 8, d: 8, name: '입추' }, { m: 9, d: 8, name: '백로' },
+      { m: 10, d: 8, name: '한로' }, { m: 11, d: 7, name: '입동' }, { m: 12, d: 7, name: '대설' }
+    ];
+
+    function setMsGender(g) {
+      msGender = g;
+      document.getElementById('msGenderF').className = g === '여' ? 'py-1.5 rounded-lg bg-white text-indigo-900 font-bold text-xs shadow-sm' : 'py-1.5 rounded-lg text-slate-600 font-semibold text-xs';
+      document.getElementById('msGenderM').className = g === '남' ? 'py-1.5 rounded-lg bg-white text-indigo-900 font-bold text-xs shadow-sm' : 'py-1.5 rounded-lg text-slate-600 font-semibold text-xs';
+    }
+    function toggleMsTimeInput() {
+      document.getElementById('msBirthTime').disabled = document.getElementById('msUnknownTime').checked;
+    }
+
+    function convertLunarToSolar(lYear, lMonth, lDay, isLeap) {
+      try {
+        const fmt = new Intl.DateTimeFormat('en-US-u-ca-chinese', { year: 'numeric', month: 'numeric', day: 'numeric' });
+        const start = new Date(Date.UTC(lYear, lMonth - 1, lDay));
+        for (let offset = -15; offset <= 75; offset++) {
+          const cand = new Date(start.getTime() + offset * 86400000);
+          const parts = fmt.formatToParts(cand);
+          const mPart = parts.find(p => p.type === 'month')?.value || '';
+          const dPart = parseInt((parts.find(p => p.type === 'day')?.value || '0').replace(/\D/g, ''), 10);
+          const leapDetected = /bis|leap/i.test(mPart);
+          const mNum = parseInt(mPart.replace(/\D/g, ''), 10);
+
+          const candSolarY = cand.getUTCFullYear();
+          const yearDiff = candSolarY - lYear;
+          if (yearDiff < 0 || yearDiff > 1) continue;
+          if (yearDiff === 1 && lMonth < 10) continue;
+
+          if (mNum === lMonth && dPart === lDay && leapDetected === isLeap) {
+            return {
+              year: candSolarY,
+              month: cand.getUTCMonth() + 1,
+              day: cand.getUTCDate()
+            };
+          }
+        }
+      } catch (e) {}
+      if (isLeap) return convertLunarToSolar(lYear, lMonth, lDay, false);
+      return { year: lYear, month: lMonth, day: lDay };
+    }
+
+    function getSipseong(dayGanIdx, targetOhaeng, targetYang) {
+      const myOhaeng = GAN_OHAENG[dayGanIdx];
+      const myYang = dayGanIdx % 2 === 0;
+      const samePol = myYang === targetYang;
+      const order = ['목', '화', '토', '금', '수'];
+      const diff = (order.indexOf(targetOhaeng) - order.indexOf(myOhaeng) + 5) % 5;
+      if (diff === 0) return samePol ? '비견' : '겁재';
+      if (diff === 1) return samePol ? '식신' : '상관';
+      if (diff === 2) return samePol ? '편재' : '정재';
+      if (diff === 3) return samePol ? '편관' : '정관';
+      return samePol ? '편인' : '정인';
+    }
+
+    function calculateManseryeok() {
+      const name = document.getElementById('msName').value.trim() || '내담자';
+      const calType = document.getElementById('msCalendarType').value;
+      const dateVal = document.getElementById('msBirthDate').value;
+      if (!dateVal) return showToast('생년월일을 선택해 주세요.');
+
+      let [inY, inM, inD] = dateVal.split('-').map(Number);
+      let sY = inY, sM = inM, sD = inD;
+      let lunarBadgeText = '';
+
+      if (calType === 'lunar' || calType === 'lunar_leap') {
+        const isLeap = calType === 'lunar_leap';
+        const converted = convertLunarToSolar(inY, inM, inD, isLeap);
+        sY = converted.year;
+        sM = converted.month;
+        sD = converted.day;
+        lunarBadgeText = `음력${isLeap ? '(윤)' : ''} ${inY}.${String(inM).padStart(2, '0')}.${String(inD).padStart(2, '0')} → 양력 ${sY}.${String(sM).padStart(2, '0')}.${String(sD).padStart(2, '0')}`;
+      }
+
+      const unknownTime = document.getElementById('msUnknownTime').checked;
+      const timeVal = document.getElementById('msBirthTime').value || '12:00';
+      let [hh, mm] = timeVal.split(':').map(Number);
+      const fixKorea = document.getElementById('msKoreaTimeFix').checked;
+      let totalMin = hh * 60 + mm - (fixKorea && !unknownTime ? 30 : 0);
+      let dayShift = 0;
+      if (totalMin < 0) { totalMin += 1440; dayShift = -1; }
+
+      const solarObj = new Date(Date.UTC(sY, sM - 1, sD + dayShift));
+      const y = solarObj.getUTCFullYear();
+      const m = solarObj.getUTCMonth() + 1;
+      const d = solarObj.getUTCDate();
+
+      const sajuYear = (m < 2 || (m === 2 && d < 4)) ? y - 1 : y;
+      const yearGan = (sajuYear - 4 + 1000) % 10;
+      const yearJi = (sajuYear - 4 + 1200) % 12;
+
+      let termIdx = m - 1;
+      if (d < SOLAR_TERMS_APPROX[m - 1].d) termIdx = (m + 10) % 12;
+      const monthJi = (termIdx + 1) % 12;
+      const monthOffset = ((termIdx + 11) % 12);
+      const monthGan = ((yearGan % 5) * 2 + 2 + monthOffset) % 10;
+
+      const baseUtc = Date.UTC(1900, 0, 1);
+      const targetUtc = Date.UTC(y, m - 1, d);
+      const diffDays = Math.floor((targetUtc - baseUtc) / 86400000);
+      const dayGan = (0 + diffDays % 10 + 10) % 10;
+      const dayJi = (10 + diffDays % 12 + 12) % 12;
+
+      let hourGan = -1, hourJi = -1;
+      if (!unknownTime) {
+        const adjH = Math.floor(totalMin / 60);
+        hourJi = Math.floor(((adjH + 1) % 24) / 2);
+        hourGan = ((dayGan % 5) * 2 + hourJi) % 10;
+      }
+
+      const pillars = [
+        { label: '시주', gan: hourGan, ji: hourJi },
+        { label: '일주', gan: dayGan, ji: dayJi },
+        { label: '월주', gan: monthGan, ji: monthJi },
+        { label: '년주', gan: yearGan, ji: yearJi }
+      ];
+
+      const counts = { 목: 0, 화: 0, 토: 0, 금: 0, 수: 0 };
+      pillars.forEach(p => {
+        if (p.gan >= 0) counts[GAN_OHAENG[p.gan]]++;
+        if (p.ji >= 0) counts[JI_OHAENG[p.ji]]++;
+      });
+      const totalEl = Object.values(counts).reduce((a, b) => a + b, 0);
+
+      const isYangYear = yearGan % 2 === 0;
+      const forward = (msGender === '남' && isYangYear) || (msGender === '여' && !isYangYear);
+      const daewoonStartAge = ((d % 9) + 2);
+      const daewoons = [];
+      for (let i = 1; i <= 8; i++) {
+        const step = forward ? i : -i;
+        const dg = (monthGan + step + 100) % 10;
+        const dj = (monthJi + step + 120) % 12;
+        daewoons.push({ age: daewoonStartAge + (i - 1) * 10, gan: CHEONGAN[dg], ji: JIJI[dj] });
+      }
+
+      document.getElementById('msResultTitle').textContent = `${name} 님 (${msGender}성) 사주 원국 명식표`;
+      document.getElementById('msResultSubBadge').textContent = `양력 ${sY}.${String(sM).padStart(2, '0')}.${String(sD).padStart(2, '0')} · ${unknownTime ? '시간모름' : timeVal}`;
+      const lunarBadge = document.getElementById('msLunarInfoBadge');
+      if (lunarBadgeText) {
+        lunarBadge.textContent = lunarBadgeText;
+        lunarBadge.classList.remove('hidden');
+      } else {
+        lunarBadge.classList.add('hidden');
+      }
+      document.getElementById('msResultMeta').textContent = `절기 기준: ${SOLAR_TERMS_APPROX[termIdx].name} · 일간(본원): ${CHEONGAN[dayGan]}`;
+
+      const ohColor = {
+        목: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        화: 'bg-rose-50 text-rose-800 border-rose-200',
+        토: 'bg-amber-50 text-amber-800 border-amber-200',
+        금: 'bg-slate-100 text-slate-800 border-slate-300',
+        수: 'bg-sky-50 text-sky-800 border-sky-200'
+      };
+
+      const tbody = document.getElementById('msPillarTableBody');
+      tbody.innerHTML = `
+        <tr>
+          <td class="py-2 font-bold bg-slate-50">십성(천간)</td>
+          ${pillars.map((p, idx) => `<td class="py-2 font-semibold">${p.gan < 0 ? '-' : (idx === 1 ? '일간(나)' : getSipseong(dayGan, GAN_OHAENG[p.gan], p.gan % 2 === 0))}</td>`).join('')}
+        </tr>
+        <tr>
+          <td class="py-3 font-bold bg-slate-50">천간</td>
+          ${pillars.map(p => p.gan < 0
+            ? '<td class="py-3 text-slate-400">생시모름</td>'
+            : `<td class="py-2 px-1"><div class="mx-auto w-14 py-1.5 rounded-lg border font-extrabold text-sm ${ohColor[GAN_OHAENG[p.gan]]}">${CHEONGAN[p.gan]}</div></td>`
+          ).join('')}
+        </tr>
+        <tr>
+          <td class="py-3 font-bold bg-slate-50">지지</td>
+          ${pillars.map(p => p.ji < 0
+            ? '<td class="py-3 text-slate-400">생시모름</td>'
+            : `<td class="py-2 px-1"><div class="mx-auto w-14 py-1.5 rounded-lg border font-extrabold text-sm ${ohColor[JI_OHAENG[p.ji]]}">${JIJI[p.ji]}</div></td>`
+          ).join('')}
+        </tr>
+        <tr>
+          <td class="py-2 font-bold bg-slate-50">십성(지지)</td>
+          ${pillars.map(p => `<td class="py-2 font-semibold">${p.ji < 0 ? '-' : getSipseong(dayGan, JI_OHAENG[p.ji], p.ji % 2 === 0)}</td>`).join('')}
+        </tr>
+        <tr>
+          <td class="py-2 font-bold bg-slate-50">지장간</td>
+          ${pillars.map(p => `<td class="py-2 text-slate-500">${p.ji < 0 ? '-' : JIJANGGAN[p.ji]}</td>`).join('')}
+        </tr>
+        <tr>
+          <td class="py-2 font-bold bg-slate-50">12운성</td>
+          ${pillars.map(p => {
+            if (p.ji < 0) return '<td class="py-2 text-slate-400">-</td>';
+            const st = UNSEONG_START[dayGan];
+            const isYang = dayGan % 2 === 0;
+            const uIdx = isYang ? (p.ji - st + 12) % 12 : (st - p.ji + 12) % 12;
+            return `<td class="py-2 font-semibold text-indigo-900">${UNSEONG_12[uIdx]}</td>`;
+          }).join('')}
+        </tr>
+      `;
+
+      document.getElementById('msDayMasterTag').textContent = `일간: ${CHEONGAN[dayGan]}(${GAN_OHAENG[dayGan]})`;
+      const barColors = { 목: 'bg-emerald-500', 화: 'bg-rose-500', 토: 'bg-amber-500', 금: 'bg-slate-600', 수: 'bg-sky-500' };
+      const barLabels = { 목: '목(木) · 성장/기획', 화: '화(火) · 표현/열정', 토: '토(土) · 신용/중재', 금: '금(金) · 결단/원칙', 수: '수(水) · 지혜/유연' };
+      document.getElementById('msOhaengBars').innerHTML = ['목', '화', '토', '금', '수'].map(k => {
+        const pct = Math.round((counts[k] / totalEl) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-[11px] font-bold mb-0.5"><span>${barLabels[k]}</span><span>${counts[k]}개 (${pct}%)</span></div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="${barColors[k]} h-full" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('');
+
+      const strong = Object.entries(counts).filter(([, v]) => v >= 3).map(([k]) => k).join(', ') || '균형';
+      const weak = Object.entries(counts).filter(([, v]) => v === 0).map(([k]) => k).join(', ') || '없음';
+      document.getElementById('msOhaengSummaryText').textContent = `발달 오행: ${strong} / 부족(무재·결핍) 오행: ${weak}`;
+
+      document.getElementById('msDaewoonDir').textContent = `대운수: ${daewoonStartAge}세 (${forward ? '순행' : '역행'})`;
+      document.getElementById('msDaewoonGrid').innerHTML = daewoons.map(dw => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 text-center">
+          <p class="text-[11px] font-bold text-indigo-900">${dw.age}세~</p>
+          <p class="text-xs font-extrabold text-slate-800 mt-1">${dw.gan}</p>
+          <p class="text-xs font-extrabold text-slate-800">${dw.ji}</p>
+        </div>
+      `).join('');
+
+      lastComputedManseryeokText = [
+        `[만세력 원국 데이터] ${name} (${msGender}성)`,
+        lunarBadgeText ? lunarBadgeText : `양력 ${sY}.${String(sM).padStart(2, '0')}.${String(sD).padStart(2, '0')} ${unknownTime ? '(시간모름)' : timeVal}`,
+        `사주팔자: ${pillars.map(p => p.gan < 0 ? `${p.label}(모름)` : `${p.label}[${CHEONGAN[p.gan]}${JIJI[p.ji]}]`).join(' / ')}`,
+        `일간(본원): ${CHEONGAN[dayGan]}(${GAN_OHAENG[dayGan]}) · 오행분포: 목${counts.목} 화${counts.화} 토${counts.토} 금${counts.금} 수${counts.수}`,
+        `10년 대운(${forward ? '순행' : '역행'}): ${daewoons.map(dw => `${dw.age}세(${dw.gan}${dw.ji})`).join(' → ')}`
+      ].join('\n');
+
+      const resBox = document.getElementById('manseryeokResultBox');
+      resBox.classList.remove('hidden');
+      resBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast('만세력 원국 산출이 완료되었습니다.');
+    }
+
+    function copyManseryeokSummary() {
+      if (!lastComputedManseryeokText) return;
+      navigator.clipboard.writeText(lastComputedManseryeokText).then(() => showToast('만세력 명식 요약이 복사되었습니다!'));
+    }
+
+    function sendManseryeokToPaidReport() {
+      if (!lastComputedManseryeokText) calculateManseryeok();
+      const name = document.getElementById('msName').value.trim();
+      const calLabel = { solar: '양력', lunar: '음력(평달)', lunar_leap: '음력(윤달)' }[document.getElementById('msCalendarType').value];
+      const bDate = document.getElementById('msBirthDate').value;
+      const bTime = document.getElementById('msUnknownTime').checked ? '시간모름' : document.getElementById('msBirthTime').value;
+
+      if (name) document.getElementById('paidClientName').value = name;
+      document.getElementById('paidClientGender').value = `${msGender}성 / ${calLabel}`;
+      document.getElementById('paidBirthInfo').value = `${bDate} ${bTime}`;
+      document.getElementById('paidManseryeokData').value = lastComputedManseryeokText;
+
+      saveDraftState();
+      updateEmailDraftPreview();
+      switchTab('paidai');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('만세력 데이터가 유료 정밀 감정서로 전송되었습니다.');
+    }
+
+    // ==================== 4. 상담 · 매출 일지 ====================
+    function setPeriodFilter(f) {
+      journalFilter = f;
+      renderJournalTable();
+    }
+    function addJournalRow() {
+      const date = document.getElementById('jDate').value || new Date().toISOString().slice(0, 10);
+      const channel = document.getElementById('jChannel').value.trim() || '지식iN/엑스퍼트';
+      const orders = Number(document.getElementById('jOrders').value || 0);
+      const revenue = Number(document.getElementById('jRevenue').value || 0);
+      const adSpend = Number(document.getElementById('jAdSpend').value || 0);
+      journalRows.unshift({ id: Date.now(), date, channel, orders, revenue, adSpend });
+      localStorage.setItem('saju30_journal', JSON.stringify(journalRows));
+      ['jOrders', 'jRevenue', 'jAdSpend'].forEach(id => document.getElementById(id).value = '');
+      renderJournalTable();
+      showToast('매출 일지가 추가되었습니다.');
+    }
+    function editJournalCell(id, field) {
+      const row = journalRows.find(r => r.id === id);
+      if (!row) return;
+      const val = prompt('새 값을 입력하세요:', row[field]);
+      if (val === null) return;
+      row[field] = field === 'channel' ? val : Number(val || 0);
+      localStorage.setItem('saju30_journal', JSON.stringify(journalRows));
+      renderJournalTable();
+    }
+    function deleteJournalRow(id) {
+      journalRows = journalRows.filter(r => r.id !== id);
+      localStorage.setItem('saju30_journal', JSON.stringify(journalRows));
+      renderJournalTable();
+    }
+
+    function renderJournalTable() {
+      const tbody = document.getElementById('journalTableBody');
+      if (!tbody) return;
+      const now = new Date();
+      const filtered = journalRows.filter(r => {
+        if (journalFilter === 'all') return true;
+        const d = new Date(r.date);
+        if (journalFilter === 'thisMonth') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        if (journalFilter === 'lastMonth') {
+          const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          return d.getFullYear() === lm.getFullYear() && d.getMonth() === lm.getMonth();
+        }
+        if (journalFilter === '7days') return (now - d) <= 7 * 86400000;
+        return true;
+      });
+
+      let sumO = 0, sumR = 0, sumA = 0;
+      filtered.forEach(r => { sumO += r.orders; sumR += r.revenue; sumA += r.adSpend; });
+      const net = sumR - sumA;
+      const roas = sumA > 0 ? Math.round((sumR / sumA) * 100) : 0;
+
+      document.getElementById('kpiOrders').textContent = `${sumO.toLocaleString()}건`;
+      document.getElementById('kpiRevenue').textContent = `${sumR.toLocaleString()}원`;
+      document.getElementById('kpiAdSpend').textContent = `${sumA.toLocaleString()}원`;
+      document.getElementById('kpiNetProfit').textContent = `${net.toLocaleString()}원`;
+      document.getElementById('kpiRoas').textContent = `${roas}%`;
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3">${r.date}</td>
+          <td onclick="editJournalCell(${r.id}, 'channel')" class="py-2 px-3 font-semibold cursor-pointer">${r.channel}</td>
+          <td onclick="editJournalCell(${r.id}, 'orders')" class="py-2 px-3 text-right cursor-pointer">${r.orders}건</td>
+          <td onclick="editJournalCell(${r.id}, 'revenue')" class="py-2 px-3 text-right font-bold text-indigo-900 cursor-pointer">${r.revenue.toLocaleString()}원</td>
+          <td onclick="editJournalCell(${r.id}, 'adSpend')" class="py-2 px-3 text-right text-rose-600 cursor-pointer">${r.adSpend.toLocaleString()}원</td>
+          <td class="py-2 px-3 text-right font-bold text-emerald-700">${(r.revenue - r.adSpend).toLocaleString()}원</td>
+          <td class="py-2 px-3 text-center"><button onclick="deleteJournalRow(${r.id})" class="text-rose-500 font-bold">✕</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function downloadJournalCSV() {
+      const csv = '\uFEFF날짜,채널,주문건수,매출액,광고비,순수익\n' + journalRows.map(r => `${r.date},${r.channel},${r.orders},${r.revenue},${r.adSpend},${r.revenue - r.adSpend}`).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `30초사주노트_매출일지_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    // ==================== 5. TOP 5 역공 홍보 문구 복사 ====================
+    function copyTop5Hook() {
+      const txt = document.getElementById('top5HookText').textContent;
+      if (!txt) return;
+      navigator.clipboard.writeText(txt).then(() => showToast('오늘의 TOP 5 역공 홍보 문구가 복사되었습니다!'));
+    }
+
+    // ==================== 6. 1080×1080 카드뉴스 4장 세트 렌더링 & 다운로드 ====================
+    let cardNewsTheme = 'navy';
+
+    function setCardNewsTheme(theme) {
+      cardNewsTheme = theme;
+      const navyBtn = document.getElementById('cnThemeNavy');
+      const warmBtn = document.getElementById('cnThemeWarm');
+      if (navyBtn && warmBtn) {
+        if (theme === 'navy') {
+          navyBtn.className = 'px-3 py-1.5 rounded-lg bg-indigo-900 text-white transition';
+          warmBtn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        } else {
+          warmBtn.className = 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 transition';
+          navyBtn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        }
+      }
+      renderAllCardNewsPreviews();
+    }
+
+    function drawCnRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawCardNewsOnCanvas(canvas, cardIndex) {
+      if (!canvas) return;
+      const nick = getCounselorName();
+      const ctx = canvas.getContext('2d');
+      const fontStack = "'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      if (cardNewsTheme === 'navy') {
+        bg.addColorStop(0, '#0b1120');
+        bg.addColorStop(0.55, '#172038');
+        bg.addColorStop(1, '#1e1b4b');
+      } else {
+        bg.addColorStop(0, '#1c1917');
+        bg.addColorStop(0.55, '#292524');
+        bg.addColorStop(1, '#451a03');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(960, 100, 260, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+
+      if (cardIndex === 1) {
+        drawCnRoundRect(ctx, 76, 76, 540, 66, 33);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(114, 109, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `700 27px ${fontStack}`;
+        ctx.fillText('30초 사주 노트 · 비대면 정밀 상담', 138, 93);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.font = `800 26px ${fontStack}`;
+        ctx.fillText('01 / 04', 910, 94);
+
+        drawCnRoundRect(ctx, 76, 265, 100, 10, 5);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 84px ${fontStack}`;
+        ctx.fillText('방문·전화 없이', 76, 310);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('글로 받는 인생 지도', 76, 412);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.86)';
+        ctx.font = `500 34px ${fontStack}`;
+        ctx.fillText('어려운 한자 용어는 100% 빼고,', 76, 550);
+        ctx.fillText('내 삶에 필요한 움직일 타이밍만 짚어드립니다.', 76, 602);
+
+        drawCnRoundRect(ctx, 76, 745, 928, 250, 32);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        drawCnRoundRect(ctx, 118, 792, 148, 48, 14);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 24px ${fontStack}`;
+        ctx.fillText('핵심 혜택', 142, 803);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `800 30px ${fontStack}`;
+        ctx.fillText('어려운 한자 0% · 쉬운 비유 풀이', 286, 800);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('내 인생 흐름 PDF 북 + 맞춤 심층 해설 이메일', 118, 882);
+
+      } else if (cardIndex === 2) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 26px ${fontStack}`;
+        ctx.fillText('HOW IT WORKS · 진행 절차', 76, 76);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('02 / 04', 910, 76);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 64px ${fontStack}`;
+        ctx.fillText('복잡하지 않아요,', 76, 130);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('딱 3단계', 76, 212);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('로 끝납니다', 316, 212);
+
+        drawCnRoundRect(ctx, 76, 335, 928, 175, 28);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        drawCnRoundRect(ctx, 112, 372, 74, 74, 18);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('1', 138, 390);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('채팅으로 생년월일·고민 한 줄 남기기', 214, 374);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `700 28px ${fontStack}`;
+        ctx.fillText('(먼저 핵심 결론을 가볍게 짚어드려요)', 214, 434);
+
+        drawCnRoundRect(ctx, 76, 535, 928, 145, 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawCnRoundRect(ctx, 112, 570, 74, 74, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('2', 138, 588);
+        ctx.fillText('나에게 맞는 구성·일정 확인 후 결제', 214, 588);
+
+        drawCnRoundRect(ctx, 76, 705, 928, 175, 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawCnRoundRect(ctx, 112, 742, 74, 74, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 36px ${fontStack}`;
+        ctx.fillText('3', 138, 760);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('[30초 사주 노트]', 214, 744);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('PDF 북 +', 515, 744);
+        ctx.fillText('별도 심층 해설 이메일 발송', 214, 804);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(76, 935);
+        ctx.lineTo(1004, 935);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.font = `600 26px ${fontStack}`;
+        ctx.fillText('100% 비대면 채팅 · 평생 소장 PDF 제공', 76, 962);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 28px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(nick, 1004, 960);
+        ctx.textAlign = 'left';
+
+      } else if (cardIndex === 3) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 25px ${fontStack}`;
+        ctx.fillText('PRICE & COUPON · 프로그램 안내', 76, 68);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('03 / 04', 910, 68);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 54px ${fontStack}`;
+        ctx.fillText('필요한 분석만', 76, 120);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('합리적으로', 415, 120);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('선택하세요', 690, 120);
+
+        drawCnRoundRect(ctx, 68, 215, 944, 305, 32);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 40px ${fontStack}`;
+        ctx.fillText('스탠다드 종합형', 108, 252);
+
+        drawCnRoundRect(ctx, 815, 250, 156, 48, 24);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 25px ${fontStack}`;
+        ctx.fillText('★ BEST', 842, 261);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = `700 27px ${fontStack}`;
+        ctx.fillText('정상가 29,000원 − 단골 쿠폰 10,000원', 108, 314);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `800 32px ${fontStack}`;
+        ctx.fillText('최종 할인가', 108, 384);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 66px ${fontStack}`;
+        ctx.fillText('19,000원', 295, 360);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(108, 445);
+        ctx.lineTo(972, 445);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `700 25px ${fontStack}`;
+        ctx.fillText('(종합 PDF 북 + 12개월 월별 행동 캘린더 + 별도 심층 이메일)', 108, 466);
+
+        const items = [
+          { title: '라이트 핵심형', desc: '맨 앞 3쪽 요약 + 핵심 고민 1가지 해법', price: '9,900원' },
+          { title: '프리미엄 마스터 북', desc: '향후 5년 시간의 지도 + 대운·개운 처방', price: '29,000원' },
+          { title: '2인 궁합 · 자녀 종합', desc: '연인·부부 케미 처방 / 우리 아이 기질·진로', price: '29,000원' }
+        ];
+        items.forEach((it, idx) => {
+          const y = 550 + idx * 155;
+          drawCnRoundRect(ctx, 68, y, 944, 134, 24);
+          ctx.fillStyle = 'rgba(255,255,255,0.07)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `900 30px ${fontStack}`;
+          ctx.fillText(it.title, 104, y + 26);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          ctx.font = `500 24px ${fontStack}`;
+          ctx.fillText(it.desc, 104, y + 74);
+
+          ctx.fillStyle = '#fde68a';
+          ctx.font = `900 36px ${fontStack}`;
+          ctx.textAlign = 'right';
+          ctx.fillText(it.price, 976, y + 46);
+          ctx.textAlign = 'left';
+        });
+
+      } else if (cardIndex === 4) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 25px ${fontStack}`;
+        ctx.fillText('PREVIEW · 실제 결과물 구성', 76, 68);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillText('04 / 04', 910, 68);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 58px ${fontStack}`;
+        ctx.fillText('공장형 자동 풀이가', 76, 120);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('아닙니다', 580, 120);
+
+        drawCnRoundRect(ctx, 68, 225, 385, 675, 28);
+        const bookGrad = ctx.createLinearGradient(68, 225, 453, 900);
+        bookGrad.addColorStop(0, '#1e1b4b');
+        bookGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = bookGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `800 19px ${fontStack}`;
+        ctx.fillText('PREMIUM REPORT', 102, 265);
+
+        drawCnRoundRect(ctx, 102, 305, 56, 6, 3);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 44px ${fontStack}`;
+        ctx.fillText('30초', 102, 340);
+        ctx.fillText('사주 노트', 102, 398);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(102, 485);
+        ctx.lineTo(418, 485);
+        ctx.moveTo(102, 745);
+        ctx.lineTo(418, 745);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `700 24px ${fontStack}`;
+        ctx.fillText('《나를 이해하고', 102, 525);
+        ctx.fillText('가장 현명한 선택을', 102, 568);
+        ctx.fillText('준비하는 인생 정밀', 102, 611);
+        ctx.fillText('감정서》', 102, 654);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.font = `700 21px ${fontStack}`;
+        ctx.fillText('소장용 PDF 북', 102, 815);
+
+        drawCnRoundRect(ctx, 345, 808, 74, 38, 8);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 19px ${fontStack}`;
+        ctx.fillText('PDF', 362, 817);
+
+        drawCnRoundRect(ctx, 482, 225, 530, 675, 36);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e1b4b';
+        ctx.font = `900 24px ${fontStack}`;
+        ctx.fillText('📱 별도 심층 해설 이메일', 514, 260);
+
+        const rows = [
+          { t: '1. 맞춤 심층 해설', d: '타고난 기질과 현재 상황 정밀 해석', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
+          { t: '2. 사주·주역·타로 교차 검증', d: '망설이는 선택의 명쾌한 결론', bg: '#fffbeb', bd: '#fde68a', tc: '#78350f' },
+          { t: '3. 월별 행동 캘린더', d: '움직일 달과 쉬어갈 달 콕 집어 안내', bg: '#f1f5f9', bd: '#e2e8f0', tc: '#1e1b4b' },
+          { t: '4. 2027년 새해 흐름', d: '다가오는 한 해 미리 준비할 핵심 포인트', bg: '#eef2ff', bd: '#c7d2fe', tc: '#1e1b4b' }
+        ];
+        rows.forEach((r, idx) => {
+          const ry = 320 + idx * 138;
+          drawCnRoundRect(ctx, 512, ry, 470, 120, 20);
+          ctx.fillStyle = r.bg;
+          ctx.fill();
+          ctx.strokeStyle = r.bd;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = r.tc;
+          ctx.font = `900 24px ${fontStack}`;
+          ctx.fillText(r.t, 534, ry + 22);
+
+          ctx.fillStyle = '#334155';
+          ctx.font = `600 21px ${fontStack}`;
+          ctx.fillText(r.d, 534, ry + 66);
+        });
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(68, 940);
+        ctx.lineTo(1012, 940);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = `700 25px ${fontStack}`;
+        ctx.fillText('지금 채팅으로 생년월일과 고민 한 줄을 남겨주세요', 68, 968);
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = `900 28px ${fontStack}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(nick, 1012, 965);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function renderAllCardNewsPreviews() {
+      for (let i = 1; i <= 4; i++) {
+        const c = document.getElementById(`cnPreview${i}`);
+        if (c) drawCardNewsOnCanvas(c, i);
+      }
+    }
+
+    function downloadSingleCardNews(idx) {
+      const titles = ['메인썸네일', '진행방식3단계', '가격표단골쿠폰', '결과물미리보기'];
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = 1080;
+      offCanvas.height = 1080;
+      drawCardNewsOnCanvas(offCanvas, idx);
+
+      return new Promise((resolve) => {
+        offCanvas.toBlob(blob => {
+          if (!blob) return resolve();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `30초사주노트_카드뉴스_${idx}장_${titles[idx - 1]}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          showToast(`✅ ${idx}장 (${titles[idx - 1]}) PNG 저장 완료!`);
+          resolve();
+        }, 'image/png', 1.0);
+      });
+    }
+
+    async function downloadAllCardNews() {
+      const btn = document.getElementById('btnDownloadAllCards');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 4장 고화질 이미지 생성 중...';
+      }
+      try {
+        for (let i = 1; i <= 4; i++) {
+          await downloadSingleCardNews(i);
+          await new Promise(r => setTimeout(r, 450));
+        }
+        showToast('🎉 카드뉴스 4장 세트 다운로드가 모두 완료되었습니다!');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>📥</span> 4장 전체 PNG 일괄 다운로드';
+        }
+      }
+    }
+
+    // ==================== 전체 데이터 백업 ====================
+    function exportAllBackup() {
+      const backup = {
+        brand: '30초 사주 노트 (30s Saju Note)',
+        exportedAt: new Date().toISOString(),
+        nickname: getCounselorName(),
+        trustPitch: getTrustPitch(),
+        journalRows
+      };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+      a.download = `30초사주노트_전체백업_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    // ==================== 초기 실행 (DOM 로드 시) ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateApiStatusBadge();
+      restoreDraftState();
+      updateEmailDraftPreview();
+
+      const today = new Date().toISOString().slice(0, 10);
+      const jDateEl = document.getElementById('jDate');
+      if (jDateEl) jDateEl.value = today;
+      const top5Badge = document.getElementById('top5DateBadge');
+      if (top5Badge) top5Badge.textContent = `기준일: ${today}`;
+
+      try {
+        journalRows = JSON.parse(localStorage.getItem('saju30_journal') || '[]');
+      } catch (e) {
+        journalRows = [];
+      }
+      renderJournalTable();
+      restoreSavedTop5();
+      renderAllCardNewsPreviews();
+    });
+  </script>
+</body>
+</html>
