@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30초 사주 노트 | 인생 정밀 감정서 신청</title>
+  <meta name="description" content="어려운 한자 0%, 뻔한 위로 0%. 사주 원국과 주역 64괘 교차 검증으로 당신의 가장 현명한 선택 타이밍을 짚어드립니다." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-editorial {
+      font-family: 'Noto Serif KR', Georgia, serif;
+    }
+    .hero-bg {
+      background: radial-gradient(circle at 85% 15%, rgba(251, 191, 36, 0.14) 0%, transparent 45%),
+                  linear-gradient(155deg, #090d16 0%, #151c36 52%, #1e1b4b 100%);
+    }
+    .gold-text {
+      background: linear-gradient(90deg, #fde68a 0%, #fbbf24 55%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="pb-20 sm:pb-0">
+
+  <!-- ==================== 상단 고정 네비게이션 ==================== -->
+  <header class="sticky top-0 z-40 bg-[#0b1120]/95 backdrop-blur-md border-b border-amber-400/20 text-white">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-sm font-black text-amber-300">30</span>
+        <div>
+          <span class="text-sm sm:text-base font-extrabold tracking-tight block leading-none">30초 사주 노트</span>
+          <span class="text-[10px] text-amber-300/80 tracking-wider font-semibold">PRIVATE SAJU REPORT</span>
+        </div>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href="#pricing" class="hidden sm:inline-block text-xs font-semibold text-slate-300 hover:text-amber-300 px-2 py-1.5 transition">가격 안내</a>
+        <a href="#profile" class="hidden sm:inline-block text-xs font-semibold text-slate-300 hover:text-amber-300 px-2 py-1.5 transition">상담가 이력</a>
+        <a href="#reviews" class="hidden sm:inline-block text-xs font-semibold text-slate-300 hover:text-amber-300 px-2 py-1.5 transition">실제 후기</a>
+        <a href="#apply-form" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-sm transition">
+          사주풀이 신청하기 ›
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 1. 히어로 섹션 (강력한 첫 인상 & 훅) ==================== -->
+  <section id="top" class="hero-bg text-white relative overflow-hidden">
+    <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full border border-amber-400/15 pointer-events-none"></div>
+    <div class="absolute -bottom-32 -left-24 w-80 h-80 rounded-full border border-amber-400/10 pointer-events-none"></div>
+
+    <div class="max-w-3xl mx-auto px-5 pt-12 pb-14 sm:pt-16 sm:pb-20 relative z-10 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-200 text-xs font-bold mb-6">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span>하루 선착순 5분 정밀 집필 · 100% 비대면 PDF 북</span>
+      </div>
+
+      <h1 class="font-serif-editorial text-2xl sm:text-4xl font-black leading-[1.38] tracking-tight text-white">
+        어려운 한자와 뻔한 위로 대신,<br/>
+        <span class="gold-text">지금 움직일 타이밍</span>을 짚어드립니다.
+      </h1>
+
+      <p class="mt-5 text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl mx-auto break-keep">
+        공장형 AI가 1초 만에 찍어내는 복사·붙여넣기 풀이가 아닙니다.<br class="hidden sm:inline" />
+        서머타임·이중검증 정밀 만세력과 <strong class="text-amber-200 font-bold">사주 × 주역 64괘 크로스 검증</strong>으로<br class="hidden sm:inline" />
+        당신의 고민에 딱 맞춘 단행본 PDF 감정서를 직접 집필해 드립니다.
+      </p>
+
+      <!-- 핵심 신뢰 지표 3가지 -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mt-8 max-w-lg mx-auto">
+        <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3 sm:p-4">
+          <p class="text-lg sm:text-2xl font-black text-amber-300">0%</p>
+          <p class="text-[11px] sm:text-xs text-slate-300 mt-1 font-medium">어려운 한자 용어</p>
+        </div>
+        <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3 sm:p-4">
+          <p class="text-lg sm:text-2xl font-black text-amber-300">64괘</p>
+          <p class="text-[11px] sm:text-xs text-slate-300 mt-1 font-medium">사주×주역 교차검증</p>
+        </div>
+        <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3 sm:p-4">
+          <p class="text-lg sm:text-2xl font-black text-amber-300">12개월</p>
+          <p class="text-[11px] sm:text-xs text-slate-300 mt-1 font-medium">월별 행동 캘린더</p>
+        </div>
+      </div>
+
+      <!-- 메인 CTA 버튼 -->
+      <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a href="#apply-form" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20 transition">
+          내 인생 정밀 감정서 신청하기 ›
+        </a>
+        <a href="#pricing" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-sm transition">
+          3단계 상품 &amp; 가격 보기
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 공감 & 문제 정의 섹션 ==================== -->
+  <section class="max-w-3xl mx-auto px-5 py-14 space-y-8">
+    <div class="text-center space-y-2.5">
+      <span class="text-xs font-extrabold tracking-widest text-amber-600 uppercase">WHY 30S SAJU NOTE</span>
+      <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black text-slate-900 leading-snug break-keep">
+        혹시 이런 고민 앞에서<br/>혼자 밤잠을 설치고 계신가요?
+      </h2>
+      <p class="text-sm text-slate-600 leading-relaxed break-keep">
+        당신이 부족해서가 아닙니다. 지금은 <strong>어느 쪽으로 힘을 써야 하는지 ‘시간의 지도’</strong>가 필요한 순간일 뿐입니다.
+      </p>
+    </div>
+
+    <!-- 4대 고민 카드 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-900 flex items-center justify-center text-lg">💼</span>
+          <h3 class="font-extrabold text-slate-900 text-sm">이직 · 사업 · 진로 전환</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed break-keep">
+          지금 버텨야 할 때인지, 옮겨야 할 때인지, 올해와 내년 중 문서운과 승부수가 열리는 정확한 달이 궁금할 때
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-lg">💰</span>
+          <h3 class="font-extrabold text-slate-900 text-sm">재물 흐름 · 투자 · 계약</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed break-keep">
+          돈이 모이지 않고 새는 이유가 궁금하거나, 큰 계약·매매·자금 운용을 앞두고 손실을 피하고 싶을 때
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-lg">💞</span>
+          <h3 class="font-extrabold text-slate-900 text-sm">연애 · 결혼 · 부부 · 관계 정리</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed break-keep">
+          상대방의 숨겨진 본심과 약한 고리, 두 사람 중 올해~내년 주도권이 누구에게 있는지 냉정하게 짚어보고 싶을 때
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">🧭</span>
+          <h3 class="font-extrabold text-slate-900 text-sm">내년 운세 · 월별 행동 전략</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed break-keep">
+          막연한 "좋다, 나쁘다"가 아니라 향후 12개월 동안 움직일 달과 조심할 달을 현실적인 행동 지침으로 받고 싶을 때
+        </p>
+      </div>
+    </div>
+
+    <!-- 비교 박스: 일반 자동풀이 vs 30초 사주 노트 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+      <div class="bg-slate-100 rounded-2xl p-5 border border-slate-200 space-y-3">
+        <p class="text-xs font-extrabold text-slate-500">✕ 흔한 공장형 자동 사주풀이</p>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-600">
+          <li>• 누가 봐도 똑같은 복붙 템플릿 문장</li>
+          <li>• 이해 안 되는 어려운 한자어(편관, 상충 등) 나열</li>
+          <li>• 내 현실 고민과 동떨어진 뜬구름 잡는 위로</li>
+          <li>• 서머타임·자시 경계 놓쳐 일주부터 어긋남</li>
+        </ul>
+      </div>
+
+      <div class="bg-indigo-950 text-white rounded-2xl p-5 border-2 border-amber-400/70 shadow-lg space-y-3">
+        <p class="text-xs font-extrabold text-amber-300">✓ 30초 사주 노트 정밀 감정서</p>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-100">
+          <li>• <strong>쉬운 자연 물상 비유</strong>로 읽자마자 쏙쏙 이해</li>
+          <li>• <strong>사주 × 주역 64괘 크로스 검증</strong>으로 선택의 확신</li>
+          <li>• <strong>서머타임·이중검증 만세력</strong>으로 오차 원천 차단</li>
+          <li>• <strong>단행본 출판 PDF 북</strong> + 발송 후 3일·2회 무료 A/S</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 3단계 상품 & 가격 안내 ==================== -->
+  <section id="pricing" class="bg-slate-900 text-white py-14">
+    <div class="max-w-3xl mx-auto px-5 space-y-8">
+      <div class="text-center space-y-2">
+        <span class="text-xs font-extrabold tracking-widest text-amber-300 uppercase">PROGRAM &amp; PRICE</span>
+        <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black leading-snug">
+          내 고민의 깊이에 맞춰<br/>합리적으로 선택하세요
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300">
+          원하시는 상품을 누르면 아래 신청서에 자동으로 선택됩니다.
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <!-- 상품 2: 스탠다드 종합형 (BEST 맨 위 강조) -->
+        <div onclick="chooseProductAndScroll('스탠다드 종합형 (19,000원)', false)" class="cursor-pointer card-hover rounded-2xl p-5 sm:p-6 border-2 border-amber-400 bg-gradient-to-br from-indigo-950 via-[#1b1f44] to-slate-900 shadow-xl relative">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">★ BEST 가장 인기</span>
+              <span class="text-xs font-bold text-amber-200">A4 6~8쪽 단행본 PDF</span>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-slate-400 line-through mr-1.5">정가 29,000원</span>
+              <span class="text-2xl font-black text-amber-300">19,000원</span>
+            </div>
+          </div>
+          <h3 class="text-lg sm:text-xl font-black text-white">스탠다드 종합형</h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+            직업·재물·인연·건강 4대 영역 심층 풀이 + <strong class="text-amber-200">향후 12개월 월별 상세 행동 캘린더</strong> + 사주·주역 64괘 크로스 검증 + 현실 개운 처방
+          </p>
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-amber-300">
+            <span>발송 후 3일 이내 무료 추가 질문 2회 포함</span>
+            <span class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black">이 상품 선택하기 ›</span>
+          </div>
+        </div>
+
+        <!-- 상품 1: 라이트 핵심형 -->
+        <div onclick="chooseProductAndScroll('라이트 핵심형 (9,900원)', false)" class="cursor-pointer card-hover rounded-2xl p-5 sm:p-6 border border-slate-700 bg-slate-800/70 hover:border-amber-400/60">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-700 text-slate-200 text-[11px] font-bold">입문 추천 · 핵심 요약</span>
+            <span class="text-xl font-black text-white">9,900원</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">라이트 핵심형</h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+            맨 앞 핵심 결론 3가지 + 타고난 기질 요약 + 향후 10년 운세 연표 + <strong class="text-white">가장 시급한 핵심 고민 1가지</strong> 사주·주역 크로스 해법 (PDF 발송)
+          </p>
+          <div class="mt-3.5 pt-3 border-t border-slate-700 flex items-center justify-between text-xs font-semibold text-slate-300">
+            <span>발송 후 3일 이내 무료 추가 질문 2회 포함</span>
+            <span class="text-amber-300 font-bold">선택하기 ›</span>
+          </div>
+        </div>
+
+        <!-- 상품 3: 프리미엄 마스터 / 2인 비교형 -->
+        <div onclick="chooseProductAndScroll('프리미엄 마스터 / 2인 비교 종합형 (29,000원)', true)" class="cursor-pointer card-hover rounded-2xl p-5 sm:p-6 border border-amber-400/40 bg-slate-800/80 hover:border-amber-400">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[11px] font-bold">심층 전략 · A4 8~10쪽 PDF 북</span>
+            <span class="text-xl font-black text-amber-300">29,000원</span>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">프리미엄 마스터 북 / 2인 비교·궁합 종합형 <span class="text-xs font-semibold text-amber-200">(택1)</span></h3>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+            스탠다드 전체 구성 + <strong class="text-amber-200">[선택 A] 연인·부부·동업자 2인 원국 정밀 대조(주도권·유불리·심리 패턴 분석)</strong> 또는 <strong class="text-white">[선택 B] 1인 향후 5년 시간의 지도 &amp; 대운 전성기</strong>
+          </p>
+          <div class="mt-3.5 pt-3 border-t border-slate-700 flex items-center justify-between text-xs font-semibold text-slate-300">
+            <span>발송 후 3일 이내 무료 추가 질문 2회 포함</span>
+            <span class="text-amber-300 font-bold">선택하기 ›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. 상담가 프로필 · 자격증 · 공식 채널 이력 ==================== -->
+  <section id="profile" class="bg-white border-b border-slate-200 py-14">
+    <div class="max-w-3xl mx-auto px-5 space-y-8">
+      <div class="text-center space-y-2">
+        <span class="text-xs font-extrabold tracking-widest text-indigo-700 uppercase">COUNSELOR PROFILE &amp; CREDENTIALS</span>
+        <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black text-slate-900">
+          누가 내 사주를 풀어줄까요?
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 break-keep">
+          검증된 활동 이력과 전문 자격을 바탕으로, 한 분 한 분의 원국을 직접 살피고 집필합니다.
+        </p>
+      </div>
+
+      <!-- 프로필 메인 소개 카드 -->
+      <div class="rounded-3xl border border-slate-200 bg-slate-50/80 p-5 sm:p-7 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl hero-bg text-amber-300 flex items-center justify-center font-serif-editorial font-black text-xl shadow-md shrink-0">
+              30초
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 id="profBrandName" class="text-lg sm:text-xl font-black text-slate-900">상담가 30초 사주 (소소한조각)</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-900 text-amber-300 text-[11px] font-extrabold">사주 · 주역 · 타로 정밀 분석</span>
+              </div>
+              <p id="profOneLiner" class="text-xs sm:text-sm text-slate-600 mt-1">
+                "어려운 한자 풀이 대신, 오늘 당장 행동할 수 있는 현실의 시간표를 그려드립니다."
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3대 공식 인증 배지 (네이버 지식iN · 자격증 · 당근 비즈프로필) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- 네이버 지식iN 고수 -->
+          <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs space-y-2 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">🟢 네이버 지식iN</span>
+                <span id="profKinGrade" class="text-[11px] font-extrabold text-emerald-800">지식iN 고수</span>
+              </div>
+              <p id="profKinDesc" class="text-xs text-slate-600 leading-relaxed pt-1">
+                사주·운세·타로·꿈해몽 분야 다수 답변 채택 및 정성 어린 무료 풀이 활동
+              </p>
+            </div>
+            <a id="profKinLink" href="#apply-form" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 hover:underline pt-1">
+              지식iN 프로필 보기 ↗
+            </a>
+          </div>
+
+          <!-- 자격증 취득 정보 -->
+          <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-2xs space-y-2 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-indigo-800 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">📜 전문 자격</span>
+                <span class="text-[11px] font-extrabold text-indigo-900">정식 취득</span>
+              </div>
+              <ul id="profCertList" class="text-xs text-slate-700 space-y-1 pt-1 font-medium">
+                <!-- JS에서 COUNSELOR_PROFILE.certificates 자동 렌더링 -->
+              </ul>
+            </div>
+          </div>
+
+          <!-- 당근 비즈프로필 -->
+          <div class="bg-white rounded-2xl p-4 border border-amber-300 shadow-2xs space-y-2 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">🥕 당근 비즈</span>
+                <span id="profDaangnBadge" class="text-[11px] font-extrabold text-amber-800">단골 · 후기 인증</span>
+              </div>
+              <p id="profDaangnDesc" class="text-xs text-slate-600 leading-relaxed pt-1">
+                당근 비즈프로필 정식 운영 · 100% 비대면 채팅 및 단행본 PDF 감정서 발송
+              </p>
+            </div>
+            <a id="profDaangnLink" href="#apply-form" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 text-[11px] font-extrabold text-amber-700 hover:underline pt-1">
+              당근 비즈프로필 바로가기 ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- 주요 활동 이력 및 상담 철학 리스트 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">📌 주요 경력 · 이력 및 분석 원칙</h4>
+            <span class="text-[11px] text-slate-400 font-semibold">VERIFIED PROFILE</span>
+          </div>
+          <ul id="profCareerList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-700">
+            <!-- JS에서 COUNSELOR_PROFILE.careers 자동 렌더링 -->
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. 실제 후기 & 결과물 구성 ==================== -->
+  <section id="reviews" class="max-w-3xl mx-auto px-5 py-14 space-y-8">
+    <div class="text-center space-y-2">
+      <span class="text-xs font-extrabold tracking-widest text-amber-600 uppercase">REAL REVIEW &amp; PREVIEW</span>
+      <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black text-slate-900">
+        먼저 받아보신 분들의 솔직한 반응
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-600">
+        단 한 줄도 꾸미지 않은 실제 내담자님의 대화 피드백입니다.
+      </p>
+    </div>
+
+    <!-- 실제 후기 카드 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="bg-white rounded-2xl p-5 border-2 border-amber-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">2인 비교 종합형 · 40대 여성</span>
+          <span class="text-amber-500 text-xs font-black">★★★★★</span>
+        </div>
+        <p class="text-sm text-slate-800 leading-relaxed font-medium break-keep">
+          "지금 읽고 있는데 엄청 신기하네요! 주역 괘 이런 것도 나오고, 네 맞습니다 제가 그동안 너무 많이 참고 살았는데 ㅠㅠ 큰 위로가 됩니다. 감정서대로 말 섞지 않고 대리인 통해서 진행하기로 결심했습니다!"
+        </p>
+        <p class="text-[11px] text-slate-400 font-semibold">— 당근 단골 김OO 님 실제 채팅 피드백</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-900 text-[11px] font-extrabold">PDF 북 구성 핵심</span>
+          <span class="text-indigo-900 text-xs font-black">단행본 출판 퀄리티</span>
+        </div>
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <li>📖 <strong>프리미엄 표지 + 맨 앞 핵심 요약 3가지</strong>로 한눈에 파악</li>
+          <li>☯️ <strong>사주 × 주역 64괘 크로스 검증</strong>으로 선택의 확신 제공</li>
+          <li>📅 <strong>12개월 월별 행동 캘린더</strong>를 한 달도 빠짐없이 수록</li>
+          <li>🛡️ <strong>서머타임·만세력 이중검증</strong>으로 일주 오차 0%</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. 진행 절차 & 원클릭 계좌 복사 ==================== -->
+  <section class="bg-indigo-50/70 border-y border-indigo-100 py-14">
+    <div class="max-w-3xl mx-auto px-5 space-y-8">
+      <div class="text-center space-y-2">
+        <span class="text-xs font-extrabold tracking-widest text-indigo-700 uppercase">HOW IT WORKS</span>
+        <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black text-slate-900">
+          복잡한 절차 없이 딱 4단계로 끝납니다
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-indigo-100 text-center space-y-1.5">
+          <span class="inline-flex w-8 h-8 rounded-full bg-indigo-950 text-amber-300 text-xs font-black items-center justify-center">1</span>
+          <p class="text-xs font-extrabold text-slate-900">아래 신청서 작성</p>
+          <p class="text-[11px] text-slate-500">생년월일시와 고민 입력</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-indigo-100 text-center space-y-1.5">
+          <span class="inline-flex w-8 h-8 rounded-full bg-indigo-950 text-amber-300 text-xs font-black items-center justify-center">2</span>
+          <p class="text-xs font-extrabold text-slate-900">계좌 입금</p>
+          <p class="text-[11px] text-slate-500">선택 상품 금액 입금</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-indigo-100 text-center space-y-1.5">
+          <span class="inline-flex w-8 h-8 rounded-full bg-indigo-950 text-amber-300 text-xs font-black items-center justify-center">3</span>
+          <p class="text-xs font-extrabold text-slate-900">정밀 분석 · 집필</p>
+          <p class="text-[11px] text-slate-500">당일~24시간 이내 완성</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-indigo-100 text-center space-y-1.5">
+          <span class="inline-flex w-8 h-8 rounded-full bg-indigo-950 text-amber-300 text-xs font-black items-center justify-center">4</span>
+          <p class="text-xs font-extrabold text-slate-900">PDF 이메일 발송</p>
+          <p class="text-[11px] text-slate-500">3일·2회 무료 A/S 포함</p>
+        </div>
+      </div>
+
+      <!-- 입금 계좌 원클릭 복사 카드 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border-2 border-amber-400 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-center sm:text-left">
+          <span class="inline-block text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full mb-1.5">입금 계좌 안내</span>
+          <p class="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+            카카오뱅크 <span class="text-indigo-900">3333-38-9002137</span>
+          </p>
+          <p class="text-xs text-slate-500 mt-0.5">예금주: <strong class="text-slate-800">성○동 (소소한조각)</strong> (신청서 성함과 동일한 이름으로 입금해 주세요)</p>
+        </div>
+        <button type="button" onclick="copyBankAccount()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black shadow-sm transition shrink-0">
+          📋 계좌번호 복사하기
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. 자체 신청서 폼 ==================== -->
+  <section id="apply-form" class="max-w-3xl mx-auto px-5 py-14">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+      <div class="hero-bg text-white p-6 sm:p-8 text-center space-y-2">
+        <span class="text-[11px] font-extrabold tracking-widest text-amber-300 uppercase">APPLICATION FORM</span>
+        <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black">정밀 감정서 신청서 작성</h2>
+        <p class="text-xs sm:text-sm text-slate-300">
+          정보를 꼼꼼히 적어주실수록 현실에 딱 맞는 정밀한 풀이가 완성됩니다.
+        </p>
+      </div>
+
+      <form id="sajuApplyForm" onsubmit="handleFormSubmit(event)" class="p-5 sm:p-8 space-y-6">
+        <!-- 1. 상품 선택 -->
+        <div>
+          <label class="block text-xs font-extrabold text-slate-800 mb-2">1. 신청 상품 선택 <span class="text-rose-500">*</span></label>
+          <select id="fProduct" onchange="onProductChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-bold text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+            <option value="스탠다드 종합형 (19,000원)">★BEST 스탠다드 종합형 — 19,000원 (4대 영역 + 12개월 캘린더)</option>
+            <option value="라이트 핵심형 (9,900원)">라이트 핵심형 — 9,900원 (10년 흐름 + 핵심 고민 1가지)</option>
+            <option value="프리미엄 마스터 / 2인 비교 종합형 (29,000원)">프리미엄 마스터 / 2인 비교·궁합 종합형 — 29,000원 (택1)</option>
+          </select>
+        </div>
+
+        <!-- 2. 본인 기본 정보 -->
+        <div class="space-y-4 bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-200">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-indigo-950">2. 본인(내담자) 정보</h3>
+            <span class="text-[11px] text-slate-500 font-semibold">서머타임·자시 자동 보정 적용</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">성함 (또는 닉네임) <span class="text-rose-500">*</span></label>
+              <input id="fName" type="text" required placeholder="예: 김혜원" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">성별 <span class="text-rose-500">*</span></label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="fGender" value="여성" checked class="peer sr-only" />
+                  <div class="py-2.5 text-center rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600 peer-checked:bg-indigo-900 peer-checked:text-white peer-checked:border-indigo-900 transition">여성</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="fGender" value="남성" class="peer sr-only" />
+                  <div class="py-2.5 text-center rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600 peer-checked:bg-indigo-900 peer-checked:text-white peer-checked:border-indigo-900 transition">남성</div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">양력 / 음력 <span class="text-rose-500">*</span></label>
+              <select id="fCalendar" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="양력">양력</option>
+                <option value="음력(평달)">음력 (평달)</option>
+                <option value="음력(윤달)">음력 (윤달)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">생년월일 <span class="text-rose-500">*</span></label>
+              <input id="fBirthDate" type="date" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-bold text-slate-700">태어난 시간</label>
+                <label class="flex items-center gap-1 text-[11px] font-semibold text-slate-500 cursor-pointer">
+                  <input id="fUnknownTime" type="checkbox" onchange="toggleBirthTime()" class="accent-indigo-900" />
+                  <span>시간 모름</span>
+                </label>
+              </div>
+              <input id="fBirthTime" type="time" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">현재 하시는 일 (직업 / 상황)</label>
+              <input id="fJob" type="text" placeholder="예: 직장인, 자영업, 이직 준비중, 프리랜서" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">현재 연애 · 결혼 상태</label>
+              <select id="fRelation" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="미혼(솔로)">미혼 (솔로)</option>
+                <option value="연애 중">연애 중</option>
+                <option value="결혼 준비 중">결혼 준비 중</option>
+                <option value="기혼">기혼</option>
+                <option value="이혼 / 관계 정리 고민 중">이혼 / 관계 정리 고민 중</option>
+                <option value="기타">기타 / 비공개</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 상대방 정보 토글 -->
+        <div class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs sm:text-sm font-extrabold text-indigo-950">💞 2인 비교 · 궁합 대상자 정보 추가하기</span>
+            <input id="fHasPartner" type="checkbox" onchange="togglePartnerSection()" class="w-5 h-5 accent-indigo-900 rounded" />
+          </label>
+
+          <div id="partnerFieldsBox" class="hidden space-y-3 pt-2 border-t border-indigo-200/70">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">상대방과의 관계</label>
+                <input id="fPartnerRel" type="text" placeholder="예: 배우자, 연인, 썸남, 자녀, 동업자" class="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">상대방 성별 / 양·음력</label>
+                <input id="fPartnerMeta" type="text" placeholder="예: 남성 / 양력" class="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">상대방 생년월일시</label>
+              <input id="fPartnerBirth" type="text" placeholder="예: 1974-01-07 오전 10:00 (모르면 시간모름 기재)" class="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. 핵심 고민 & 질문 -->
+        <div>
+          <label class="block text-xs font-extrabold text-slate-800 mb-1.5">3. 가장 깊이 알고 싶은 핵심 고민 &amp; 질문 <span class="text-rose-500">*</span></label>
+          <textarea id="fConcern" rows="5" required placeholder="현재 처하신 상황과 가장 궁금한 질문을 편하게 적어주세요.&#10;예) 내년 상반기 이직 타이밍이 좋을지, 지금 직장을 버티는 게 나을지 궁금합니다. / 상대방과의 관계에서 제가 먼저 움직여야 할까요?" class="w-full rounded-2xl border border-slate-300 bg-slate-50/50 p-4 text-sm leading-relaxed focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+        </div>
+
+        <!-- 5. 수령 이메일 & 입금자명 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-800 mb-1">4. PDF 감정서를 받으실 이메일 <span class="text-rose-500">*</span></label>
+            <input id="fEmail" type="email" required placeholder="example@naver.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-800 mb-1">5. 입금자명 (확인용) <span class="text-rose-500">*</span></label>
+            <input id="fDepositor" type="text" required placeholder="입금하실 분 성함" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- 안내 및 동의 -->
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-950 space-y-1.5 leading-relaxed">
+          <p class="font-bold">📌 신청 전 꼭 확인해 주세요</p>
+          <p>• 모든 감정서는 입금 확인 순으로 정밀 집필되어 <strong>이메일(소장용 PDF 북)</strong>로 발송됩니다.</p>
+          <p>• 발송 후 <strong>3일 이내 무료 추가 질문 2회</strong>까지 채팅으로 정성껏 답변해 드립니다.</p>
+          <p>• 입력하신 생년월일과 사연은 감정서 작성 외 어떤 용도로도 사용되지 않으며 발송 후 안전하게 파기됩니다.</p>
+        </div>
+
+        <button type="submit" class="w-full py-4 rounded-2xl hero-bg hover:opacity-95 text-amber-300 font-black text-base shadow-xl transition">
+          📜 신청서 완성하고 접수하기 ›
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 8. 자주 묻는 질문 (FAQ) ==================== -->
+  <section class="max-w-3xl mx-auto px-5 pb-16 space-y-4">
+    <div class="text-center space-y-1.5 mb-6">
+      <span class="text-xs font-extrabold tracking-widest text-amber-600 uppercase">FAQ</span>
+      <h2 class="font-serif-editorial text-xl sm:text-2xl font-black text-slate-900">자주 묻는 질문</h2>
+    </div>
+
+    <div class="space-y-2.5" id="faqList">
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <button type="button" onclick="toggleFaq(0)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-sm text-slate-900">
+          <span>Q. 태어난 시간을 정확히 모르는데 신청해도 되나요?</span>
+          <span id="faqIcon0" class="text-amber-600 font-black text-lg transition-transform">+</span>
+        </button>
+        <div id="faqBody0" class="hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+          네, 가능합니다! 생년월일(삼주)만으로도 타고난 기질, 대운, 세운, 그리고 향후 12개월 흐름의 80% 이상을 정밀하게 읽어낼 수 있으며, 부족한 시간 정보는 <strong>주역 64괘 크로스 검증</strong>으로 정교하게 보완해 드립니다.
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <button type="button" onclick="toggleFaq(1)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-sm text-slate-900">
+          <span>Q. 전화나 방문 없이 정말 비대면으로만 진행되나요?</span>
+          <span id="faqIcon1" class="text-amber-600 font-black text-lg transition-transform">+</span>
+        </button>
+        <div id="faqBody1" class="hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+          네, 100% 비대면으로 진행됩니다. 전화 상담은 듣고 나면 금방 잊어버리기 쉽지만, [30초 사주 노트]는 평생 스마트폰이나 PC에 저장해 두고 필요할 때마다 다시 꺼내 볼 수 있는 <strong>단행본 디자인 PDF 북</strong>으로 보내드립니다.
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <button type="button" onclick="toggleFaq(2)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-sm text-slate-900">
+          <span>Q. 신청하고 얼마나 지나면 받아볼 수 있나요?</span>
+          <span id="faqIcon2" class="text-amber-600 font-black text-lg transition-transform">+</span>
+        </button>
+        <div id="faqBody2" class="hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+          입금 확인 후 보통 <strong>당일 저녁 ~ 최대 24시간 이내</strong>에 입력하신 이메일로 발송해 드립니다. 하루 선착순 5분만 정성껏 집필하고 있어, 예약이 몰릴 경우 발송 예정 시각을 먼저 안내해 드립니다.
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <button type="button" onclick="toggleFaq(3)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-sm text-slate-900">
+          <span>Q. 감정서를 읽고 궁금한 점이 생기면 추가로 물어볼 수 있나요?</span>
+          <span id="faqIcon3" class="text-amber-600 font-black text-lg transition-transform">+</span>
+        </button>
+        <div id="faqBody3" class="hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+          물론입니다! PDF 감정서 발송일로부터 <strong>3일 이내 무료 추가 질문 2회</strong>까지 채팅으로 꼼꼼히 답변해 드립니다.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 푸터 ==================== -->
+  <footer class="bg-slate-950 text-slate-400 py-8 text-center text-xs px-4 space-y-1.5">
+    <p class="font-bold text-slate-200">30초 사주 노트 (30s Saju Note) · 소소한조각</p>
+    <p>당신의 시간을 읽고, 가장 현명한 선택의 타이밍을 짚어드립니다.</p>
+    <p class="text-slate-300">문의 및 접수 이메일: <a href="mailto:sajukorean@gmail.com" class="text-amber-300 hover:underline font-semibold">sajukorean@gmail.com</a></p>
+    <p class="text-[11px] text-slate-500 pt-1">Copyright © 30초 사주 노트. All rights reserved.</p>
+  </footer>
+
+  <!-- ==================== 모바일 하단 고정 CTA 바 ==================== -->
+  <div class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 flex items-center gap-2 shadow-2xl">
+    <button type="button" onclick="copyBankAccount()" class="px-3.5 py-3 rounded-xl bg-slate-100 text-slate-900 text-xs font-extrabold shrink-0">
+      📋 계좌복사
+    </button>
+    <a href="#apply-form" class="flex-1 py-3 rounded-xl bg-indigo-950 text-amber-300 text-center text-xs font-black shadow-sm">
+      내 정밀 감정서 신청하기 ›
+    </a>
+  </div>
+
+  <!-- ==================== 신청 완료 및 전송 모달 ==================== -->
+  <div id="submitModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black mb-1">✓ 신청서 정리 &amp; 자동 복사 완료</span>
+          <h3 class="text-lg font-black text-slate-900">마지막 1단계만 남았습니다!</h3>
+        </div>
+        <button type="button" onclick="closeSubmitModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        작성하신 신청서가 클립보드에 <strong>자동 복사</strong>되었습니다.<br/>
+        <strong>당근 채팅방에 그대로 붙여넣기</strong> 하시거나, 아래 <strong>이메일 전송</strong> 버튼을 눌러 접수해 주세요!
+      </p>
+
+      <textarea id="formattedOrderPreview" rows="9" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 leading-relaxed outline-none"></textarea>
+
+      <div class="rounded-xl bg-amber-50 border border-amber-300 p-3 flex items-center justify-between gap-2">
+        <div class="text-xs">
+          <p class="font-extrabold text-amber-950">카카오뱅크 3333-38-9002137</p>
+          <p class="text-[11px] text-amber-800">예금주: 성○동 (소소한조각)</p>
+        </div>
+        <button type="button" onclick="copyBankAccount()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shrink-0">계좌 복사</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="copyFormattedOrder()" class="py-3 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-300 text-xs font-black transition">
+          📋 신청서 다시 복사하기
+        </button>
+        <button type="button" onclick="sendOrderViaEmail()" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">
+          ✉️ 이메일 앱으로 바로 보내기
+        </button>
+      </div>
+      <a href="https://www.daangn.com/kr/local-profile/jja9cw57jcc3/?referrer=share" target="_blank" rel="noopener noreferrer" class="block w-full py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-center text-xs sm:text-sm font-black shadow-md transition">
+        🥕 당근 '30초 사주' 채팅방으로 바로 이동하기 ›
+      </a>
+    </div>
+  </div>
+
+  <!-- 하단 상태 토스트 알림 -->
+  <div id="toastBox" class="hidden fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-amber-300 text-xs font-extrabold px-5 py-3 rounded-full shadow-2xl border border-amber-400/40 whitespace-nowrap"></div>
+
+  <script>
+    // ==================== 1. 상담가 프로필 · 자격증 · 채널 설정 (여기만 수정하면 화면에 자동 반영됩니다) ====================
+    const COUNSELOR_PROFILE = {
+      brandName: '상담가 30초 사주 (소소한조각)',
+      oneLiner: '"어려운 한자 풀이 대신, 오늘 당장 행동할 수 있는 현실의 시간표를 그려드립니다."',
+      kinGrade: '지식iN 고수',
+      kinDesc: '네이버 지식iN 사주·운세·타로·꿈해몽 분야 활동 및 다수 채택 답변가',
+      kinUrl: 'https://m.kin.naver.com/profile/index.naver?u=hg4gLJWAIAsWqxtTKIl2uLWl1Zc0GSefhBhqOojJNt8%3D',
+      daangnBadge: '당근 비즈프로필 운영',
+      daangnDesc: '당근 비즈프로필 정식 운영 · 100% 비대면 채팅 및 단행본 PDF 감정서 발송',
+      daangnUrl: 'https://www.daangn.com/kr/local-profile/jja9cw57jcc3/?referrer=share',
+      certificates: [
+        '명리심리상담사 1급 (한국심리교육협회 · 제2022-000887호)',
+        '명리심리상담사 2급 (한국심리교육협회 · 2026.12 취득)',
+        '사주·주역 64괘 교차 해석 연구'
+      ],
+      careers: [
+        '한국심리교육협회(KPEI) 명리심리상담사 1·2급 정식 취득',
+        '네이버 지식iN 사주·타로·꿈해몽 분야 고수 활동',
+        '당근 비즈프로필 [30초 사주 노트] 정식 운영',
+        '서머타임·자시 경계 이중검증 정밀 만세력 및 단행본 PDF 북 직접 집필'
+      ]
+    };
+
+    // ==================== 2. 계좌 및 접수 설정 ====================
+    const BANK_ACCOUNT_NUMBER = '3333389002137';
+    const COUNSELOR_EMAIL = 'sajukorean@gmail.com';
+    const FORMSPREE_ENDPOINT = ''; // 선택: 무료 Formspree URL
+
+    // 프로필 섹션 자동 렌더링
+    function renderCounselorProfile() {
+      const p = COUNSELOR_PROFILE;
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('profBrandName', p.brandName);
+      setText('profOneLiner', p.oneLiner);
+      setText('profKinGrade', p.kinGrade);
+      setText('profKinDesc', p.kinDesc);
+      setText('profDaangnBadge', p.daangnBadge);
+      setText('profDaangnDesc', p.daangnDesc);
+
+      if (p.kinUrl) {
+        const kinA = document.getElementById('profKinLink');
+        if (kinA) { kinA.href = p.kinUrl; kinA.classList.remove('hidden'); }
+      }
+      if (p.daangnUrl) {
+        const dgA = document.getElementById('profDaangnLink');
+        if (dgA) { dgA.href = p.daangnUrl; dgA.classList.remove('hidden'); }
+      }
+
+      const certUl = document.getElementById('profCertList');
+      if (certUl) {
+        certUl.innerHTML = p.certificates.map(c => `<li class="flex items-start gap-1.5"><span class="text-indigo-600 font-black">•</span><span>${c}</span></li>`).join('');
+      }
+      const careerUl = document.getElementById('profCareerList');
+      if (careerUl) {
+        careerUl.innerHTML = p.careers.map(c => `<li class="flex items-start gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100"><span class="text-amber-500 font-black shrink-0">✓</span><span class="leading-snug">${c}</span></li>`).join('');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', renderCounselorProfile);
+
+    // 토스트 알림
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function safeCopyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+            showToast('복사가 제한된 환경입니다. 텍스트를 직접 길게 눌러 복사해 주세요.');
+          });
+        }
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyBankAccount() {
+      safeCopyText(BANK_ACCOUNT_NUMBER, '✅ 카카오뱅크 계좌번호(3333389002137)가 복사되었습니다!');
+    }
+
+    function chooseProductAndScroll(productValue, openPartner) {
+      const sel = document.getElementById('fProduct');
+      if (sel) sel.value = productValue;
+      const partnerChk = document.getElementById('fHasPartner');
+      if (partnerChk) {
+        partnerChk.checked = Boolean(openPartner);
+        togglePartnerSection();
+      }
+      const target = document.getElementById('apply-form');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`✅ [${productValue}] 상품이 선택되었습니다!`);
+    }
+
+    function onProductChange() {
+      const val = document.getElementById('fProduct').value;
+      if (val.includes('2인')) {
+        document.getElementById('fHasPartner').checked = true;
+        togglePartnerSection();
+      }
+    }
+
+    function toggleBirthTime() {
+      const unknown = document.getElementById('fUnknownTime').checked;
+      const timeInput = document.getElementById('fBirthTime');
+      timeInput.disabled = unknown;
+      if (unknown) timeInput.value = '';
+    }
+
+    function togglePartnerSection() {
+      const checked = document.getElementById('fHasPartner').checked;
+      document.getElementById('partnerFieldsBox').classList.toggle('hidden', !checked);
+    }
+
+    function toggleFaq(idx) {
+      const body = document.getElementById('faqBody' + idx);
+      const icon = document.getElementById('faqIcon' + idx);
+      if (!body || !icon) return;
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !isHidden);
+      icon.textContent = isHidden ? '−' : '+';
+    }
+
+    function buildFormattedOrderText() {
+      const product = document.getElementById('fProduct').value;
+      const name = document.getElementById('fName').value.trim();
+      const gender = document.querySelector('input[name="fGender"]:checked')?.value || '여성';
+      const calendar = document.getElementById('fCalendar').value;
+      const birthDate = document.getElementById('fBirthDate').value;
+      const unknownTime = document.getElementById('fUnknownTime').checked;
+      const birthTime = unknownTime ? '시간 모름' : (document.getElementById('fBirthTime').value || '미입력');
+      const job = document.getElementById('fJob').value.trim() || '미입력';
+      const relation = document.getElementById('fRelation').value;
+      const hasPartner = document.getElementById('fHasPartner').checked;
+      const partnerRel = document.getElementById('fPartnerRel').value.trim();
+      const partnerMeta = document.getElementById('fPartnerMeta').value.trim();
+      const partnerBirth = document.getElementById('fPartnerBirth').value.trim();
+      const concern = document.getElementById('fConcern').value.trim();
+      const email = document.getElementById('fEmail').value.trim();
+      const depositor = document.getElementById('fDepositor').value.trim();
+
+      const lines = [
+        `[30초 사주 노트 정밀 감정서 신청서]`,
+        `■ 신청 상품: ${product}`,
+        `■ 성함(닉네임): ${name} (${gender})`,
+        `■ 생년월일시: ${calendar} ${birthDate} / ${birthTime}`,
+        `■ 직업 · 관계상태: ${job} / ${relation}`
+      ];
+
+      if (hasPartner) {
+        lines.push(`■ 비교 대상자: ${partnerRel || '상대방'} (${partnerMeta || '성별/양음력 미입력'}) / ${partnerBirth || '생년월일시 미입력'}`);
+      }
+
+      lines.push(
+        `■ 수령 이메일: ${email}`,
+        `■ 입금자명: ${depositor} (카카오뱅크 3333-38-9002137 성○동·소소한조각)`,
+        ``,
+        `[핵심 고민 및 질문]`,
+        concern
+      );
+
+      return lines.join('\n');
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      const formatted = buildFormattedOrderText();
+
+      if (FORMSPREE_ENDPOINT) {
+        try {
+          await fetch(FORMSPREE_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              name: document.getElementById('fName').value.trim(),
+              email: document.getElementById('fEmail').value.trim(),
+              message: formatted
+            })
+          });
+        } catch (err) {}
+      }
+
+      document.getElementById('formattedOrderPreview').value = formatted;
+      safeCopyText(formatted, '✅ 신청서가 완성되어 클립보드에 자동 복사되었습니다!');
+      document.getElementById('submitModal').classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submitModal').classList.add('hidden');
+    }
+
+    function copyFormattedOrder() {
+      const txt = document.getElementById('formattedOrderPreview').value;
+      safeCopyText(txt, '📋 신청서 내용이 클립보드에 복사되었습니다! 당근 채팅방에 붙여넣기 해주세요.');
+    }
+
+    function sendOrderViaEmail() {
+      const name = document.getElementById('fName').value.trim() || '내담자';
+      const product = document.getElementById('fProduct').value;
+      const body = document.getElementById('formattedOrderPreview').value;
+      const subject = `[30초 사주 노트 신청] ${name} 님 — ${product}`;
+      const mailto = `mailto:${encodeURIComponent(COUNSELOR_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailto;
+    }
+  </script>
+</body>
+</html>
