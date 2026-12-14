@@ -489,19 +489,23 @@
           <!-- 이메일 발송 초안 박스 -->
           <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 space-y-2.5 no-print">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold text-indigo-950">📧 고객 발송용 이메일 제목 · 본문 초안 (3일·2회 무료 A/S 경계선 자동 포함)</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-indigo-950">📧 고객 발송용 Gmail 바로 보내기 (받는사람·제목·본문 자동입력)</span>
                 <span id="pdfFileNamePreview" class="text-[11px] bg-white px-2 py-0.5 rounded border border-indigo-200 text-indigo-800 font-semibold">파일명: 고객님.pdf</span>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="copyEmailDraft()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 text-xs font-bold">
-                  📋 메일 내용 복사
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="copyEmailDraft()" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 text-xs font-bold">
+                  📋 내용 복사
                 </button>
-                <button onclick="openMailClientWithDraft()" class="px-3 py-1 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm">
-                  ✉️ 메일 앱 바로 열기
+                <button onclick="sharePaidPdfToGmailApp()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm" title="스마트폰에서 Gmail 앱으로 PDF 파일까지 한 번에 첨부 공유합니다">
+                  📎 모바일 앱(PDF첨부)
+                </button>
+                <button id="btnSendGmailWeb" onclick="sendViaGmailWeb()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
+                  ✉️ Gmail로 바로 보내기
                 </button>
               </div>
             </div>
+            <div id="gmailAttachGuideBanner" class="hidden rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 text-[11px] text-amber-950 font-semibold leading-relaxed"></div>
             <input id="emailSubjectDraft" type="text" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 outline-none" />
             <textarea id="emailBodyDraft" rows="4" class="w-full rounded-lg border border-indigo-200 bg-white p-2.5 text-xs text-slate-700 leading-relaxed outline-none"></textarea>
           </div>
@@ -3097,23 +3101,14 @@ ${part2Text.slice(-1600)}
       return lines;
     }
 
-    // ==================== 정밀 감정서 멀티페이지 A4 캔버스 렌더링 & 즉시 PDF 다운로드 ====================
-    async function downloadPaidBookPdfFile() {
+    let lastSavedPaidPdfSignature = '';
+
+    // ==================== 정밀 감정서 멀티페이지 A4 PDF Blob 동기 생성기 ====================
+    function createPaidBookPdfBlob() {
       const content = document.getElementById('paidOutputText').value.trim();
-      if (!content) return showToast('먼저 정밀 감정서를 생성해 주세요.');
+      if (!content) return null;
 
-      const btn = document.getElementById('btnDirectPdfDownload');
-      const origLabel = btn ? btn.textContent : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '⏳ PDF 파일 생성 중...';
-      }
-      showToast('⏳ 정밀 감정서 PDF 북을 생성하고 있습니다...');
-
-      try {
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-        }
+      if (true) {
 
         const clientName = document.getElementById('paidClientName').value.trim() || '의뢰인';
         const gender = document.getElementById('paidClientGender').value.trim();
@@ -3687,8 +3682,40 @@ ${part2Text.slice(-1600)}
           pCtx.textAlign = 'left';
         }
 
-        downloadCanvasesAsPdf(pages, fileName, { fitMode: 'cover' });
-        showToast(`📥 ${fileName} PDF 저장 완료! (${pages.length}페이지)`);
+        const pdfBytes = buildPdfBytesFromCanvases(pages, { fitMode: 'cover' });
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const signature = `${fileName}::${content.length}::${content.slice(0, 60)}::${content.slice(-60)}`;
+        return { blob, fileName, pageCount: pages.length, signature };
+      }
+    }
+
+    function triggerBlobFileDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }
+
+    function downloadPaidBookPdfFile() {
+      const content = document.getElementById('paidOutputText').value.trim();
+      if (!content) return showToast('먼저 정밀 감정서를 생성해 주세요.');
+
+      const btn = document.getElementById('btnDirectPdfDownload');
+      const origLabel = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ PDF 파일 생성 중...';
+      }
+      try {
+        const built = createPaidBookPdfBlob();
+        if (!built) return;
+        triggerBlobFileDownload(built.blob, built.fileName);
+        lastSavedPaidPdfSignature = built.signature;
+        showToast(`📥 ${built.fileName} PDF 저장 완료! (${built.pageCount}페이지)`);
       } catch (err) {
         showToast('PDF 생성 중 오류: ' + err.message);
       } finally {
@@ -3768,11 +3795,92 @@ ${part2Text.slice(-1600)}
       });
     }
 
-    function openMailClientWithDraft() {
+    // ==================== Gmail 웹(/mail/u/0/) 편지쓰기 자동 실행 + PDF 자동 준비 ====================
+    function sendViaGmailWeb() {
       const to = document.getElementById('paidClientEmail')?.value.trim() || '';
       const subj = document.getElementById('emailSubjectDraft')?.value || '';
       const body = document.getElementById('emailBodyDraft')?.value || '';
-      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      const content = document.getElementById('paidOutputText')?.value.trim() || '';
+
+      let pdfFileName = getFormattedPdfFileName() + '.pdf';
+      let autoSavedNow = false;
+
+      // 작성된 감정서가 있고 아직 PDF로 내려받지 않았다면 다운로드 폴더 최상단에 즉시 자동 저장
+      if (content) {
+        try {
+          const currentSig = `${pdfFileName}::${content.length}::${content.slice(0, 60)}::${content.slice(-60)}`;
+          if (lastSavedPaidPdfSignature !== currentSig) {
+            const built = createPaidBookPdfBlob();
+            if (built) {
+              pdfFileName = built.fileName;
+              triggerBlobFileDownload(built.blob, built.fileName);
+              lastSavedPaidPdfSignature = built.signature;
+              autoSavedNow = true;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 본문 클립보드 백업 복사
+      if (navigator.clipboard && body) {
+        navigator.clipboard.writeText(body).catch(() => {});
+      }
+
+      // Gmail 웹 편지쓰기 창(받는사람 · 제목 · 본문 자동 입력) 새 탭 열기
+      const gmailComposeUrl = `https://mail.google.com/mail/u/0/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      const win = window.open(gmailComposeUrl, '_blank');
+      if (!win) {
+        window.location.href = gmailComposeUrl;
+      }
+
+      // 첨부파일 안내 배너 표시
+      const guideEl = document.getElementById('gmailAttachGuideBanner');
+      if (guideEl) {
+        guideEl.innerHTML = content
+          ? `✅ Gmail 편지쓰기 창(받는 사람·제목·본문 자동 입력)이 열렸습니다! 브라우저 보안상 파일 첨부만 직접 눌러주셔야 하며, <strong>다운로드 폴더 맨 위에 ${autoSavedNow ? '방금 자동 저장된' : '저장된'} [${escapeHtmlSafe(pdfFileName)}]</strong> 파일을 첨부(📎)해 주세요.`
+          : `✅ Gmail 편지쓰기 창(받는 사람·제목·본문 자동 입력)이 열렸습니다! 작성된 감정서 PDF 파일을 첨부(📎)해 발송해 주세요.`;
+        guideEl.classList.remove('hidden');
+      }
+
+      showToast(autoSavedNow
+        ? `📥 ${pdfFileName} 자동 저장 후 Gmail 편지쓰기 창을 열었습니다!`
+        : '✉️ Gmail 편지쓰기 창(받는사람·제목·본문 입력 완료)을 열었습니다!');
+    }
+
+    // ==================== 모바일 Gmail 앱으로 PDF 파일까지 직접 첨부 공유 ====================
+    async function sharePaidPdfToGmailApp() {
+      const content = document.getElementById('paidOutputText')?.value.trim() || '';
+      const subj = document.getElementById('emailSubjectDraft')?.value || '';
+      const body = document.getElementById('emailBodyDraft')?.value || '';
+
+      if (!content) {
+        return sendViaGmailWeb();
+      }
+
+      try {
+        const built = createPaidBookPdfBlob();
+        if (built) {
+          const pdfFile = new File([built.blob], built.fileName, { type: 'application/pdf' });
+          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            await navigator.share({
+              files: [pdfFile],
+              title: subj,
+              text: body
+            });
+            showToast(`📎 ${built.fileName} 파일과 함께 공유 창을 열었습니다!`);
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      // 데스크톱 PC 등 파일 직접 공유 미지원 환경에서는 Gmail 웹 편지쓰기로 자동 전환
+      sendViaGmailWeb();
+    }
+
+    function openMailClientWithDraft() {
+      sendViaGmailWeb();
     }
 
     // ==================== 4. 정밀 만세력 · 서머타임 보정 · 간지 검사기 엔진 ====================
