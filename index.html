@@ -188,7 +188,6 @@
               <button onclick="adjustFontSize('freeOutputBox', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">가-</button>
               <button onclick="adjustFontSize('freeOutputBox', 1)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">가+</button>
               <button onclick="clearSingleText('freeOutputBox')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-bold">비우기</button>
-              <button onclick="continueTruncatedOutput('freeOutputBox')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold transition" title="글이 중간에 끊겼을 때 이어서 작성합니다">➕ 이어쓰기</button>
               <button onclick="copyText('freeOutputBox')" class="px-3.5 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm transition">
                 📋 전체 복사
               </button>
@@ -197,7 +196,7 @@
 
           <div id="freeGanjiAuditBanner" class="hidden mb-2.5 rounded-xl px-3 py-2 text-xs font-bold border"></div>
 
-          <textarea id="freeOutputBox" rows="17" style="font-size: 15px;" placeholder="왼쪽에 질문자 사연이나 타로·꿈 내용을 입력하고 생성 버튼을 누르면, 날씨·연말 상투어 없이 질문 내용에 꼭 맞춘 첫 문장과 쉬운 비유 풀이가 완성됩니다. (유료 상담 유도는 엑스퍼트 자동 카드에 맡기고 본문에는 넣지 않습니다.)" class="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+          <textarea id="freeOutputBox" rows="17" oninput="updateGenerateButtonLabels()" style="font-size: 15px;" placeholder="왼쪽에 질문자 사연이나 타로·꿈 내용을 입력하고 생성 버튼을 누르면, 날씨·연말 상투어 없이 질문 내용에 꼭 맞춘 첫 문장과 쉬운 비유 풀이가 완성됩니다. (유료 상담 유도는 엑스퍼트 자동 카드에 맡기고 본문에는 넣지 않습니다.)" class="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
         </div>
       </div>
     </section>
@@ -476,7 +475,6 @@
               <button onclick="adjustFontSize('paidOutputText', -1)" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">가-</button>
               <button onclick="adjustFontSize('paidOutputText', 1)" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">가+</button>
               <button onclick="clearSingleText('paidOutputText')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">비우기</button>
-              <button onclick="continueTruncatedOutput('paidOutputText')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold transition" title="글이 중간에 끊겼을 때 마지막 문장부터 이어서 작성합니다">➕ 이어쓰기</button>
               <button onclick="copyText('paidOutputText')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">📋 본문 복사</button>
               <button onclick="openPaidPdfPreviewModal()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm">
                 📖 PDF 북 미리보기 · 저장
@@ -486,7 +484,7 @@
 
           <div id="paidGanjiAuditBanner" class="hidden rounded-xl px-3 py-2 text-xs font-bold border no-print"></div>
 
-          <textarea id="paidOutputText" rows="16" style="font-size: 14.5px;" placeholder="내담자 정보와 질문을 입력한 뒤 '정밀 감정서 집필하기'를 누르면 한자어 없는 자연 물상 비유와 따뜻한 위로가 담긴 고품격 감정서가 작성됩니다." class="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+          <textarea id="paidOutputText" rows="16" oninput="updateGenerateButtonLabels(); updateEmailDraftPreview();" style="font-size: 14.5px;" placeholder="내담자 정보와 질문을 입력한 뒤 '정밀 감정서 집필하기'를 누르면 한자어 없는 자연 물상 비유와 따뜻한 위로가 담긴 고품격 감정서가 작성됩니다." class="w-full flex-1 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
 
           <!-- 이메일 발송 초안 박스 -->
           <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 space-y-2.5 no-print">
@@ -925,14 +923,17 @@
             <span id="modalPdfFileBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold"></span>
             <span id="modalPdfCharCount" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold"></span>
           </h3>
-          <p class="text-[11px] text-slate-300 mt-0.5">단행본 출판 디자인 적용 · 확인 후 PDF 다른 이름으로 저장을 눌러주세요</p>
+          <p class="text-[11px] text-slate-300 mt-0.5">단행본 출판 디자인 적용 · 인쇄 화면 없이 실제 PDF 파일이 즉시 다운로드됩니다</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="executeCleanPdfSave()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-sm transition">
-            🖨️ PDF 다른 이름으로 저장
+          <button id="btnDirectPdfDownload" onclick="downloadPaidBookPdfFile()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-sm transition">
+            📥 PDF 파일 즉시 저장
           </button>
-          <button onclick="downloadPaidBookHtmlFile()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition">
-            📥 문서 파일 즉시 다운로드
+          <button onclick="downloadPaidBookHtmlFile()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">
+            📄 HTML 저장
+          </button>
+          <button onclick="executeCleanPdfSave()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-semibold transition" title="브라우저 인쇄 대화상자 열기">
+            🖨️ 인쇄
           </button>
           <button onclick="closePaidPdfPreviewModal()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
             ✕ 닫기
@@ -1441,6 +1442,25 @@ ${paidReportContext ? `[참고용 최근 작성 감정서 일부 요약]\n${paid
     }
 
     // ==================== 모바일 편의 기능 ====================
+    function updateGenerateButtonLabels() {
+      const freeBtn = document.getElementById('btnGenerateFree');
+      const freeBox = document.getElementById('freeOutputBox');
+      if (freeBtn && freeBox && !freeBtn.disabled) {
+        const hasFree = freeBox.value.trim().length > 0;
+        freeBtn.innerHTML = hasFree
+          ? '<span>✨ 질문 맞춤 풀이 이어서 계속 생성하기</span>'
+          : '<span>✨ 질문 맞춤 풀이 생성하기 (지식iN 안전형)</span>';
+      }
+      const paidBtn = document.getElementById('btnGeneratePaid');
+      const paidBox = document.getElementById('paidOutputText');
+      if (paidBtn && paidBox && !paidBtn.disabled) {
+        const hasPaid = paidBox.value.trim().length > 0;
+        paidBtn.textContent = hasPaid
+          ? '📜 정밀 감정서 이어서 계속 집필하기'
+          : '📜 선택한 등급으로 정밀 감정서 집필하기';
+      }
+    }
+
     function clearSingleText(id) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -1448,6 +1468,7 @@ ${paidReportContext ? `[참고용 최근 작성 감정서 일부 요약]\n${paid
       if (id.startsWith('paid')) undoPaidStack = el.value;
       el.value = '';
       saveDraftState();
+      updateGenerateButtonLabels();
     }
     function undoFreeText() {
       if (!undoFreeStack) return showToast('복구할 이전 내용이 없습니다.');
@@ -1465,6 +1486,7 @@ ${paidReportContext ? `[참고용 최근 작성 감정서 일부 요약]\n${paid
       document.getElementById('freeOutputBox').value = '';
       clearImages('free');
       saveDraftState();
+      updateGenerateButtonLabels();
       showToast('입력 글과 첨부 사진이 초기화되었습니다.');
     }
     function resetAllPaidForm() {
@@ -1476,6 +1498,7 @@ ${paidReportContext ? `[참고용 최근 작성 감정서 일부 요약]\n${paid
       clearImages('paid');
       saveDraftState();
       updateEmailDraftPreview();
+      updateGenerateButtonLabels();
       showToast('유료 감정서 입력이 초기화되었습니다.');
     }
     async function pasteToInput(id) {
@@ -1780,10 +1803,27 @@ ${tailSnippet}
     async function generateFreeSajuAnswer() {
       const q = document.getElementById('freeQuestionInput').value.trim();
       const imgs = imageStore.free;
-      if (!q && imgs.length === 0) return showToast('질문 내용이나 캡처 이미지를 입력해 주세요.');
+      const outBox = document.getElementById('freeOutputBox');
+      const existingOut = outBox ? outBox.value.trim() : '';
+
+      if (!q && imgs.length === 0 && !existingOut) {
+        return showToast('질문 내용이나 캡처 이미지를 입력해 주세요.');
+      }
 
       const btn = document.getElementById('btnGenerateFree');
       btn.disabled = true;
+
+      if (existingOut) {
+        btn.textContent = '⏳ 이전 답변의 마지막 문장 뒤부터 이어서 작성하는 중...';
+        try {
+          await continueTruncatedOutput('freeOutputBox');
+        } finally {
+          btn.disabled = false;
+          updateGenerateButtonLabels();
+        }
+        return;
+      }
+
       btn.textContent = '⏳ 질문에 맞춘 안전한 풀이를 작성하는 중...';
 
       const counselorName = getCounselorName();
@@ -1850,7 +1890,7 @@ ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
         showToast('오류: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>✨ 질문 맞춤 풀이 생성하기 (지식iN 안전형)</span>';
+        updateGenerateButtonLabels();
       }
     }
 
@@ -1895,13 +1935,28 @@ ${q || '(첨부된 이미지를 판독하여 풀이해 주세요)'}
       const usePartner = document.getElementById('optPartner').checked;
       const partnerInfo = document.getElementById('paidPartnerInfo').value.trim();
       const imgs = imageStore.paid;
+      const paidBox = document.getElementById('paidOutputText');
+      const existingPaid = paidBox ? paidBox.value.trim() : '';
 
-      if (!questions && !msData && imgs.length === 0) {
+      if (!questions && !msData && imgs.length === 0 && !existingPaid) {
         return showToast('만세력 데이터나 내담자의 질문 내용을 입력해 주세요.');
       }
 
       const btn = document.getElementById('btnGeneratePaid');
       btn.disabled = true;
+
+      // 이미 작성된 원고가 있을 때 메인 버튼을 다시 누르면 지우지 않고 끊긴 뒷부분부터 계속 이어서 추가
+      if (existingPaid) {
+        btn.textContent = '⏳ 끊긴 부분 뒤부터 나머지 월별 캘린더 · 에필로그 이어 쓰는 중...';
+        try {
+          await continueTruncatedOutput('paidOutputText');
+        } finally {
+          btn.disabled = false;
+          updateGenerateButtonLabels();
+        }
+        return;
+      }
+
       btn.textContent = '⏳ 5,000자+ 고밀도 정밀 감정서를 집필하고 있습니다... (약 20~40초 소요)';
 
       const nowObj = new Date();
@@ -2060,11 +2115,29 @@ ${part1Text.slice(0, 1400)}
    - 작성 대상 12개월 전체 목록: ${monthChecklistText} (총 12개월 모두 개별 항목으로 작성)
 ${part2ExtraChapters}
 `;
-          const part2Text = await callGeminiAPI(part2Prompt, []);
-          report = part1Text.trim() + '
+          let part2Text = await callGeminiAPI(part2Prompt, []);
+          const lastMonthLabel = monthList[11];
+          for (let autoRetry = 0; autoRetry < 2; autoRetry++) {
+            const hasLastMonth = part2Text.includes(lastMonthLabel) || part2Text.includes(`${monthList[11].split(' ')[1]}`);
+            const hasEpilogue = /에필로그/.test(part2Text);
+            if (hasLastMonth && hasEpilogue) break;
+            btn.textContent = `⏳ [마무리 자동 보완 ${autoRetry + 1}] 남은 달(${lastMonthLabel}까지) 및 에필로그 완성 중...`;
+            const finishPrompt = `
+당신은 '[30초 사주 노트]'의 수석 상담가 '${counselorName}'입니다.
+의뢰인 '${clientName}'님의 정밀 감정서 2부(12개월 캘린더 ~ 에필로그)가 중간에 끊겼습니다.
+앞에 작성된 문장을 절대 반복하지 말고, 아래 [마지막 작성 부분]의 끝부분 바로 다음 문장부터 이어서 **${lastMonthLabel}까지의 모든 남은 달**과 **후속 장**, 그리고 **[에필로그]**까지 빠짐없이 완성해 주세요. (별표 **, 마크다운 ## 금지)
 
+[12개월 전체 목록]
+${monthChecklistText}
 
-' + part2Text.trim();
+[마지막 작성 부분]
+${part2Text.slice(-1600)}
+`;
+            const extraTail = await callGeminiAPI(finishPrompt, []);
+            if (!extraTail) break;
+            part2Text = part2Text.trim() + '\n\n' + extraTail.trim();
+          }
+          report = part1Text.trim() + '\n\n\n' + part2Text.trim();
         } else {
           report = await callGeminiAPI(prompt, imgs);
         }
@@ -2077,7 +2150,7 @@ ${part2ExtraChapters}
         showToast('오류: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = '📜 선택한 등급으로 정밀 감정서 집필하기';
+        updateGenerateButtonLabels();
       }
     }
 
@@ -2850,6 +2923,765 @@ ${part2ExtraChapters}
       if (modal) modal.classList.add('hidden');
     }
 
+    // ==================== 무설치 순수 JS 멀티페이지 PDF 바이너리 생성 엔진 ====================
+    function buildPdfBytesFromCanvases(canvases, options = {}) {
+      const pageW = 595.28; // A4 width in pt
+      const pageH = 841.89; // A4 height in pt
+      const fitMode = options.fitMode || 'cover'; // 'cover' (full page) or 'contain' (centered with margin)
+      const margin = options.margin ?? 20;
+
+      const enc = new TextEncoder();
+      const chunks = [];
+      let byteLen = 0;
+      const offsets = [0]; // object 0 is free
+
+      const pushStr = (s) => {
+        const b = enc.encode(s);
+        chunks.push(b);
+        byteLen += b.length;
+      };
+      const pushBytes = (b) => {
+        chunks.push(b);
+        byteLen += b.length;
+      };
+      const startObj = (objNum) => {
+        offsets[objNum] = byteLen;
+        pushStr(`${objNum} 0 obj\n`);
+      };
+      const endObj = () => {
+        pushStr(`endobj\n`);
+      };
+
+      pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+      // Object 1: Catalog, Object 2: Pages
+      const totalPages = canvases.length;
+      const pageObjNums = [];
+      for (let i = 0; i < totalPages; i++) {
+        pageObjNums.push(3 + i * 3);
+      }
+
+      startObj(1);
+      pushStr('<< /Type /Catalog /Pages 2 0 R >>\n');
+      endObj();
+
+      startObj(2);
+      pushStr(`<< /Type /Pages /Kids [${pageObjNums.map(n => n + ' 0 R').join(' ')}] /Count ${totalPages} >>\n`);
+      endObj();
+
+      for (let i = 0; i < totalPages; i++) {
+        const cv = canvases[i];
+        const dataUrl = cv.toDataURL('image/jpeg', 0.92);
+        const b64 = dataUrl.split(',')[1];
+        const binStr = atob(b64);
+        const jpgBytes = new Uint8Array(binStr.length);
+        for (let k = 0; k < binStr.length; k++) {
+          jpgBytes[k] = binStr.charCodeAt(k);
+        }
+
+        const pageObj = 3 + i * 3;
+        const contentObj = pageObj + 1;
+        const imgObj = pageObj + 2;
+
+        let drawW = pageW;
+        let drawH = pageH;
+        let drawX = 0;
+        let drawY = 0;
+
+        if (fitMode === 'contain') {
+          const availW = pageW - margin * 2;
+          const availH = pageH - margin * 2;
+          const scale = Math.min(availW / cv.width, availH / cv.height);
+          drawW = cv.width * scale;
+          drawH = cv.height * scale;
+          drawX = (pageW - drawW) / 2;
+          drawY = (pageH - drawH) / 2;
+        }
+
+        const contentStream = `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+
+        startObj(pageObj);
+        pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${contentObj} 0 R >>\n`);
+        endObj();
+
+        startObj(contentObj);
+        pushStr(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\n`);
+        endObj();
+
+        startObj(imgObj);
+        pushStr(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`);
+        pushBytes(jpgBytes);
+        pushStr(`\nendstream\n`);
+        endObj();
+      }
+
+      const xrefOffset = byteLen;
+      const maxObj = 2 + totalPages * 3;
+      pushStr(`xref\n0 ${maxObj + 1}\n`);
+      pushStr('0000000000 65535 f \n');
+      for (let objId = 1; objId <= maxObj; objId++) {
+        const off = String(offsets[objId] || 0).padStart(10, '0');
+        pushStr(`${off} 00000 n \n`);
+      }
+      pushStr(`trailer\n<< /Size ${maxObj + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+      const out = new Uint8Array(byteLen);
+      let pos = 0;
+      for (const c of chunks) {
+        out.set(c, pos);
+        pos += c.length;
+      }
+      return out;
+    }
+
+    function downloadCanvasesAsPdf(canvases, fileName, options = {}) {
+      const pdfBytes = buildPdfBytesFromCanvases(canvases, options);
+      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }
+
+    // ==================== 한국어 줄바꿈 유틸 (캔버스 PDF 렌더링용) ====================
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const lines = [];
+      const paragraphs = String(text || '').split('\n');
+      for (const para of paragraphs) {
+        const trimmed = para.trim();
+        if (!trimmed) {
+          lines.push('');
+          continue;
+        }
+        let current = '';
+        for (let i = 0; i < trimmed.length; i++) {
+          const ch = trimmed[i];
+          const test = current + ch;
+          if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+            // 가능하면 직전 공백에서 자연스럽게 줄바꿈
+            const lastSpace = current.lastIndexOf(' ');
+            if (lastSpace > current.length * 0.55) {
+              lines.push(current.slice(0, lastSpace).trim());
+              current = current.slice(lastSpace + 1) + ch;
+            } else {
+              lines.push(current.trim());
+              current = ch;
+            }
+          } else {
+            current = test;
+          }
+        }
+        if (current.trim()) lines.push(current.trim());
+      }
+      return lines;
+    }
+
+    // ==================== 정밀 감정서 멀티페이지 A4 캔버스 렌더링 & 즉시 PDF 다운로드 ====================
+    async function downloadPaidBookPdfFile() {
+      const content = document.getElementById('paidOutputText').value.trim();
+      if (!content) return showToast('먼저 정밀 감정서를 생성해 주세요.');
+
+      const btn = document.getElementById('btnDirectPdfDownload');
+      const origLabel = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ PDF 파일 생성 중...';
+      }
+      showToast('⏳ 정밀 감정서 PDF 북을 생성하고 있습니다...');
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+
+        const clientName = document.getElementById('paidClientName').value.trim() || '의뢰인';
+        const gender = document.getElementById('paidClientGender').value.trim();
+        const birth = document.getElementById('paidBirthInfo').value.trim();
+        const meta = [gender, birth].filter(Boolean).join(' · ');
+        const today = new Date().toISOString().slice(0, 10);
+        const fileName = getFormattedPdfFileName() + '.pdf';
+        const counselorName = getCounselorName();
+        const pitch = getTrustPitch();
+
+        const PW = 1240; // A4 @ 150 DPI
+        const PH = 1754;
+        const MX = 104;
+        const CONTENT_W = PW - MX * 2;
+        const TOP_Y = 148;
+        const BOTTOM_Y = PH - 125;
+
+        const fontSans = "'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+        const fontSerif = "'Noto Serif KR', Georgia, serif";
+
+        const pages = [];
+
+        // ---------- PAGE 1: 프리미엄 표지 ----------
+        const cover = document.createElement('canvas');
+        cover.width = PW;
+        cover.height = PH;
+        const cctx = cover.getContext('2d');
+
+        const covGrad = cctx.createLinearGradient(0, 0, PW, PH);
+        covGrad.addColorStop(0, '#0b1120');
+        covGrad.addColorStop(0.55, '#161d3a');
+        covGrad.addColorStop(1, '#1e1b4b');
+        cctx.fillStyle = covGrad;
+        cctx.fillRect(0, 0, PW, PH);
+
+        // 외곽 골드 프레임
+        cctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
+        cctx.lineWidth = 4;
+        drawCnRoundRect(cctx, 64, 64, PW - 128, PH - 128, 22);
+        cctx.stroke();
+
+        // 장식 원
+        cctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+        cctx.lineWidth = 2;
+        cctx.beginPath();
+        cctx.arc(PW - 140, 210, 260, 0, Math.PI * 2);
+        cctx.stroke();
+        cctx.beginPath();
+        cctx.arc(160, PH - 200, 300, 0, Math.PI * 2);
+        cctx.stroke();
+
+        cctx.textBaseline = 'top';
+        cctx.textAlign = 'left';
+
+        // 상단 배지
+        drawCnRoundRect(cctx, 130, 145, 490, 48, 24);
+        cctx.fillStyle = 'rgba(251, 191, 36, 0.12)';
+        cctx.fill();
+        cctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+        cctx.lineWidth = 2;
+        cctx.stroke();
+
+        cctx.fillStyle = '#fcd34d';
+        cctx.font = `700 20px ${fontSans}`;
+        cctx.fillText('30S SAJU NOTE · PREMIUM EDITION', 158, 158);
+
+        // 메인 타이틀
+        cctx.fillStyle = '#ffffff';
+        cctx.font = `900 74px ${fontSerif}`;
+        cctx.fillText('30초 사주 노트', 130, 245);
+        cctx.fillStyle = '#fcd34d';
+        cctx.fillText('인생 정밀 감정서', 130, 345);
+
+        drawCnRoundRect(cctx, 130, 455, 130, 8, 4);
+        cctx.fillStyle = '#fbbf24';
+        cctx.fill();
+
+        // 중앙 의뢰인 박스
+        drawCnRoundRect(cctx, 130, 680, PW - 260, 280, 18);
+        cctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+        cctx.fill();
+        cctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+        cctx.lineWidth = 2;
+        cctx.stroke();
+
+        cctx.fillStyle = '#fde68a';
+        cctx.font = `700 21px ${fontSans}`;
+        cctx.fillText('PRIVATE REPORT FOR', 175, 725);
+
+        cctx.fillStyle = '#ffffff';
+        cctx.font = `700 54px ${fontSerif}`;
+        cctx.fillText(`${clientName} 님 전용 감정서`, 175, 775);
+
+        cctx.fillStyle = '#cbd5e1';
+        cctx.font = `600 25px ${fontSans}`;
+        cctx.fillText(meta || '프리미엄 1:1 맞춤 명리 감정 리포트', 175, 865);
+
+        // 하단 상담가 정보
+        cctx.fillStyle = '#e2e8f0';
+        cctx.font = `500 23px ${fontSans}`;
+        const pitchLines = wrapCanvasLines(cctx, pitch, 680);
+        pitchLines.slice(0, 2).forEach((pl, pi) => {
+          cctx.fillText(pl, 130, PH - 285 + pi * 36);
+        });
+
+        cctx.fillStyle = '#fcd34d';
+        cctx.font = `700 30px ${fontSerif}`;
+        cctx.fillText(`상담가 ${counselorName} 드림`, 130, PH - 195);
+
+        cctx.textAlign = 'right';
+        cctx.fillStyle = '#94a3b8';
+        cctx.font = `700 18px ${fontSans}`;
+        cctx.fillText('ISSUED DATE', PW - 130, PH - 230);
+        cctx.fillStyle = '#cbd5e1';
+        cctx.font = `700 23px ${fontSans}`;
+        cctx.fillText(today, PW - 130, PH - 198);
+        cctx.textAlign = 'left';
+
+        pages.push(cover);
+
+        // ---------- 본문 페이지 생성 헬퍼 ----------
+        let curCanvas = null;
+        let ctx = null;
+        let curY = TOP_Y;
+
+        const startNewBodyPage = () => {
+          const cv = document.createElement('canvas');
+          cv.width = PW;
+          cv.height = PH;
+          const x = cv.getContext('2d');
+          x.fillStyle = '#ffffff';
+          x.fillRect(0, 0, PW, PH);
+          x.textBaseline = 'top';
+          x.textAlign = 'left';
+
+          // 상단 러닝 헤더
+          x.fillStyle = '#64748b';
+          x.font = `700 18px ${fontSans}`;
+          x.fillText('30S SAJU NOTE · PERSONAL LIFE REPORT', MX, 72);
+
+          x.textAlign = 'right';
+          x.fillStyle = '#1e1b4b';
+          x.fillText(`${clientName} 님 · ${today}`, PW - MX, 72);
+          x.textAlign = 'left';
+
+          x.strokeStyle = '#e2e8f0';
+          x.lineWidth = 2;
+          x.beginPath();
+          x.moveTo(MX, 108);
+          x.lineTo(PW - MX, 108);
+          x.stroke();
+
+          pages.push(cv);
+          curCanvas = cv;
+          ctx = x;
+          curY = TOP_Y;
+        };
+
+        startNewBodyPage();
+
+        // 원국표 함께 수록 옵션이 켜져 있으면 본문 첫머리에 사주 원국표 카드 렌더링
+        const includeOpt = document.getElementById('optIncludeChartInPdf');
+        if ((!includeOpt || includeOpt.checked) && lastComputedManseryeokData) {
+          const d = lastComputedManseryeokData;
+          const boxH = 420;
+          drawCnRoundRect(ctx, MX, curY, CONTENT_W, boxH, 16);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          drawCnRoundRect(ctx, MX + 24, curY + 20, 330, 34, 17);
+          ctx.fillStyle = '#1e1b4b';
+          ctx.fill();
+          ctx.fillStyle = '#fcd34d';
+          ctx.font = `800 16px ${fontSans}`;
+          ctx.fillText('SAJU BIRTH CHART · 사주 원국표', MX + 42, curY + 28);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#334155';
+          ctx.font = `700 18px ${fontSans}`;
+          const mLabel = d.lunarBadgeText || `양력 ${d.solarDateText} ${d.timeText}`;
+          ctx.fillText(mLabel, PW - MX - 24, curY + 27);
+          ctx.textAlign = 'left';
+
+          const tX = MX + 24;
+          const tY = curY + 70;
+          const tW = CONTENT_W - 48;
+          const cW = [148, (tW - 148) / 4, (tW - 148) / 4, (tW - 148) / 4, (tW - 148) / 4];
+          const rH = [42, 40, 56, 56, 40, 40];
+          const hTitles = ['구분', '시주 (말년)', '일주 (나)', '월주 (청년)', '년주 (초년)'];
+          const ohPal = {
+            목: { bg: '#ecfdf5', fg: '#065f46', bd: '#6ee7b7' },
+            화: { bg: '#fff1f2', fg: '#9f1239', bd: '#fda4af' },
+            토: { bg: '#fffbeb', fg: '#92400e', bd: '#fcd34d' },
+            금: { bg: '#f8fafc', fg: '#1e293b', bd: '#cbd5e1' },
+            수: { bg: '#f0f9ff', fg: '#075985', bd: '#7dd3fc' }
+          };
+
+          let cx = tX;
+          hTitles.forEach((ht, ci) => {
+            ctx.fillStyle = ci === 2 ? '#312e81' : '#0f172a';
+            ctx.fillRect(cx, tY, cW[ci], rH[0]);
+            ctx.fillStyle = ci === 2 ? '#fde68a' : '#ffffff';
+            ctx.font = `800 18px ${fontSans}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(ht, cx + cW[ci] / 2, tY + 12);
+            cx += cW[ci];
+          });
+
+          const chartRows = [
+            { lbl: '십성', vals: d.pillars.map(p => p.sipseongGan), pill: false },
+            { lbl: '천간', vals: d.pillars.map(p => ({ t: p.ganText, oh: p.ganOhaeng })), pill: true },
+            { lbl: '지지', vals: d.pillars.map(p => ({ t: p.jiText, oh: p.jiOhaeng })), pill: true },
+            { lbl: '십성', vals: d.pillars.map(p => p.sipseongJi), pill: false },
+            { lbl: '12운성', vals: d.pillars.map(p => p.unseong), pill: false }
+          ];
+
+          let ry = tY + rH[0];
+          chartRows.forEach((cr, ri) => {
+            const h = rH[ri + 1];
+            let rx = tX;
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(rx, ry, cW[0], h);
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(rx, ry, cW[0], h);
+            ctx.fillStyle = '#334155';
+            ctx.font = `800 17px ${fontSans}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(cr.lbl, rx + cW[0] / 2, ry + (h - 18) / 2);
+            rx += cW[0];
+
+            cr.vals.forEach((v, ci) => {
+              ctx.fillStyle = ci === 1 ? '#fefce8' : '#ffffff';
+              ctx.fillRect(rx, ry, cW[ci + 1], h);
+              ctx.strokeStyle = '#e2e8f0';
+              ctx.strokeRect(rx, ry, cW[ci + 1], h);
+
+              if (cr.pill && v.oh) {
+                const pal = ohPal[v.oh] || ohPal.금;
+                drawCnRoundRect(ctx, rx + 22, ry + 8, cW[ci + 1] - 44, h - 16, 8);
+                ctx.fillStyle = pal.bg;
+                ctx.fill();
+                ctx.strokeStyle = pal.bd;
+                ctx.stroke();
+                ctx.fillStyle = pal.fg;
+                ctx.font = `900 22px ${fontSans}`;
+                ctx.fillText(v.t, rx + cW[ci + 1] / 2, ry + 16);
+              } else {
+                ctx.fillStyle = '#1e293b';
+                ctx.font = `700 17px ${fontSans}`;
+                ctx.fillText(cr.pill ? v.t : String(v), rx + cW[ci + 1] / 2, ry + (h - 18) / 2);
+              }
+              rx += cW[ci + 1];
+            });
+            ry += h;
+          });
+
+          ctx.textAlign = 'left';
+          const ohSummary = ['목', '화', '토', '금', '수'].map(k => `${k} ${d.counts[k] || 0}개`).join(' · ');
+          ctx.fillStyle = '#475569';
+          ctx.font = `700 17px ${fontSans}`;
+          ctx.fillText(`☯️ 오행 분포: ${ohSummary}   |   일간: ${d.dayMasterText}`, MX + 24, ry + 16);
+
+          curY += boxH + 34;
+        }
+
+        // ---------- 본문 블록 파싱 및 페이지별 배치 ----------
+        const rawLines = content.replace(/\r\n/g, '\n').split('\n');
+        const isSectionHeading = (l) => /^\[.+\]$/.test(l) || /^\d+장[\.\s]/.test(l) || /^(프롤로그|에필로그|핵심 요약)[\.\s:]/.test(l);
+        const isMonthHeading = (l) => /^(?:■|▪|●)?\s*20\d{2}년\s*\d{1,2}월/.test(l);
+        const isSubPoint = (l) => /^(?:\d+\.|[\*•\-])\s+/.test(l);
+        const isSignature = (l) => /^상담가\s+.+드림$/.test(l) || /^-\s*30초\s*사주/.test(l);
+
+        // 구조화된 블록 리스트로 변환 후 페이지 넘김 안전하게 렌더링
+        const blocks = [];
+        let curSummary = null;
+        let curMonth = null;
+
+        for (const raw of rawLines) {
+          const line = raw.trim();
+          if (!line) continue;
+
+          if (isSectionHeading(line)) {
+            curSummary = null;
+            curMonth = null;
+            const cleanTitle = line.replace(/^\[/, '').replace(/\]$/, '').trim();
+            let badge = 'CHAPTER';
+            let mainTitle = cleanTitle;
+            const mChap = cleanTitle.match(/^(\d+장|프롤로그|에필로그|핵심 요약)[\.\:\s]*(.*)$/);
+            if (mChap) {
+              badge = mChap[1];
+              mainTitle = mChap[2] || mChap[1];
+            }
+            if (badge === '핵심 요약') {
+              curSummary = { type: 'summary', title: mainTitle, items: [] };
+              blocks.push(curSummary);
+            } else {
+              blocks.push({ type: 'chapter', badge, title: mainTitle });
+            }
+            continue;
+          }
+
+          if (isMonthHeading(line)) {
+            curSummary = null;
+            const cleaned = line.replace(/^[■▪●]\s*/, '').trim();
+            const parts = cleaned.split(/\s+[—\-–]\s+/);
+            curMonth = {
+              type: 'month',
+              monthLabel: parts[0] || cleaned,
+              themeLabel: parts.slice(1).join(' — ').replace(/^\[/, '').replace(/\]$/, '').trim(),
+              paras: []
+            };
+            blocks.push(curMonth);
+            continue;
+          }
+
+          if (isSignature(line)) {
+            curSummary = null;
+            curMonth = null;
+            blocks.push({ type: 'sign', text: line });
+            continue;
+          }
+
+          if (curSummary) {
+            curSummary.items.push(line.replace(/^[\*•\-]\s+/, '').trim());
+            continue;
+          }
+
+          if (curMonth) {
+            curMonth.paras.push(line);
+            continue;
+          }
+
+          if (isSubPoint(line)) {
+            const cleanItem = line.replace(/^[\*•\-]\s+/, '').trim();
+            if (cleanItem.length <= 58 && !/[다요]\.$/.test(cleanItem)) {
+              blocks.push({ type: 'subhead', text: cleanItem });
+            } else {
+              blocks.push({ type: 'bullet', text: cleanItem });
+            }
+            continue;
+          }
+
+          blocks.push({ type: 'para', text: line });
+        }
+
+        let hasRenderedAnyChapter = false;
+
+        for (const blk of blocks) {
+          if (blk.type === 'chapter') {
+            // 각 장(Chapter)은 첫 장이 아니면 새 페이지에서 깔끔하게 시작
+            if (hasRenderedAnyChapter && curY > TOP_Y + 40) {
+              startNewBodyPage();
+            }
+            hasRenderedAnyChapter = true;
+
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.arc(MX + 6, curY + 12, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#b45309';
+            ctx.font = `800 19px ${fontSans}`;
+            ctx.fillText(blk.badge, MX + 22, curY + 2);
+            curY += 34;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `700 34px ${fontSerif}`;
+            const tLines = wrapCanvasLines(ctx, blk.title, CONTENT_W);
+            for (const tl of tLines) {
+              ctx.fillText(tl, MX, curY);
+              curY += 48;
+            }
+
+            drawCnRoundRect(ctx, MX, curY + 6, 92, 5, 2.5);
+            ctx.fillStyle = '#d97706';
+            ctx.fill();
+            curY += 34;
+            continue;
+          }
+
+          if (blk.type === 'summary') {
+            ctx.font = `500 22px ${fontSans}`;
+            const itemLayouts = blk.items.map(it => wrapCanvasLines(ctx, it, CONTENT_W - 76));
+            const totalLines = itemLayouts.reduce((s, arr) => s + arr.length, 0);
+            const boxH = 92 + totalLines * 36 + itemLayouts.length * 24;
+
+            if (curY + boxH > BOTTOM_Y && curY > TOP_Y + 40) {
+              startNewBodyPage();
+            }
+
+            drawCnRoundRect(ctx, MX, curY, CONTENT_W, boxH, 16);
+            ctx.fillStyle = '#fffbeb';
+            ctx.fill();
+            ctx.strokeStyle = '#fcd34d';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            drawCnRoundRect(ctx, MX + 26, curY + 22, 165, 34, 17);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `900 16px ${fontSans}`;
+            ctx.fillText('KEY SUMMARY', MX + 46, curY + 30);
+
+            ctx.fillStyle = '#1e1b4b';
+            ctx.font = `700 25px ${fontSerif}`;
+            ctx.fillText(blk.title, MX + 206, curY + 25);
+
+            let sy = curY + 76;
+            itemLayouts.forEach((linesArr) => {
+              const cardH = linesArr.length * 36 + 20;
+              drawCnRoundRect(ctx, MX + 24, sy, CONTENT_W - 48, cardH, 10);
+              ctx.fillStyle = '#ffffff';
+              ctx.fill();
+              ctx.strokeStyle = '#fde68a';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+
+              ctx.fillStyle = '#334155';
+              ctx.font = `500 22px ${fontSans}`;
+              linesArr.forEach((l, li) => {
+                ctx.fillText(l, MX + 40, sy + 11 + li * 36);
+              });
+              sy += cardH + 12;
+            });
+
+            curY += boxH + 28;
+            continue;
+          }
+
+          if (blk.type === 'month') {
+            ctx.font = `500 22px ${fontSans}`;
+            const paraLayouts = blk.paras.map(p => wrapCanvasLines(ctx, p, CONTENT_W - 56));
+            const lineCnt = paraLayouts.reduce((s, arr) => s + arr.length, 0);
+            const cardH = 68 + lineCnt * 36 + Math.max(0, paraLayouts.length - 1) * 10;
+
+            if (curY + cardH > BOTTOM_Y && curY > TOP_Y + 40) {
+              startNewBodyPage();
+            }
+
+            drawCnRoundRect(ctx, MX, curY, CONTENT_W, cardH, 12);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 좌측 네이비 강조 바
+            ctx.fillStyle = '#1e1b4b';
+            ctx.fillRect(MX, curY + 2, 8, cardH - 4);
+
+            // 월 배지
+            ctx.font = `800 19px ${fontSans}`;
+            const pillW = ctx.measureText(blk.monthLabel).width + 32;
+            drawCnRoundRect(ctx, MX + 24, curY + 18, pillW, 34, 8);
+            ctx.fillStyle = '#1e1b4b';
+            ctx.fill();
+            ctx.fillStyle = '#fcd34d';
+            ctx.fillText(blk.monthLabel, MX + 40, curY + 25);
+
+            if (blk.themeLabel) {
+              ctx.fillStyle = '#0f172a';
+              ctx.font = `800 22px ${fontSans}`;
+              ctx.fillText(blk.themeLabel, MX + 24 + pillW + 14, curY + 24);
+            }
+
+            let my = curY + 64;
+            ctx.fillStyle = '#334155';
+            ctx.font = `500 22px ${fontSans}`;
+            paraLayouts.forEach((linesArr) => {
+              linesArr.forEach((l) => {
+                ctx.fillText(l, MX + 26, my);
+                my += 36;
+              });
+              my += 8;
+            });
+
+            curY += cardH + 18;
+            continue;
+          }
+
+          if (blk.type === 'subhead') {
+            if (curY + 75 > BOTTOM_Y) startNewBodyPage();
+            curY += 10;
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(MX, curY + 3, 6, 26);
+            ctx.fillStyle = '#1e1b4b';
+            ctx.font = `800 24px ${fontSans}`;
+            ctx.fillText(blk.text, MX + 18, curY + 2);
+            curY += 44;
+            continue;
+          }
+
+          if (blk.type === 'bullet') {
+            ctx.font = `500 22.5px ${fontSans}`;
+            const bLines = wrapCanvasLines(ctx, blk.text, CONTENT_W - 28);
+            const neededH = bLines.length * 38 + 14;
+            if (curY + neededH > BOTTOM_Y) startNewBodyPage();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(MX + 4, curY + 4, 4, bLines.length * 38 - 6);
+            ctx.fillStyle = '#334155';
+            bLines.forEach((l) => {
+              ctx.fillText(l, MX + 22, curY);
+              curY += 38;
+            });
+            curY += 12;
+            continue;
+          }
+
+          if (blk.type === 'sign') {
+            if (curY + 80 > BOTTOM_Y) startNewBodyPage();
+            curY += 20;
+            drawCnRoundRect(ctx, PW - MX - 90, curY, 90, 4, 2);
+            ctx.fillStyle = '#d97706';
+            ctx.fill();
+            curY += 16;
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#1e1b4b';
+            ctx.font = `700 26px ${fontSerif}`;
+            ctx.fillText(blk.text, PW - MX, curY);
+            ctx.textAlign = 'left';
+            curY += 44;
+            continue;
+          }
+
+          // 일반 본문 문단 (para)
+          ctx.font = `500 23px ${fontSans}`;
+          const pLines = wrapCanvasLines(ctx, blk.text, CONTENT_W);
+          for (let li = 0; li < pLines.length; li++) {
+            if (curY + 40 > BOTTOM_Y) {
+              startNewBodyPage();
+              ctx.font = `500 23px ${fontSans}`;
+            }
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText(pLines[li], MX, curY);
+            curY += 40;
+          }
+          curY += 16;
+        }
+
+        // 모든 본문 페이지 하단에 페이지 번호 & 브랜드 푸터 추가
+        for (let pi = 1; pi < pages.length; pi++) {
+          const pCtx = pages[pi].getContext('2d');
+          pCtx.strokeStyle = '#e2e8f0';
+          pCtx.lineWidth = 1.5;
+          pCtx.beginPath();
+          pCtx.moveTo(MX, PH - 92);
+          pCtx.lineTo(PW - MX, PH - 92);
+          pCtx.stroke();
+
+          pCtx.fillStyle = '#94a3b8';
+          pCtx.font = `600 17px ${fontSans}`;
+          pCtx.textAlign = 'left';
+          pCtx.fillText(`상담가 ${counselorName} · 30초 사주 노트`, MX, PH - 72);
+
+          pCtx.textAlign = 'center';
+          pCtx.fillStyle = '#475569';
+          pCtx.font = `700 18px ${fontSans}`;
+          pCtx.fillText(`- ${pi} / ${pages.length - 1} -`, PW / 2, PH - 72);
+
+          pCtx.textAlign = 'right';
+          pCtx.fillStyle = '#94a3b8';
+          pCtx.font = `600 17px ${fontSans}`;
+          pCtx.fillText(fileName.replace(/\.pdf$/, ''), PW - MX, PH - 72);
+          pCtx.textAlign = 'left';
+        }
+
+        downloadCanvasesAsPdf(pages, fileName, { fitMode: 'cover' });
+        showToast(`📥 ${fileName} PDF 저장 완료! (${pages.length}페이지)`);
+      } catch (err) {
+        showToast('PDF 생성 중 오류: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origLabel || '📥 PDF 파일 즉시 저장';
+        }
+      }
+    }
+
     function executeCleanPdfSave() {
       const content = document.getElementById('paidOutputText').value.trim();
       if (!content) return showToast('먼저 정밀 감정서를 생성해 주세요.');
@@ -3505,8 +4337,8 @@ ${part2ExtraChapters}
       navigator.clipboard.writeText(lastComputedManseryeokText).then(() => showToast('만세력 명식 요약이 복사되었습니다!'));
     }
 
-    // ==================== 사주 원국표 고화질 PNG 다운로드 ====================
-    function downloadManseryeokPNG() {
+    // ==================== 사주 원국표 고화질 캔버스 생성 (PNG · PDF 공용) ====================
+    function createManseryeokChartCanvas() {
       if (!lastComputedManseryeokData) {
         calculateManseryeok();
       }
@@ -3784,6 +4616,14 @@ ${part2ExtraChapters}
       ctx.fillText(`상담가 ${getCounselorName()} · 30초 사주 노트`, W - 44, H - 58);
       ctx.textAlign = 'left';
 
+      return { canvas, d, todayStr };
+    }
+
+    // ==================== 사주 원국표 고화질 PNG 즉시 다운로드 ====================
+    function downloadManseryeokPNG() {
+      const built = createManseryeokChartCanvas();
+      if (!built) return;
+      const { canvas, d, todayStr } = built;
       const safeName = (d.name || '내담자').replace(/[\\/:*?"<>|]/g, '');
       const fileName = `${safeName}_사주원국표_${todayStr}.png`;
       canvas.toBlob(blob => {
@@ -4070,26 +4910,15 @@ ${part2ExtraChapters}
 </html>`;
     }
 
+    // ==================== 사주 원국표 실제 PDF 파일 즉시 다운로드 (인쇄 화면 없음) ====================
     function downloadManseryeokPDF() {
-      if (!lastComputedManseryeokData) {
-        calculateManseryeok();
-      }
-      const d = lastComputedManseryeokData;
-      if (!d) return;
-
-      const htmlDoc = buildManseryeokStandaloneHtml(d);
-      const printWin = window.open('', '_blank', 'width=860,height=1020');
-      if (!printWin) {
-        showToast('팝업이 차단되었습니다. 브라우저 주소창 우측 팝업 허용 후 다시 눌러주세요.');
-        return;
-      }
-      printWin.document.open();
-      printWin.document.write(htmlDoc);
-      printWin.document.close();
-      setTimeout(() => {
-        printWin.focus();
-        printWin.print();
-      }, 500);
+      const built = createManseryeokChartCanvas();
+      if (!built) return;
+      const { canvas, d, todayStr } = built;
+      const safeName = (d.name || '내담자').replace(/[\\/:*?"<>|]/g, '');
+      const fileName = `${safeName}_사주원국표_${todayStr}.pdf`;
+      downloadCanvasesAsPdf([canvas], fileName, { fitMode: 'contain', margin: 22 });
+      showToast(`📄 ${fileName} PDF 저장 완료!`);
     }
 
     function sendManseryeokToPaidReport() {
