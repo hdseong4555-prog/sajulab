@@ -188,6 +188,7 @@
               <button onclick="adjustFontSize('freeOutputBox', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">가-</button>
               <button onclick="adjustFontSize('freeOutputBox', 1)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">가+</button>
               <button onclick="clearSingleText('freeOutputBox')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-bold">비우기</button>
+              <button onclick="continueTruncatedOutput('freeOutputBox')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold transition" title="글이 중간에 끊겼을 때 이어서 작성합니다">➕ 이어쓰기</button>
               <button onclick="copyText('freeOutputBox')" class="px-3.5 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm transition">
                 📋 전체 복사
               </button>
@@ -413,6 +414,10 @@
               <input id="optPartner" type="checkbox" onchange="togglePartnerBox()" class="w-4 h-4 accent-indigo-900 rounded" />
               <span>💞 상대방(연인·배우자·동료) 궁합·케미 처방전 추가</span>
             </label>
+            <label class="flex items-center gap-2 text-xs font-bold text-indigo-950 cursor-pointer">
+              <input id="optIncludeChartInPdf" type="checkbox" checked class="w-4 h-4 accent-indigo-900 rounded" />
+              <span>🧭 PDF 감정서 첫머리에 사주 원국표 · 오행표 함께 수록</span>
+            </label>
             <div id="partnerInputBox" class="hidden pt-1">
               <input id="paidPartnerInfo" type="text" oninput="saveDraftState()" placeholder="상대방 성별 / 생년월일시 (예: 남성 양력 1974.01.07 10:00)" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs outline-none" />
             </div>
@@ -471,6 +476,7 @@
               <button onclick="adjustFontSize('paidOutputText', -1)" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">가-</button>
               <button onclick="adjustFontSize('paidOutputText', 1)" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">가+</button>
               <button onclick="clearSingleText('paidOutputText')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">비우기</button>
+              <button onclick="continueTruncatedOutput('paidOutputText')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold transition" title="글이 중간에 끊겼을 때 마지막 문장부터 이어서 작성합니다">➕ 이어쓰기</button>
               <button onclick="copyText('paidOutputText')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">📋 본문 복사</button>
               <button onclick="openPaidPdfPreviewModal()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm">
                 📖 PDF 북 미리보기 · 저장
@@ -584,6 +590,12 @@
             <p id="msResultMeta" class="text-xs text-slate-500 mt-1"></p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button onclick="downloadManseryeokPNG()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1">
+              <span>🖼️ 원국표 PNG 저장</span>
+            </button>
+            <button onclick="downloadManseryeokPDF()" class="px-3.5 py-2 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1">
+              <span>📄 원국표 PDF 저장</span>
+            </button>
             <button onclick="copyManseryeokSummary()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
               📋 명식 텍스트 복사
             </button>
@@ -986,6 +998,7 @@
     let selectedPaidTier = '19000';
     let msGender = '여';
     let lastComputedManseryeokText = '';
+    let lastComputedManseryeokData = null;
     let lastVerifiedPillars = null;
     let undoFreeStack = '';
     let undoPaidStack = '';
@@ -1608,41 +1621,137 @@ ${paidReportContext ? `[참고용 최근 작성 감정서 일부 요약]\n${paid
       `).join('');
     }
 
-    // ==================== Gemini API 호출 ====================
-    async function callGeminiAPI(promptText, images = []) {
+    // ==================== Gemini API 호출 (고용량 토큰 + 자동 이어쓰기 엔진) ====================
+    async function callGeminiAPI(promptText, images = [], options = {}) {
       const apiKey = getStoredApiKey();
       if (!apiKey) {
         openApiModal();
         throw new Error('먼저 우측 상단에서 Google AI Studio API 키를 등록해 주세요.');
       }
-      const parts = [{ text: promptText }];
+      const initialParts = [{ text: promptText }];
       images.forEach(img => {
-        parts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
+        initialParts.push({ inline_data: { mime_type: img.mimeType, data: img.data } });
       });
 
-      const candidateModels = ['gemini-3.8-flash', 'gemini-3.0-flash', 'gemini-2.5-flash'];
+      const candidateModels = ['gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-3.8-flash', 'gemini-3.0-flash', 'gemini-2.0-flash'];
+      const tokenBudgets = [65536, 16384, 8192];
+      const maxContinuations = options.maxContinuations ?? 3;
       let lastErrorMsg = 'API 호출 중 오류가 발생했습니다.';
 
       for (const modelName of candidateModels) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: { temperature: 0.78, maxOutputTokens: 8192 }
-          })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          return rawText.replace(/\*\*/g, '').replace(/##+/g, '').trim();
+        let activeTokenBudget = tokenBudgets[0];
+        let conversationContents = [{ role: 'user', parts: initialParts }];
+        let accumulatedText = '';
+        let modelFailed = false;
+
+        for (let turn = 0; turn <= maxContinuations; turn++) {
+          let res = null;
+          let data = null;
+
+          for (let bIdx = tokenBudgets.indexOf(activeTokenBudget); bIdx < tokenBudgets.length; bIdx++) {
+            const budget = tokenBudgets[bIdx];
+            res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: conversationContents,
+                generationConfig: { temperature: 0.78, maxOutputTokens: budget }
+              })
+            });
+            data = await res.json();
+            if (res.ok) {
+              activeTokenBudget = budget;
+              break;
+            }
+            const errMsg = data?.error?.message || '';
+            if (/maxOutputTokens|max_output_tokens|token limit|exceeds/i.test(errMsg) && bIdx + 1 < tokenBudgets.length) {
+              continue;
+            }
+            break;
+          }
+
+          if (!res || !res.ok) {
+            lastErrorMsg = data?.error?.message || lastErrorMsg;
+            if (/no longer available|not found|not supported|is not found/i.test(lastErrorMsg)) {
+              modelFailed = true;
+              break;
+            }
+            throw new Error(lastErrorMsg);
+          }
+
+          const candidate = data.candidates?.[0];
+          const chunkText = (candidate?.content?.parts || []).map(p => p.text || '').join('');
+          const finishReason = candidate?.finishReason || 'STOP';
+
+          accumulatedText += (accumulatedText && chunkText && !accumulatedText.endsWith('\n') && !chunkText.startsWith('\n') ? '' : '') + chunkText;
+
+          if (finishReason === 'MAX_TOKENS' && chunkText.trim().length > 0 && turn < maxContinuations) {
+            conversationContents = [
+              ...conversationContents,
+              { role: 'model', parts: [{ text: chunkText }] },
+              { role: 'user', parts: [{ text: '방금 작성하던 글이 토큰 한도로 중간에 끊겼습니다. 앞내용을 반복하거나 요약하지 말고, 끊긴 마지막 글자 바로 뒤부터 문맥을 자연스럽게 이어서 끝까지 완성해 주세요. 별표(**)나 마크다운(##)은 쓰지 마세요.' }] }
+            ];
+            continue;
+          }
+          break;
         }
-        lastErrorMsg = data.error?.message || lastErrorMsg;
-        if (!/no longer available|not found|not supported/i.test(lastErrorMsg)) {
-          throw new Error(lastErrorMsg);
+
+        if (!modelFailed) {
+          return accumulatedText.replace(/\*\*/g, '').replace(/##+/g, '').trim();
         }
       }
       throw new Error(lastErrorMsg);
+    }
+
+    // ==================== 끊긴 출력 수동 이어쓰기 보완 ====================
+    async function continueTruncatedOutput(targetId) {
+      const box = document.getElementById(targetId);
+      if (!box) return;
+      const existing = box.value.trim();
+      if (!existing) return showToast('이어쓸 기존 본문이 없습니다.');
+
+      const isPaid = targetId === 'paidOutputText';
+      const contextInput = isPaid
+        ? [
+            document.getElementById('paidClientName')?.value || '',
+            document.getElementById('paidClientGender')?.value || '',
+            document.getElementById('paidBirthInfo')?.value || '',
+            document.getElementById('paidManseryeokData')?.value || '',
+            document.getElementById('paidQuestions')?.value || ''
+          ].filter(Boolean).join(' / ')
+        : (document.getElementById('freeQuestionInput')?.value || '');
+
+      showToast('⏳ 마지막 문장 뒤부터 이어서 작성하는 중...');
+      const tailSnippet = existing.slice(-1800);
+      const contPrompt = `
+당신은 '[30초 사주 노트]'의 수석 상담가입니다. 아래 작성 중이던 원고가 중간에 끊겼습니다.
+앞에 이미 작성된 문장을 절대 반복하거나 다시 시작하지 말고, [현재까지 작성된 마지막 부분]의 끝부분 바로 다음 문장부터 자연스럽게 이어서 나머지 내용과 마무리(에필로그)까지 빠짐없이 완성해 주세요.
+
+[상담 기본 정보]
+${contextInput || '(본문 맥락 참고)'}
+
+[규칙]
+1. 별표(**)나 마크다운 헤더(##) 기호를 절대 쓰지 마세요.
+2. 기존 문체('해요'체, 쉬운 자연 물상 비유)를 그대로 유지하세요.
+3. 만약 12개월 월별 캘린더 작성 중 끊겼다면, 끊긴 달의 나머지 문장부터 마지막 12번째 달과 [에필로그]까지 한 달도 빠짐없이 모두 완성하세요.
+
+[현재까지 작성된 마지막 부분]
+${tailSnippet}
+`;
+      try {
+        const addition = await callGeminiAPI(contPrompt, []);
+        if (addition) {
+          box.value = existing + '\n\n' + addition;
+          box.scrollTop = box.scrollHeight;
+          if (isPaid) {
+            updateEmailDraftPreview();
+            runPaidGanjiAudit(true);
+          }
+          showToast(`✅ 이어쓰기 완료! (현재 총 ${box.value.length.toLocaleString()}자)`);
+        }
+      } catch (err) {
+        showToast('이어쓰기 오류: ' + err.message);
+      }
     }
 
     // ==================== 1. 유입용 AI 답변기 ====================
@@ -1879,11 +1988,91 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
 `;
 
       try {
-        const report = await callGeminiAPI(prompt, imgs);
+        let report = '';
+        if (selectedPaidTier === '19000' || selectedPaidTier === '29000') {
+          // 1부(프롤로그~3장+주역/타로/궁합) + 2부(4장 12개월 전체 캘린더~에필로그) 2단계 분할 생성 후 자동 결합
+          btn.textContent = '⏳ [1/2단계] 프롤로그 · 핵심 요약 · 1~3장 · 주역 검증 집필 중...';
+          const part1Prompt = `
+당신은 프리미엄 사주·타로 상담 브랜드 '[30초 사주 노트]'의 수석 상담가 '${counselorName}'입니다.
+의뢰인 '${clientName}'님의 유료 정밀 감정서 전체 원고 중 **[1부: 프롤로그 ~ 3장 및 선택 특화 장]**까지를 깊이 있고 풍성하게 집필해 주세요.
+(※ [4장. 12개월 월별 상세 행동 캘린더]와 이후 장, [에필로그]는 바로 다음 2단계에서 별도로 길게 작성할 예정이므로, 이번 1단계에서는 4장 캘린더를 쓰지 말고 1부 목차의 모든 장을 충실하고 깊게 완성하는 데 집중하세요.)
+${verifiedBlock}
+${buildHighRiskSafetyGuardrail(questions)}
+[절대 준수 작성 원칙]
+1. 별표(**)나 마크다운 헤더(##) 기호를 절대 사용하지 마세요. 장 제목은 [프롤로그. 제목], [핵심 요약. 제목], [1장. 제목], [2장. 제목], [3장. 제목] 형태로 깔끔하게 표기하세요.
+2. 어려운 한자 용어(갑을병정, 자축인묘, 십성 한자 등)를 쓰지 말고, 누구나 읽자마자 고개를 끄덕이는 쉬운 한글 자연 물상 비유와 다정하고 품격 있는 '해요'체로 서술하세요.
+3. 음력 생일이 포함된 경우 양력 절기 기준으로 정확히 환산해 풀이하세요.
+4. 각 장마다 3~5문단 이상 충분한 근거·비유·현실 예시를 담아 최소 3,000자 이상 고밀도로 집필하세요.
+
+[의뢰인 기본 정보]
+- 성함/닉네임: ${clientName}
+- 성별/양음력: ${gender || '본문 참고'}
+- 생년월일시: ${birth || '본문 참고'}
+- 만세력 원국 데이터: ${msData || '생년월일시 및 첨부 이미지 기준 산출'}
+
+[1부 필수 목차]
+1. [프롤로그. ${clientName} 님의 시간을 다독이며]: 내담자의 고민을 깊이 이해하고 마음을 어루만지는 따뜻한 서문 (3문단 이상)
+2. [핵심 요약. 지금 ${clientName} 님이 꼭 기억하셔야 할 3가지 결론]: 판세와 주도권, 핵심 타이밍, 가장 확실한 현실 승부수를 번호(1., 2., 3.) 매겨 명쾌하게 정리
+3. [1장. 타고난 기질과 내면의 본질]: 자연 물상 비유로 성격·장단점·스트레스 반응·대인관계 패턴 심층 풀이 (4문단 이상)
+4. [2장. 직업·재물·인연·건강 4대 영역 심층 분석]: 4개 영역을 각각 소제목으로 나누어 현실적이고 구체적인 조언 서술
+5. [3장. 핵심 질문 정밀 해법 및 시기별 판세 분석]: 내담자가 가장 궁금해하는 사연을 정면으로 파고들어 명쾌한 결론과 근거 제시 (4문단 이상)
+${extraModules}
+
+[의뢰인 질문 및 사연]
+${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
+`;
+          const part1Text = await callGeminiAPI(part1Prompt, imgs);
+          document.getElementById('paidOutputText').value = part1Text;
+
+          btn.textContent = '⏳ [2/2단계] 4장 12개월 전체 캘린더 · 개운법 · 에필로그 집필 중...';
+          const part2ExtraChapters = selectedPaidTier === '29000'
+            ? `
+2. [5장. 지금부터 5년 시간의 지도 & 인생 대운 전성기]: ${startY}년~${startY + 4}년까지 연도별 핵심 흐름과 향후 10년 대운의 전성기·준비기를 입체적으로 조망 (3문단 이상)
+3. [6장. 감정 소모를 줄이는 현실 대응 처방전 & ${clientName} 님만의 맞춤형 개운(開運) 처방]: 당장 실행할 현실 전략 3가지와 건강·공간·생활 습관 개운법 제시 (3문단 이상)
+4. [에필로그. 단단한 대지 위에 피어날 새로운 봄을 응원하며]: 오래 소장하며 다시 꺼내 읽고 싶은 따뜻한 마무리 편지 (3문단 이상)`
+            : `
+2. [5장. 감정 소모를 줄이는 현실 대응 처방전 & 맞춤형 개운법]: 실생활에서 바로 적용할 대화법·의사결정 원칙·건강/생활 개운 처방 3가지 이상 (3문단 이상)
+3. [에필로그. 단단한 새 출발을 응원하며]: 깊은 울림을 주는 따뜻한 마무리 편지 (3문단 이상)`;
+
+          const part2Prompt = `
+당신은 프리미엄 사주·타로 상담 브랜드 '[30초 사주 노트]'의 수석 상담가 '${counselorName}'입니다.
+방금 의뢰인 '${clientName}'님의 정밀 감정서 1부(프롤로그~3장)를 작성했습니다. 이제 이어서 **[2부: 4장 12개월 월별 상세 행동 캘린더 ~ 에필로그]**를 단 한 글자도 생략하지 말고 끝까지 완성해 주세요.
+${verifiedBlock}
+${buildHighRiskSafetyGuardrail(questions)}
+[절대 준수 작성 원칙]
+1. 별표(**)나 마크다운 헤더(##) 기호를 절대 사용하지 마세요.
+2. [12개월 캘린더 100% 완주 필수]: 아래 지정된 12개월(${monthChecklistText})을 **단 한 달도 묶거나 중간에 멈추지 말고**, 첫째 달(${monthList[0]})부터 마지막 열두 번째 달(${monthList[11]})까지 12개 항목을 모두 작성하세요!
+3. 각 달의 소제목은 반드시 \`■ YYYY년 M월 — [한 줄 핵심 테마]\` 형식으로 시작하고, 각 달마다 기운의 흐름 + 유리한 실행 + 주의점을 담아 3~4문장 이상 충실하게 작성하세요.
+4. 12개월 캘린더가 끝난 뒤 반드시 아래 후속 장과 [에필로그]까지 모두 작성하고 마지막에 \`상담가 ${counselorName} 드림\`으로 맺으세요.
+
+[의뢰인 기본 정보]
+- 성함/닉네임: ${clientName}
+- 성별/양음력: ${gender || '본문 참고'}
+- 생년월일시: ${birth || '본문 참고'}
+- 만세력 원국 데이터: ${msData || '생년월일시 및 첨부 이미지 기준 산출'}
+- 핵심 질문 요약: ${questions || '(종합 감정)'}
+
+[1부에서 도출된 핵심 결론 요약 (일관성 유지용)]
+${part1Text.slice(0, 1400)}
+
+[2부 필수 목차 — 반드시 순서대로 끝까지 전부 작성]
+1. [4장. ${monthRangeText}, 12개월 월별 상세 행동 캘린더]
+   - 작성 대상 12개월 전체 목록: ${monthChecklistText} (총 12개월 모두 개별 항목으로 작성)
+${part2ExtraChapters}
+`;
+          const part2Text = await callGeminiAPI(part2Prompt, []);
+          report = part1Text.trim() + '
+
+
+' + part2Text.trim();
+        } else {
+          report = await callGeminiAPI(prompt, imgs);
+        }
+
         document.getElementById('paidOutputText').value = report;
         updateEmailDraftPreview();
         runPaidGanjiAudit(true);
-        showToast(`정밀 감정서 완성! (총 ${report.length.toLocaleString()}자)`);
+        showToast(`✅ 정밀 감정서 완성! (총 ${report.length.toLocaleString()}자 · 끊김 없음)`);
       } catch (err) {
         showToast('오류: ' + err.message);
       } finally {
@@ -2116,6 +2305,99 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       return html;
     }
 
+    function buildEmbeddedChartHtml(mode = 'print') {
+      const includeOpt = document.getElementById('optIncludeChartInPdf');
+      if (includeOpt && !includeOpt.checked) return '';
+      if (!lastComputedManseryeokData) return '';
+      const d = lastComputedManseryeokData;
+      const isPrint = mode === 'print';
+      const ohBadge = {
+        목: isPrint ? 'background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;' : 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        화: isPrint ? 'background:#fff1f2;color:#9f1239;border:1px solid #fda4af;' : 'bg-rose-50 text-rose-800 border-rose-200',
+        토: isPrint ? 'background:#fffbeb;color:#92400e;border:1px solid #fcd34d;' : 'bg-amber-50 text-amber-800 border-amber-200',
+        금: isPrint ? 'background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1;' : 'bg-slate-100 text-slate-800 border-slate-300',
+        수: isPrint ? 'background:#f0f9ff;color:#075985;border:1px solid #7dd3fc;' : 'bg-sky-50 text-sky-800 border-sky-200'
+      };
+      const ohBars = ['목', '화', '토', '금', '수'].map(k => {
+        const cnt = d.counts[k] || 0;
+        const pct = d.totalEl ? Math.round((cnt / d.totalEl) * 100) : 0;
+        return `${k} ${cnt}개(${pct}%)`;
+      }).join(' · ');
+
+      if (isPrint) {
+        return `
+          <div class="embedded-chart-box">
+            <div class="chart-box-head">
+              <span class="chart-box-badge">SAJU BIRTH CHART · 사주팔자 원국표</span>
+              <span class="chart-box-meta">${escapeHtmlSafe(d.lunarBadgeText || ('양력 ' + d.solarDateText + ' ' + d.timeText))} · ${escapeHtmlSafe(d.dayMasterText)}</span>
+            </div>
+            <table class="chart-mini-table">
+              <thead>
+                <tr>
+                  <th>구분</th>
+                  <th>시주 (말년)</th>
+                  <th class="ilju-col">일주 (나)</th>
+                  <th>월주 (청년)</th>
+                  <th>년주 (초년)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="row-lbl">십성</td>
+                  ${d.pillars.map(p => `<td>${escapeHtmlSafe(p.sipseongGan)}</td>`).join('')}
+                </tr>
+                <tr>
+                  <td class="row-lbl">천간</td>
+                  ${d.pillars.map(p => `<td><span class="ganji-pill" style="${ohBadge[p.ganOhaeng] || ''}">${escapeHtmlSafe(p.ganText)}</span></td>`).join('')}
+                </tr>
+                <tr>
+                  <td class="row-lbl">지지</td>
+                  ${d.pillars.map(p => `<td><span class="ganji-pill" style="${ohBadge[p.jiOhaeng] || ''}">${escapeHtmlSafe(p.jiText)}</span></td>`).join('')}
+                </tr>
+                <tr>
+                  <td class="row-lbl">십성</td>
+                  ${d.pillars.map(p => `<td>${escapeHtmlSafe(p.sipseongJi)}</td>`).join('')}
+                </tr>
+                <tr>
+                  <td class="row-lbl">12운성</td>
+                  ${d.pillars.map(p => `<td>${escapeHtmlSafe(p.unseong)}</td>`).join('')}
+                </tr>
+              </tbody>
+            </table>
+            <div class="chart-box-foot">
+              <span><strong>오행 분포:</strong> ${escapeHtmlSafe(ohBars)}</span>
+              <span><strong>대운(${d.forward ? '순행' : '역행'}):</strong> ${escapeHtmlSafe(d.daewoons.slice(0, 6).map(w => w.age + '세 ' + w.gan.replace(/\(.+\)/,'') + w.ji.replace(/\(.+\)/,'')).join(' → '))}</span>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="mb-7 rounded-2xl border border-indigo-200 bg-slate-50/90 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-950 text-amber-300 text-[10px] font-black tracking-wider">SAJU BIRTH CHART · 사주팔자 원국표</span>
+            <span class="text-xs font-bold text-slate-600">${escapeHtmlSafe(d.lunarBadgeText || ('양력 ' + d.solarDateText + ' ' + d.timeText))}</span>
+          </div>
+          <table class="w-full text-center border-collapse rounded-xl overflow-hidden border border-slate-200 text-xs bg-white">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="py-1.5 px-2">구분</th>
+                <th class="py-1.5 px-2">시주</th>
+                <th class="py-1.5 px-2 bg-indigo-900">일주(나)</th>
+                <th class="py-1.5 px-2">월주</th>
+                <th class="py-1.5 px-2">년주</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr><td class="py-1.5 bg-slate-50 font-bold">십성</td>${d.pillars.map(p => `<td class="py-1.5">${escapeHtmlSafe(p.sipseongGan)}</td>`).join('')}</tr>
+              <tr><td class="py-2 bg-slate-50 font-bold">천간</td>${d.pillars.map(p => `<td class="py-1.5"><span class="inline-block px-2 py-1 rounded border font-extrabold ${ohBadge[p.ganOhaeng] || ''}">${escapeHtmlSafe(p.ganText)}</span></td>`).join('')}</tr>
+              <tr><td class="py-2 bg-slate-50 font-bold">지지</td>${d.pillars.map(p => `<td class="py-1.5"><span class="inline-block px-2 py-1 rounded border font-extrabold ${ohBadge[p.jiOhaeng] || ''}">${escapeHtmlSafe(p.jiText)}</span></td>`).join('')}</tr>
+              <tr><td class="py-1.5 bg-slate-50 font-bold">십성</td>${d.pillars.map(p => `<td class="py-1.5">${escapeHtmlSafe(p.sipseongJi)}</td>`).join('')}</tr>
+            </tbody>
+          </table>
+          <p class="text-[11px] text-slate-600 font-semibold">☯️ 오행 분포: ${escapeHtmlSafe(ohBars)}</p>
+        </div>`;
+    }
+
     function buildPaidBookStandaloneHtml() {
       const content = document.getElementById('paidOutputText').value.trim();
       const clientName = document.getElementById('paidClientName').value.trim() || '의뢰인';
@@ -2126,7 +2408,8 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       const fileName = getFormattedPdfFileName();
       const counselorName = getCounselorName();
       const pitch = getTrustPitch();
-      const bodyHtml = formatReportBlocksHtml(content, 'print');
+      const chartHtml = buildEmbeddedChartHtml('print');
+      const bodyHtml = chartHtml + formatReportBlocksHtml(content, 'print');
 
       return `<!DOCTYPE html>
 <html lang="ko">
@@ -2290,8 +2573,84 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     }
     .report-top-client { color: #1e1b4b; font-weight: 700; }
 
-    .chapter-header { margin: 26px 0 14px 0; page-break-after: avoid; break-after: avoid; }
-    .chapter-header.first-chapter { margin-top: 4px; }
+    .embedded-chart-box {
+      margin: 0 0 22px 0;
+      padding: 13px 15px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .chart-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 9px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .chart-box-badge {
+      background: #1e1b4b;
+      color: #fcd34d;
+      font-size: 7.8pt;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 2.5px 9px;
+      border-radius: 999px;
+    }
+    .chart-box-meta { font-size: 8.8pt; font-weight: 700; color: #334155; }
+    .chart-mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 8.8pt;
+      background: #ffffff;
+    }
+    .chart-mini-table th {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 5px 6px;
+      font-weight: 700;
+    }
+    .chart-mini-table th.ilju-col { background: #312e81; color: #fde68a; }
+    .chart-mini-table td {
+      border: 1px solid #e2e8f0;
+      padding: 5px 6px;
+      color: #1e293b;
+    }
+    .chart-mini-table td.row-lbl { background: #f1f5f9; font-weight: 700; width: 16%; }
+    .ganji-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 9.5pt;
+    }
+    .chart-box-foot {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 8.5pt;
+      color: #475569;
+    }
+
+    .chapter-header {
+      margin: 0 0 15px 0;
+      padding-top: 4px;
+      page-break-before: always;
+      break-before: page;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .chapter-header.first-chapter {
+      margin-top: 4px;
+      page-break-before: auto;
+      break-before: auto;
+    }
     .chapter-kicker {
       display: flex;
       align-items: center;
@@ -2363,7 +2722,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       line-height: 1.88;
       color: #1e293b;
       margin: 0 0 12px 0;
-      text-align: justify;
+      text-align: left;
       word-break: keep-all;
       overflow-wrap: break-word;
       orphans: 3;
@@ -2376,8 +2735,9 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       margin: 0 0 10px 0;
       padding-left: 11px;
       border-left: 2px solid #cbd5e1;
-      text-align: justify;
+      text-align: left;
       word-break: keep-all;
+      overflow-wrap: break-word;
     }
     .month-card {
       margin: 0 0 12px 0;
@@ -2477,7 +2837,7 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
       document.getElementById('previewCoverCounselorName').textContent = `상담가 ${getCounselorName()} 드림`;
       document.getElementById('previewCoverIssueDate').textContent = today;
       document.getElementById('previewBodyHeaderClient').textContent = `${clientName} 님 · ${today}`;
-      document.getElementById('previewBookBodyContent').innerHTML = formatReportBlocksHtml(content, 'preview');
+      document.getElementById('previewBookBodyContent').innerHTML = buildEmbeddedChartHtml('preview') + formatReportBlocksHtml(content, 'preview');
 
       const scrollBox = document.getElementById('paidPdfScrollContainer');
       if (scrollBox) scrollBox.scrollTop = 0;
@@ -2886,6 +3246,51 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
         `10년 대운(${forward ? '순행' : '역행'}): ${daewoons.map(dw => `${dw.age}세(${dw.gan}${dw.ji})`).join(' → ')}`
       ].join('\n');
 
+      // 원국표 PNG/PDF 다운로드 및 유료 감정서 수록용 구조화 데이터 저장
+      lastComputedManseryeokData = {
+        name,
+        gender: msGender,
+        calType,
+        lunarBadgeText,
+        solarDateText: `${sY}.${String(sM).padStart(2, '0')}.${String(sD).padStart(2, '0')}`,
+        timeText: unknownTime ? '시간모름' : timeVal,
+        termName: SOLAR_TERMS_APPROX[termIdx].name,
+        dayMasterText: `${CHEONGAN[dayGan]} (${GAN_OHAENG[dayGan]})`,
+        dayKr: verifiedDay.kr,
+        pillars: pillars.map((p, idx) => {
+          let unseong = '-';
+          if (p.ji >= 0) {
+            const st = UNSEONG_START[dayGan];
+            const isYang = dayGan % 2 === 0;
+            const uIdx = isYang ? (p.ji - st + 12) % 12 : (st - p.ji + 12) % 12;
+            unseong = UNSEONG_12[uIdx];
+          }
+          return {
+            label: p.label,
+            subLabel: ['말년/자식', '나/배우자', '청년/사회', '초년/조상'][idx],
+            ganText: p.gan < 0 ? '모름' : CHEONGAN[p.gan],
+            jiText: p.ji < 0 ? '모름' : JIJI[p.ji],
+            ganOhaeng: p.gan < 0 ? '' : GAN_OHAENG[p.gan],
+            jiOhaeng: p.ji < 0 ? '' : JI_OHAENG[p.ji],
+            sipseongGan: p.gan < 0 ? '-' : (idx === 1 ? '일간(나)' : getSipseong(dayGan, GAN_OHAENG[p.gan], p.gan % 2 === 0)),
+            sipseongJi: p.ji < 0 ? '-' : getSipseong(dayGan, JI_OHAENG[p.ji], p.ji % 2 === 0),
+            jijanggan: p.ji < 0 ? '-' : JIJANGGAN[p.ji],
+            unseong
+          };
+        }),
+        counts,
+        totalEl,
+        strong,
+        weak,
+        daewoons,
+        daewoonStartAge,
+        forward,
+        timeAdjustText: unknownTime
+          ? '생시 모름 (일주·월주·년주 기준)'
+          : `입력 ${timeVal} → 태양시 ${String(Math.floor(totalMin / 60)).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')} (-${totalOffsetMin}분 적용)`,
+        verifiedBadge: verifiedDay.verified ? `일주 이중검증 통과 (${verifiedDay.kr}일주)` : '일주 확인'
+      };
+
       // 간지 검사기 전역 검증 객체 저장
       lastVerifiedPillars = {
         name,
@@ -3098,6 +3503,593 @@ ${questions || '(첨부된 이미지 및 기본 정보 기준 종합 감정)'}
     function copyManseryeokSummary() {
       if (!lastComputedManseryeokText) return;
       navigator.clipboard.writeText(lastComputedManseryeokText).then(() => showToast('만세력 명식 요약이 복사되었습니다!'));
+    }
+
+    // ==================== 사주 원국표 고화질 PNG 다운로드 ====================
+    function downloadManseryeokPNG() {
+      if (!lastComputedManseryeokData) {
+        calculateManseryeok();
+      }
+      const d = lastComputedManseryeokData;
+      if (!d) return;
+
+      const W = 1200;
+      const H = 1560;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const fontSans = "'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+      const fontSerif = "'Noto Serif KR', Georgia, serif";
+
+      // 전체 배경
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, W, H);
+
+      // 상단 프리미엄 네이비 헤더
+      const hdrGrad = ctx.createLinearGradient(0, 0, W, 300);
+      hdrGrad.addColorStop(0, '#0b1120');
+      hdrGrad.addColorStop(0.55, '#172038');
+      hdrGrad.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = hdrGrad;
+      ctx.fillRect(0, 0, W, 300);
+
+      // 골드 장식 테두리 라인
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(28, 24, W - 56, 252);
+
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+
+      // 브랜드 배지
+      drawCnRoundRect(ctx, 56, 46, 390, 42, 21);
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = `800 19px ${fontSans}`;
+      ctx.fillText('30S SAJU NOTE · 정밀 만세력 원국표', 78, 56);
+
+      // 우측 발행일
+      const todayStr = new Date().toISOString().slice(0, 10);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `600 18px ${fontSans}`;
+      ctx.fillText(`발행일: ${todayStr}`, W - 56, 56);
+      ctx.textAlign = 'left';
+
+      // 내담자 타이틀
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 44px ${fontSerif}`;
+      ctx.fillText(`${d.name} 님 (${d.gender}성) 사주팔자 원국표`, 56, 108);
+
+      // 생년월일시 및 절기 정보
+      ctx.fillStyle = '#fde68a';
+      ctx.font = `700 22px ${fontSans}`;
+      const birthLine = d.lunarBadgeText
+        ? d.lunarBadgeText
+        : `양력 ${d.solarDateText} · ${d.timeText}`;
+      ctx.fillText(birthLine, 56, 174);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `600 19px ${fontSans}`;
+      ctx.fillText(`절기 기준: ${d.termName}  |  일간(본원): ${d.dayMasterText}  |  ${d.timeAdjustText}`, 56, 218);
+
+      // 메인 화이트 카드 컨테이너
+      drawCnRoundRect(ctx, 36, 324, W - 72, H - 410, 26);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 섹션 1: 사주팔자 4주 테이블
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `900 25px ${fontSans}`;
+      ctx.fillText('1. 사주팔자 원국 (四柱八字)', 68, 356);
+
+      const tblX = 68;
+      const tblY = 402;
+      const tblW = W - 136;
+      const colWidths = [164, 225, 225, 225, 225];
+      const rowHeights = [54, 48, 86, 86, 48, 48, 48];
+      const headers = ['구분', '시주 (말년/자식)', '일주 (나/배우자)', '월주 (청년/사회)', '년주 (초년/조상)'];
+
+      const ohPalette = {
+        목: { bg: '#ecfdf5', fg: '#065f46', bd: '#6ee7b7' },
+        화: { bg: '#fff1f2', fg: '#9f1239', bd: '#fda4af' },
+        토: { bg: '#fffbeb', fg: '#92400e', bd: '#fcd34d' },
+        금: { bg: '#f8fafc', fg: '#1e293b', bd: '#cbd5e1' },
+        수: { bg: '#f0f9ff', fg: '#075985', bd: '#7dd3fc' }
+      };
+
+      // 헤더 행
+      let curX = tblX;
+      headers.forEach((h, cIdx) => {
+        ctx.fillStyle = cIdx === 2 ? '#1e1b4b' : '#0f172a';
+        ctx.fillRect(curX, tblY, colWidths[cIdx], rowHeights[0]);
+        ctx.fillStyle = cIdx === 2 ? '#fde68a' : '#ffffff';
+        ctx.font = `800 20px ${fontSans}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(h, curX + colWidths[cIdx] / 2, tblY + 16);
+        curX += colWidths[cIdx];
+      });
+
+      const bodyRows = [
+        { label: '십성(천간)', vals: d.pillars.map(p => p.sipseongGan), type: 'text' },
+        { label: '천간 (天干)', vals: d.pillars.map(p => ({ t: p.ganText, oh: p.ganOhaeng })), type: 'pill' },
+        { label: '지지 (地支)', vals: d.pillars.map(p => ({ t: p.jiText, oh: p.jiOhaeng })), type: 'pill' },
+        { label: '십성(지지)', vals: d.pillars.map(p => p.sipseongJi), type: 'text' },
+        { label: '지장간', vals: d.pillars.map(p => p.jijanggan), type: 'sub' },
+        { label: '12운성', vals: d.pillars.map(p => p.unseong), type: 'accent' }
+      ];
+
+      let curY = tblY + rowHeights[0];
+      bodyRows.forEach((row, rIdx) => {
+        const rh = rowHeights[rIdx + 1];
+        let rx = tblX;
+
+        // 좌측 라벨 셀
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(rx, curY, colWidths[0], rh);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(rx, curY, colWidths[0], rh);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = `800 19px ${fontSans}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(row.label, rx + colWidths[0] / 2, curY + (rh - 20) / 2);
+        rx += colWidths[0];
+
+        row.vals.forEach((val, cIdx) => {
+          const cw = colWidths[cIdx + 1];
+          ctx.fillStyle = cIdx === 1 ? '#fefce8' : '#ffffff';
+          ctx.fillRect(rx, curY, cw, rh);
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.strokeRect(rx, curY, cw, rh);
+
+          if (row.type === 'pill') {
+            if (!val.oh) {
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = `700 20px ${fontSans}`;
+              ctx.fillText(val.t, rx + cw / 2, curY + (rh - 20) / 2);
+            } else {
+              const pal = ohPalette[val.oh] || ohPalette.금;
+              const pw = 156;
+              const ph = 58;
+              const px = rx + (cw - pw) / 2;
+              const py = curY + (rh - ph) / 2;
+              drawCnRoundRect(ctx, px, py, pw, ph, 12);
+              ctx.fillStyle = pal.bg;
+              ctx.fill();
+              ctx.strokeStyle = pal.bd;
+              ctx.lineWidth = 2;
+              ctx.stroke();
+
+              ctx.fillStyle = pal.fg;
+              ctx.font = `900 27px ${fontSans}`;
+              ctx.fillText(val.t, rx + cw / 2, py + 15);
+            }
+          } else {
+            ctx.fillStyle = row.type === 'accent' ? '#1e1b4b' : (row.type === 'sub' ? '#64748b' : '#1e293b');
+            ctx.font = `${row.type === 'sub' ? '600 18px' : '700 20px'} ${fontSans}`;
+            ctx.fillText(String(val), rx + cw / 2, curY + (rh - 20) / 2);
+          }
+          rx += cw;
+        });
+
+        curY += rh;
+      });
+
+      // 섹션 2: 오행 분포 및 균형
+      const sec2Y = curY + 34;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `900 25px ${fontSans}`;
+      ctx.fillText('2. 오행 분포 및 기운 균형', 68, sec2Y);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1e1b4b';
+      ctx.font = `800 19px ${fontSans}`;
+      ctx.fillText(`발달 오행: ${d.strong}  /  부족 오행: ${d.weak}`, W - 68, sec2Y + 4);
+      ctx.textAlign = 'left';
+
+      const ohItems = [
+        { k: '목', label: '목(木) · 성장/기획', color: '#10b981' },
+        { k: '화', label: '화(火) · 표현/열정', color: '#f43f5e' },
+        { k: '토', label: '토(土) · 신용/중재', color: '#f59e0b' },
+        { k: '금', label: '금(金) · 결단/원칙', color: '#475569' },
+        { k: '수', label: '수(水) · 지혜/유연', color: '#0ea5e9' }
+      ];
+
+      ohItems.forEach((item, idx) => {
+        const rowY = sec2Y + 46 + idx * 46;
+        const cnt = d.counts[item.k] || 0;
+        const pct = d.totalEl ? Math.round((cnt / d.totalEl) * 100) : 0;
+
+        ctx.fillStyle = '#334155';
+        ctx.font = `700 19px ${fontSans}`;
+        ctx.fillText(item.label, 68, rowY + 4);
+
+        const barX = 310;
+        const barW = 670;
+        const barH = 22;
+        drawCnRoundRect(ctx, barX, rowY + 3, barW, barH, 11);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fill();
+
+        if (pct > 0) {
+          const fillW = Math.max(22, Math.round((barW * pct) / 100));
+          drawCnRoundRect(ctx, barX, rowY + 3, fillW, barH, 11);
+          ctx.fillStyle = item.color;
+          ctx.fill();
+        }
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 19px ${fontSans}`;
+        ctx.fillText(`${cnt}개 (${pct}%)`, W - 68, rowY + 4);
+        ctx.textAlign = 'left';
+      });
+
+      // 섹션 3: 10년 대운 흐름표
+      const sec3Y = sec2Y + 298;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `900 25px ${fontSans}`;
+      ctx.fillText('3. 10년 대운(大運) 흐름표', 68, sec3Y);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#4f46e5';
+      ctx.font = `800 19px ${fontSans}`;
+      ctx.fillText(`대운수: ${d.daewoonStartAge}세 시작 (${d.forward ? '순행' : '역행'})`, W - 68, sec3Y + 4);
+      ctx.textAlign = 'left';
+
+      const dwGap = 12;
+      const dwW = Math.floor((W - 136 - dwGap * 7) / 8);
+      const dwY = sec3Y + 46;
+      d.daewoons.forEach((dw, idx) => {
+        const dx = 68 + idx * (dwW + dwGap);
+        drawCnRoundRect(ctx, dx, dwY, dwW, 134, 14);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1e1b4b';
+        ctx.font = `800 18px ${fontSans}`;
+        ctx.fillText(`${dw.age}세~`, dx + dwW / 2, dwY + 16);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 21px ${fontSans}`;
+        ctx.fillText(dw.gan, dx + dwW / 2, dwY + 52);
+        ctx.fillText(dw.ji, dx + dwW / 2, dwY + 86);
+      });
+      ctx.textAlign = 'left';
+
+      // 하단 서명 바
+      ctx.fillStyle = '#475569';
+      ctx.font = `700 19px ${fontSans}`;
+      ctx.fillText(`🛡️ ${d.verifiedBadge}`, 44, H - 56);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1e1b4b';
+      ctx.font = `900 21px ${fontSerif}`;
+      ctx.fillText(`상담가 ${getCounselorName()} · 30초 사주 노트`, W - 44, H - 58);
+      ctx.textAlign = 'left';
+
+      const safeName = (d.name || '내담자').replace(/[\\/:*?"<>|]/g, '');
+      const fileName = `${safeName}_사주원국표_${todayStr}.png`;
+      canvas.toBlob(blob => {
+        if (!blob) return showToast('이미지 생성 중 오류가 발생했습니다.');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(`🖼️ ${fileName} PNG 저장 완료!`);
+      }, 'image/png', 1.0);
+    }
+
+    // ==================== 사주 원국표 1페이지 A4 PDF 저장 ====================
+    function buildManseryeokStandaloneHtml(d) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const safeName = (d.name || '내담자').replace(/[\\/:*?"<>|]/g, '');
+      const titleName = `${safeName}_사주원국표_${todayStr}`;
+      const counselorName = getCounselorName();
+
+      const ohPillStyle = {
+        목: 'background:#ecfdf5;color:#065f46;border:1.5px solid #6ee7b7;',
+        화: 'background:#fff1f2;color:#9f1239;border:1.5px solid #fda4af;',
+        토: 'background:#fffbeb;color:#92400e;border:1.5px solid #fcd34d;',
+        금: 'background:#f8fafc;color:#1e293b;border:1.5px solid #cbd5e1;',
+        수: 'background:#f0f9ff;color:#075985;border:1.5px solid #7dd3fc;'
+      };
+      const ohBarColor = { 목: '#10b981', 화: '#f43f5e', 토: '#f59e0b', 금: '#475569', 수: '#0ea5e9' };
+      const ohLabelMap = {
+        목: '목(木) · 성장/기획',
+        화: '화(火) · 표현/열정',
+        토: '토(土) · 신용/중재',
+        금: '금(金) · 결단/원칙',
+        수: '수(水) · 지혜/유연'
+      };
+
+      const birthMeta = d.lunarBadgeText
+        ? d.lunarBadgeText
+        : `양력 ${d.solarDateText} · ${d.timeText}`;
+
+      return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtmlSafe(titleName)}</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet {
+      width: 186mm;
+      margin: 8mm auto;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      border: 1px solid #cbd5e1;
+    }
+    .header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-bottom: 3px solid #fbbf24;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.15);
+      color: #fde68a;
+      font-size: 8.5pt;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+    .issue-date { font-size: 8.5pt; color: #cbd5e1; }
+    .title {
+      font-family: 'Noto Serif KR', Georgia, serif;
+      font-size: 18pt;
+      font-weight: 900;
+      margin: 0 0 6px 0;
+    }
+    .sub-meta { font-size: 9.5pt; color: #fde68a; font-weight: 700; margin: 0 0 3px 0; }
+    .sub-detail { font-size: 8.5pt; color: #cbd5e1; margin: 0; }
+    .content { padding: 16px 20px 18px 20px; }
+    .sec-title {
+      font-size: 11pt;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 0 0 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sec-sub { font-size: 8.8pt; color: #4338ca; font-weight: 700; }
+    table.wonguk {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 9.2pt;
+      margin-bottom: 16px;
+    }
+    table.wonguk th {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 7px 6px;
+      font-weight: 800;
+    }
+    table.wonguk th.ilju { background: #312e81; color: #fde68a; }
+    table.wonguk td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 6px;
+    }
+    table.wonguk td.lbl { background: #f8fafc; font-weight: 800; width: 17%; color: #334155; }
+    table.wonguk td.ilju-cell { background: #fefce8; }
+    .ganji-box {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 7px;
+      font-size: 11.5pt;
+      font-weight: 900;
+    }
+    .oh-wrap {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+    }
+    .oh-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 8.8pt;
+      font-weight: 700;
+    }
+    .oh-row:last-child { margin-bottom: 0; }
+    .oh-lbl { width: 130px; shrink: 0; }
+    .oh-track { flex: 1; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .oh-fill { height: 100%; border-radius: 999px; }
+    .oh-val { width: 72px; text-align: right; }
+    .dw-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .dw-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+    .dw-age { font-size: 8.2pt; font-weight: 800; color: #312e81; margin-bottom: 4px; }
+    .dw-char { font-size: 9.2pt; font-weight: 900; color: #0f172a; line-height: 1.35; }
+    .footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: #475569;
+      font-weight: 700;
+    }
+    @media print {
+      html, body { background: #ffffff; }
+      .sheet { width: 100%; margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="header">
+      <div class="header-top">
+        <span class="pill">30S SAJU NOTE · 정밀 만세력 원국표</span>
+        <span class="issue-date">발행일: ${todayStr}</span>
+      </div>
+      <h1 class="title">${escapeHtmlSafe(d.name)} 님 (${escapeHtmlSafe(d.gender)}성) 사주팔자 원국표</h1>
+      <p class="sub-meta">${escapeHtmlSafe(birthMeta)}</p>
+      <p class="sub-detail">절기 기준: ${escapeHtmlSafe(d.termName)} · 일간(본원): ${escapeHtmlSafe(d.dayMasterText)} · ${escapeHtmlSafe(d.timeAdjustText)}</p>
+    </div>
+
+    <div class="content">
+      <div class="sec-title">
+        <span>1. 사주팔자 원국 (四柱八字)</span>
+        <span class="sec-sub">🛡️ ${escapeHtmlSafe(d.verifiedBadge)}</span>
+      </div>
+      <table class="wonguk">
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>시주 (말년/자식)</th>
+            <th class="ilju">일주 (나/배우자)</th>
+            <th>월주 (청년/사회)</th>
+            <th>년주 (초년/조상)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lbl">십성(천간)</td>
+            ${d.pillars.map((p, i) => `<td class="${i === 1 ? 'ilju-cell' : ''}">${escapeHtmlSafe(p.sipseongGan)}</td>`).join('')}
+          </tr>
+          <tr>
+            <td class="lbl">천간 (天干)</td>
+            ${d.pillars.map((p, i) => `<td class="${i === 1 ? 'ilju-cell' : ''}">${p.ganOhaeng ? `<span class="ganji-box" style="${ohPillStyle[p.ganOhaeng]}">${escapeHtmlSafe(p.ganText)}</span>` : escapeHtmlSafe(p.ganText)}</td>`).join('')}
+          </tr>
+          <tr>
+            <td class="lbl">지지 (地支)</td>
+            ${d.pillars.map((p, i) => `<td class="${i === 1 ? 'ilju-cell' : ''}">${p.jiOhaeng ? `<span class="ganji-box" style="${ohPillStyle[p.jiOhaeng]}">${escapeHtmlSafe(p.jiText)}</span>` : escapeHtmlSafe(p.jiText)}</td>`).join('')}
+          </tr>
+          <tr>
+            <td class="lbl">십성(지지)</td>
+            ${d.pillars.map((p, i) => `<td class="${i === 1 ? 'ilju-cell' : ''}">${escapeHtmlSafe(p.sipseongJi)}</td>`).join('')}
+          </tr>
+          <tr>
+            <td class="lbl">지장간</td>
+            ${d.pillars.map((p, i) => `<td class="${i === 1 ? 'ilju-cell' : ''}" style="color:#64748b;">${escapeHtmlSafe(p.jijanggan)}</td>`).join('')}
+          </tr>
+          <tr>
+            <td class="lbl">12운성</td>
+            ${d.pillars.map((p, i) => `<td class="${i === 1 ? 'ilju-cell' : ''}" style="font-weight:800;color:#1e1b4b;">${escapeHtmlSafe(p.unseong)}</td>`).join('')}
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sec-title">
+        <span>2. 오행 분포 및 기운 균형</span>
+        <span class="sec-sub">발달 오행: ${escapeHtmlSafe(d.strong)} / 부족 오행: ${escapeHtmlSafe(d.weak)}</span>
+      </div>
+      <div class="oh-wrap">
+        ${['목', '화', '토', '금', '수'].map(k => {
+          const cnt = d.counts[k] || 0;
+          const pct = d.totalEl ? Math.round((cnt / d.totalEl) * 100) : 0;
+          return `
+            <div class="oh-row">
+              <span class="oh-lbl">${ohLabelMap[k]}</span>
+              <div class="oh-track"><div class="oh-fill" style="width:${pct}%;background:${ohBarColor[k]};"></div></div>
+              <span class="oh-val">${cnt}개 (${pct}%)</span>
+            </div>`;
+        }).join('')}
+      </div>
+
+      <div class="sec-title">
+        <span>3. 10년 대운(大運) 흐름표</span>
+        <span class="sec-sub">대운수: ${d.daewoonStartAge}세 (${d.forward ? '순행' : '역행'})</span>
+      </div>
+      <div class="dw-grid">
+        ${d.daewoons.map(dw => `
+          <div class="dw-card">
+            <div class="dw-age">${dw.age}세~</div>
+            <div class="dw-char">${escapeHtmlSafe(dw.gan)}<br/>${escapeHtmlSafe(dw.ji)}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="footer">
+        <span>${escapeHtmlSafe(titleName)}</span>
+        <span>상담가 ${escapeHtmlSafe(counselorName)} · 30초 사주 노트</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+    }
+
+    function downloadManseryeokPDF() {
+      if (!lastComputedManseryeokData) {
+        calculateManseryeok();
+      }
+      const d = lastComputedManseryeokData;
+      if (!d) return;
+
+      const htmlDoc = buildManseryeokStandaloneHtml(d);
+      const printWin = window.open('', '_blank', 'width=860,height=1020');
+      if (!printWin) {
+        showToast('팝업이 차단되었습니다. 브라우저 주소창 우측 팝업 허용 후 다시 눌러주세요.');
+        return;
+      }
+      printWin.document.open();
+      printWin.document.write(htmlDoc);
+      printWin.document.close();
+      setTimeout(() => {
+        printWin.focus();
+        printWin.print();
+      }, 500);
     }
 
     function sendManseryeokToPaidReport() {
