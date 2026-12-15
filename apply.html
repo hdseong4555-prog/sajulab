@@ -96,14 +96,22 @@
         </div>
       </div>
 
-      <!-- 메인 CTA 버튼 -->
-      <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
-        <a href="#apply-form" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20 transition">
-          내 인생 정밀 감정서 신청하기 ›
-        </a>
-        <a href="#pricing" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-sm transition">
-          3단계 상품 &amp; 가격 보기
-        </a>
+      <!-- 메인 CTA 버튼 (1순위: 카드·네이버페이 바로 결제) -->
+      <div class="mt-9 space-y-3">
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a href="https://mkt.shopping.naver.com/link/6b1cdeab83fa4e7476ad26fa?nt_source=saju30_apply&amp;nt_medium=referral&amp;nt_detail=price_note" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-[#03C75A] hover:bg-[#00b351] text-white font-black text-base shadow-xl shadow-emerald-500/30 ring-1 ring-white/20 transition">
+            <span class="w-6 h-6 rounded-full bg-white text-[#03C75A] text-[13px] font-black flex items-center justify-center leading-none shrink-0">N</span>
+            카드·네이버페이로 바로 신청하기 ›
+          </a>
+          <a href="#apply-form" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20 transition">
+            신청서 먼저 작성하기
+          </a>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-400 font-semibold">
+          <span>카드 · 네이버페이 · 계좌이체 모두 가능</span>
+          <span class="text-slate-600">·</span>
+          <a href="#pricing" class="underline underline-offset-2 hover:text-amber-300 transition">3단계 상품 &amp; 가격 보기</a>
+        </div>
       </div>
     </div>
   </section>
@@ -196,7 +204,19 @@
           내 고민의 깊이에 맞춰<br/>합리적으로 선택하세요
         </h2>
         <p class="text-xs sm:text-sm text-slate-300">
-          원하시는 상품을 누르면 아래 신청서에 자동으로 선택됩니다. 카드·네이버페이 결제는 <a href="https://mkt.shopping.naver.com/link/6b1cdeab83fa4e7476ad26fa?nt_source=saju30_apply&amp;nt_medium=referral&amp;nt_detail=price_note" target="_blank" rel="noopener noreferrer" class="underline font-bold text-emerald-700">스마트스토어에서 ›</a>
+          원하시는 상품을 누르면 아래 신청서에 자동으로 선택됩니다.
+        </p>
+      </div>
+
+      <!-- 1순위 메인 CTA: 카드·네이버페이 결제 (스마트스토어) -->
+      <div class="text-center space-y-2.5">
+        <a href="https://mkt.shopping.naver.com/link/6b1cdeab83fa4e7476ad26fa?nt_source=saju30_apply&amp;nt_medium=referral&amp;nt_detail=price_note" target="_blank" rel="noopener noreferrer" class="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-[#03C75A] hover:bg-[#00b351] text-white font-black text-base shadow-xl shadow-emerald-900/50 ring-2 ring-emerald-300/50 transition">
+          <span class="w-6 h-6 rounded-full bg-white text-[#03C75A] text-[13px] font-black flex items-center justify-center leading-none shrink-0">N</span>
+          카드·네이버페이 결제는 스마트스토어에서 ›
+        </a>
+        <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed break-keep">
+          <strong class="text-emerald-300">카드 · 네이버페이 · 카카오페이</strong> 모두 가능 · 주문 시 생년월일과 고민을 함께 적어 주세요<br />
+          계좌이체를 원하시면 <a href="#bank-account" class="underline underline-offset-2 font-bold text-slate-300 hover:text-amber-300 transition">아래 4단계 계좌 안내</a>에서 계좌번호를 복사하실 수 있습니다
         </p>
       </div>
 
@@ -421,8 +441,8 @@
         </div>
         <div class="bg-white rounded-2xl p-4 border border-indigo-100 text-center space-y-1.5">
           <span class="inline-flex w-8 h-8 rounded-full bg-indigo-950 text-amber-300 text-xs font-black items-center justify-center">2</span>
-          <p class="text-xs font-extrabold text-slate-900">계좌 입금</p>
-          <p class="text-[11px] text-slate-500">선택 상품 금액 입금</p>
+          <p class="text-xs font-extrabold text-slate-900">상품 금액 결제</p>
+          <p class="text-[11px] text-slate-500">카드·네이버페이 또는 계좌이체</p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-indigo-100 text-center space-y-1.5">
           <span class="inline-flex w-8 h-8 rounded-full bg-indigo-950 text-amber-300 text-xs font-black items-center justify-center">3</span>
@@ -436,29 +456,32 @@
         </div>
       </div>
 
-      <!-- 입금 계좌 원클릭 복사 카드 -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 border-2 border-amber-400 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="text-center sm:text-left">
-          <span class="inline-block text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full mb-1.5">입금 계좌 안내</span>
-          <p class="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-            카카오뱅크 <span class="text-indigo-900">3333-38-9002137</span>
-          </p>
-          <p class="text-xs text-slate-500 mt-0.5">예금주: <strong class="text-slate-800">소소한조각</strong> (신청서 성함과 동일한 이름으로 입금해 주세요)</p>
+      <!-- 결제 방법 안내: 계좌이체와 카드·네이버페이를 나란히 -->
+      <div id="bank-account" class="grid grid-cols-1 sm:grid-cols-2 gap-3 scroll-mt-20">
+        <!-- 계좌이체 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
+          <div class="text-center sm:text-left">
+            <span class="inline-block text-[11px] font-extrabold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full mb-1.5">① 계좌이체</span>
+            <p class="text-base font-black text-slate-900 tracking-tight">
+              카카오뱅크 <span class="text-indigo-900">3333-38-9002137</span>
+            </p>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">예금주: <strong class="text-slate-800">소소한조각</strong> (신청서 성함과 동일한 이름으로 입금해 주세요)</p>
+          </div>
+          <button type="button" onclick="copyBankAccount()" class="w-full px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black shadow-sm transition">
+            📋 계좌번호 복사하기
+          </button>
         </div>
-        <button type="button" onclick="copyBankAccount()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black shadow-sm transition shrink-0">
-          📋 계좌번호 복사하기
-        </button>
-      </div>
 
-      <!-- 카드·네이버페이 결제 (스마트스토어) -->
-      <a href="https://mkt.shopping.naver.com/link/6b1cdeab83fa4e7476ad26fa?nt_source=saju30_apply&amp;nt_medium=referral&amp;nt_detail=pay_button" target="_blank" rel="noopener noreferrer" class="mt-3 bg-white rounded-2xl p-5 sm:p-6 border-2 border-emerald-500 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4 hover:bg-emerald-50 transition">
-        <div class="text-center sm:text-left">
-          <span class="inline-block text-[11px] font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full mb-1.5">계좌이체 대신</span>
-          <p class="text-base sm:text-lg font-black text-slate-900 tracking-tight">카드 · 네이버페이로 결제하기</p>
-          <p class="text-xs text-slate-500 mt-0.5">네이버 스마트스토어 '소소한조각'에서 주문하실 때 생년월일·고민을 함께 입력해 주세요. PDF는 네이버 톡톡으로 보내 드려요.</p>
-        </div>
-        <span class="w-full sm:w-auto text-center px-5 py-3 rounded-xl bg-emerald-600 text-white text-xs font-black shadow-sm shrink-0">💳 스마트스토어로 이동 ›</span>
-      </a>
+        <!-- 카드·네이버페이 (스마트스토어) -->
+        <a href="https://mkt.shopping.naver.com/link/6b1cdeab83fa4e7476ad26fa?nt_source=saju30_apply&amp;nt_medium=referral&amp;nt_detail=pay_button" target="_blank" rel="noopener noreferrer" class="bg-white rounded-2xl p-5 border-2 border-[#03C75A] shadow-lg flex flex-col justify-between gap-3 hover:bg-emerald-50/60 transition">
+          <div class="text-center sm:text-left">
+            <span class="inline-block text-[11px] font-extrabold text-white bg-[#03C75A] px-2.5 py-0.5 rounded-full mb-1.5">★ 추천 · 카드·네이버페이</span>
+            <p class="text-base font-black text-slate-900 tracking-tight">카드 · 네이버페이로 바로 결제</p>
+            <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">네이버 스마트스토어 '소소한조각'에서 주문하실 때 생년월일·고민을 함께 입력해 주세요. PDF는 네이버 톡톡으로 보내 드려요.</p>
+          </div>
+          <span class="w-full text-center px-4 py-3 rounded-xl bg-[#03C75A] text-white text-xs font-black shadow-md">💳 카드·네이버페이로 바로 결제하기 ›</span>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -601,7 +624,7 @@
         <!-- 안내 및 동의 -->
         <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-950 space-y-1.5 leading-relaxed">
           <p class="font-bold">📌 신청 전 꼭 확인해 주세요</p>
-          <p>• 모든 감정서는 입금 확인 순으로 정밀 집필되어 <strong>이메일(소장용 PDF 북)</strong>로 발송됩니다.</p>
+          <p>• 모든 감정서는 <strong>결제·입금 확인 순</strong>으로 정밀 집필되어 <strong>이메일(소장용 PDF 북)</strong>로 발송됩니다.</p>
           <p>• 발송 후 <strong>3일 이내 무료 추가 질문 2회</strong>까지 채팅으로 정성껏 답변해 드립니다.</p>
           <p>• 입력하신 생년월일과 사연은 감정서 작성 외 어떤 용도로도 사용되지 않으며 발송 후 안전하게 파기됩니다.</p>
         </div>
@@ -647,7 +670,7 @@
           <span id="faqIcon2" class="text-amber-600 font-black text-lg transition-transform">+</span>
         </button>
         <div id="faqBody2" class="hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-          입금 확인 후 보통 <strong>당일 저녁 ~ 최대 24시간 이내</strong>에 입력하신 이메일로 발송해 드립니다. 한 분씩 직접 집필하고 있어, 신청이 몰릴 경우 발송 예정 시각을 먼저 안내해 드립니다.
+          결제·입금 확인 후 보통 <strong>당일 저녁 ~ 최대 24시간 이내</strong>에 입력하신 이메일로 발송해 드립니다. 한 분씩 직접 집필하고 있어, 신청이 몰릴 경우 발송 예정 시각을 먼저 안내해 드립니다.
         </div>
       </div>
 
@@ -673,11 +696,14 @@
 
   <!-- ==================== 모바일 하단 고정 CTA 바 ==================== -->
   <div class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 flex items-center gap-2 shadow-2xl">
-    <button type="button" onclick="copyBankAccount()" class="px-3.5 py-3 rounded-xl bg-slate-100 text-slate-900 text-xs font-extrabold shrink-0">
-      📋 계좌복사
+    <button type="button" onclick="copyBankAccount()" aria-label="계좌번호 복사" class="w-11 h-11 rounded-xl bg-slate-100 text-slate-900 text-base font-extrabold shrink-0 flex items-center justify-center">
+      📋
     </button>
-    <a href="#apply-form" class="flex-1 py-3 rounded-xl bg-indigo-950 text-amber-300 text-center text-xs font-black shadow-sm">
-      내 정밀 감정서 신청하기 ›
+    <a href="https://mkt.shopping.naver.com/link/6b1cdeab83fa4e7476ad26fa?nt_source=saju30_apply&amp;nt_medium=referral&amp;nt_detail=pay_button" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 rounded-xl bg-[#03C75A] text-white text-center text-[11px] font-black shadow-sm leading-tight">
+      💳 카드·네이버페이 결제
+    </a>
+    <a href="#apply-form" class="flex-1 py-3 rounded-xl bg-indigo-950 text-amber-300 text-center text-[11px] font-black shadow-sm leading-tight">
+      신청서 작성하기 ›
     </a>
   </div>
 
@@ -715,6 +741,10 @@
           ✉️ 이메일 앱으로 바로 보내기
         </button>
       </div>
+
+      <a href="https://mkt.shopping.naver.com/link/6b1cdeab83fa4e7476ad26fa?nt_source=saju30_apply&amp;nt_medium=referral&amp;nt_detail=pay_button" target="_blank" rel="noopener noreferrer" class="block w-full py-3.5 rounded-xl bg-[#03C75A] hover:bg-[#00b351] text-white text-center text-xs sm:text-sm font-black shadow-md transition">
+        💳 계좌이체 대신 카드 · 네이버페이로 결제하기 ›
+      </a>
       <a href="https://www.daangn.com/kr/local-profile/jja9cw57jcc3/?referrer=share" target="_blank" rel="noopener noreferrer" class="block w-full py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-center text-xs sm:text-sm font-black shadow-md transition">
         🥕 당근 '30초 사주' 채팅방으로 바로 이동하기 ›
       </a>
