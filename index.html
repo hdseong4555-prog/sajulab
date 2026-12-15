@@ -45,28 +45,31 @@
     </div>
   </header>
 
-  <!-- 네비게이션 탭 (7개) -->
+  <!-- 네비게이션 탭 (8개) -->
   <nav class="max-w-7xl w-full mx-auto px-4 pt-4 pb-2">
-    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-      <button id="tab-freeai" onclick="switchTab('freeai')" class="tab-active py-2.5 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+      <button id="tab-freeai" onclick="switchTab('freeai')" class="tab-active py-2.5 px-2 rounded-xl text-xs transition flex items-center justify-center gap-1">
         <span>✨ AI 답변기</span>
       </button>
-      <button id="tab-chatreply" onclick="switchTab('chatreply')" class="tab-inactive py-2.5 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+      <button id="tab-chatreply" onclick="switchTab('chatreply')" class="tab-inactive py-2.5 px-2 rounded-xl text-xs transition flex items-center justify-center gap-1">
         <span>💬 고객 톡 응대기</span>
       </button>
-      <button id="tab-paidai" onclick="switchTab('paidai')" class="tab-inactive py-2.5 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+      <button id="tab-paidai" onclick="switchTab('paidai')" class="tab-inactive py-2.5 px-2 rounded-xl text-xs transition flex items-center justify-center gap-1">
         <span>📜 유료 감정서</span>
       </button>
-      <button id="tab-manseryeok" onclick="switchTab('manseryeok')" class="tab-inactive py-2.5 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+      <button id="tab-manseryeok" onclick="switchTab('manseryeok')" class="tab-inactive py-2.5 px-2 rounded-xl text-xs transition flex items-center justify-center gap-1">
         <span>🧭 정밀 만세력</span>
       </button>
-      <button id="tab-cardnews" onclick="switchTab('cardnews')" class="tab-inactive py-2.5 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+      <button id="tab-cardnews" onclick="switchTab('cardnews')" class="tab-inactive py-2.5 px-2 rounded-xl text-xs transition flex items-center justify-center gap-1">
         <span>🎨 카드뉴스</span>
       </button>
-      <button id="tab-journal" onclick="switchTab('journal')" class="tab-inactive py-2.5 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+      <button id="tab-reviews" onclick="switchTab('reviews')" class="tab-inactive py-2.5 px-2 rounded-xl text-xs transition flex items-center justify-center gap-1">
+        <span>⭐ 소중한 후기</span>
+      </button>
+      <button id="tab-journal" onclick="switchTab('journal')" class="tab-inactive py-2.5 px-2 rounded-xl text-xs transition flex items-center justify-center gap-1">
         <span>📋 매출 일지</span>
       </button>
-      <button id="tab-competitor" onclick="switchTab('competitor')" class="tab-inactive py-2.5 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+      <button id="tab-competitor" onclick="switchTab('competitor')" class="tab-inactive py-2.5 px-2 rounded-xl text-xs transition flex items-center justify-center gap-1">
         <span>🏆 인기 TOP 5</span>
       </button>
     </div>
@@ -883,6 +886,152 @@
         </div>
       </div>
     </section>
+
+    <!-- ==================== 8. 소중한 후기 보관함 & 1080×1080 후기 카드뉴스 제작기 ==================== -->
+    <section id="section-reviews" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 좌측: 후기 입력 & 캡처 첨부 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-3.5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">⭐ 소중한 후기 · 카드뉴스 제작기</h2>
+              <p class="text-xs text-slate-500 mt-0.5">감사 댓글·톡 캡처(Ctrl+V)와 후기를 모아 1080×1080 후기 카드로 만듭니다</p>
+            </div>
+            <button onclick="resetReviewForm()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+              🔄 비우기
+            </button>
+          </div>
+
+          <!-- 상담 분야 배지 선택 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">1. 상담 분야 / 후기 출처 배지</label>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <button type="button" onclick="setReviewCategoryPreset('출산 택일 · 2인 궁합')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold">👶 출산 택일·궁합</button>
+              <button type="button" onclick="setReviewCategoryPreset('재회 · 연애 궁합')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-[11px] font-bold">💞 재회·연애운</button>
+              <button type="button" onclick="setReviewCategoryPreset('이직 · 사업 정밀 감정')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-[11px] font-bold">💼 이직·사업운</button>
+              <button type="button" onclick="setReviewCategoryPreset('종합 사주 · 주역 64괘')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[11px] font-bold">☯️ 종합·주역</button>
+              <button type="button" onclick="setReviewCategoryPreset('당근 비즈프로필 단골 후기')" class="px-2 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200 text-[11px] font-bold">🥕 당근 단골후기</button>
+            </div>
+            <input id="revCategoryInput" type="text" oninput="renderReviewCardPreview()" placeholder="예: 출산 택일 · 2인 궁합" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- 의뢰인 표기 & 날짜 -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. 의뢰인 호칭 (익명 표기)</label>
+              <input id="revClientLabelInput" type="text" oninput="renderReviewCardPreview()" placeholder="예: 2027년 출산 예정 예비 부모님" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">상담 / 기록 일자</label>
+              <input id="revDateInput" type="date" oninput="renderReviewCardPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <!-- 강조 한 줄 헤드라인 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">3. 카드뉴스 핵심 한 줄 헤드라인</label>
+            <input id="revHeadlineInput" type="text" oninput="renderReviewCardPreview()" placeholder='예: "답변 주셔서 진심으로 감사합니다"' class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-indigo-950 outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <!-- 후기 본문 / 상담 요약 -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">4. 질문자 감사 후기 원문 · 상담 핵심 요약</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="pasteToInput('revQuoteInput'); setTimeout(renderReviewCardPreview, 120);" class="text-[11px] font-bold text-indigo-700">📥 붙여넣기</button>
+                <button type="button" onclick="clearSingleText('revQuoteInput'); renderReviewCardPreview();" class="text-[11px] font-bold text-slate-500 hover:text-rose-600">🧹 비우기</button>
+              </div>
+            </div>
+            <textarea id="revQuoteInput" rows="4" oninput="renderReviewCardPreview()" placeholder="질문자님이 남겨주신 감사 댓글이나 채팅 후기, 그리고 어떤 고민에 대해 어떤 방향을 짚어드렸는지 적어주세요." class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"></textarea>
+          </div>
+
+          <!-- 감사 캡처 이미지 첨부 (Ctrl+V 지원) -->
+          <div class="bg-amber-50/80 border border-dashed border-amber-300 rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-xs font-bold text-amber-900">🖼️ 감사 댓글·톡 캡처 첨부 (Ctrl+V 가능)</span>
+              <div class="flex items-center gap-1.5">
+                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
+                  + 캡처 선택
+                  <input type="file" accept="image/*" class="hidden" onchange="handleReviewScreenshotUpload(event)" />
+                </label>
+                <button type="button" onclick="clearReviewScreenshot()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                  🗑️ 삭제
+                </button>
+              </div>
+            </div>
+            <div id="revScreenshotPreviewBox" class="hidden flex items-center gap-3 bg-white p-2 rounded-lg border border-amber-200">
+              <img id="revScreenshotThumb" src="" alt="후기 캡처 미리보기" class="w-16 h-16 object-cover rounded-md border border-slate-200 shrink-0" />
+              <div class="flex-1 space-y-1">
+                <p class="text-[11px] font-bold text-slate-800">캡처 이미지가 준비되었습니다</p>
+                <label class="flex items-center gap-1.5 text-[11px] font-bold text-indigo-900 cursor-pointer">
+                  <input id="optIncludeReviewShotOnCard" type="checkbox" checked onchange="renderReviewCardPreview()" class="w-3.5 h-3.5 accent-indigo-900" />
+                  <span>카드뉴스 이미지 안에 캡처 인증샷 함께 합성하기</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="savePreciousReview()" class="w-full py-3.5 rounded-xl gold-gradient hover:opacity-95 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-1.5">
+            <span>💾 소중한 후기 보관함에 저장하기</span>
+          </button>
+        </div>
+
+        <!-- 우측: 1080×1080 후기 카드뉴스 미리보기 & 저장된 후기 보관함 -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- 상단: 1080×1080 후기 카드뉴스 제작 패널 -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">🎨 1080×1080 소중한 후기 카드뉴스</h3>
+                <p class="text-xs text-slate-500">당근 비즈프로필 소식글 · 인스타 · 블로그에 바로 올릴 수 있는 정사각형 인증 카드</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-[11px] font-bold">
+                  <button type="button" id="revThemeNavy" onclick="setReviewCardTheme('navy')" class="px-2.5 py-1 rounded-lg bg-indigo-900 text-white transition">딥네이비</button>
+                  <button type="button" id="revThemeWarm" onclick="setReviewCardTheme('warm')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">웜골드</button>
+                  <button type="button" id="revThemeIvory" onclick="setReviewCardTheme('ivory')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">아이보리</button>
+                </div>
+                <button type="button" onclick="downloadReviewCardPNG()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+                  ⬇️ 1080×1080 PNG 저장
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+              <div class="md:col-span-6">
+                <canvas id="reviewCardCanvas" width="1080" height="1080" class="w-full aspect-square rounded-2xl shadow-lg border border-slate-200 bg-slate-900"></canvas>
+              </div>
+              <div class="md:col-span-6 bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5 flex flex-col justify-between h-full">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-indigo-950">📢 당근 소식글 · 블로그 소개 멘트</span>
+                    <button type="button" onclick="copyReviewPromoScript()" class="px-2.5 py-1 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-[11px] font-bold transition">
+                      📋 멘트 복사
+                    </button>
+                  </div>
+                  <p class="text-[11px] text-slate-500">후기 카드 이미지와 함께 올리면 상담 신뢰도와 전환율을 높여줍니다.</p>
+                  <textarea id="revPromoScriptBox" rows="8" class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-700 leading-relaxed outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 font-medium">
+                  💡 <strong>활용 팁:</strong> 캡처 이미지를 <code>Ctrl+V</code>로 붙여넣으면 카드뉴스 하단에 실제 감사 댓글 인증샷까지 자동으로 합성됩니다.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 하단: 저장된 소중한 후기 보관함 -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">🗂️ 저장된 소중한 후기 보관함 (<span id="preciousReviewsCount">0</span>건)</h3>
+                <p class="text-xs text-slate-500">저장된 후기를 클릭하면 언제든 1080×1080 카드뉴스로 다시 불러올 수 있습니다</p>
+              </div>
+            </div>
+            <div id="preciousReviewsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- 프로필 · API 설정 모달 -->
@@ -1086,24 +1235,28 @@
       updateApiStatusBadge();
       updateEmailDraftPreview();
       if (typeof renderAllCardNewsPreviews === 'function') renderAllCardNewsPreviews();
+      if (typeof renderReviewCardPreview === 'function') renderReviewCardPreview();
       closeApiModal();
       showToast('✅ 프로필 및 API 설정이 저장되었습니다!');
     }
 
     function switchTab(tabKey) {
-      const tabs = ['freeai', 'chatreply', 'paidai', 'manseryeok', 'cardnews', 'journal', 'competitor'];
+      const tabs = ['freeai', 'chatreply', 'paidai', 'manseryeok', 'cardnews', 'reviews', 'journal', 'competitor'];
       tabs.forEach(t => {
         const sec = document.getElementById('section-' + t);
         const btn = document.getElementById('tab-' + t);
         if (sec) sec.classList.toggle('hidden', t !== tabKey);
         if (btn) {
           btn.className = (t === tabKey)
-            ? 'tab-active py-2.5 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5'
-            : 'tab-inactive py-2.5 px-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5';
+            ? 'tab-active py-2.5 px-2 rounded-xl text-xs transition flex items-center justify-center gap-1'
+            : 'tab-inactive py-2.5 px-2 rounded-xl text-xs transition flex items-center justify-center gap-1';
         }
       });
       if (tabKey === 'cardnews' && typeof renderAllCardNewsPreviews === 'function') {
         renderAllCardNewsPreviews();
+      }
+      if (tabKey === 'reviews' && typeof renderReviewCardPreview === 'function') {
+        renderReviewCardPreview();
       }
       if (tabKey === 'competitor' && typeof restoreSavedTop5 === 'function') {
         restoreSavedTop5();
@@ -1631,10 +1784,17 @@ ${paidReportContext ? `[참고용 최근 작성 감정서 일부 요약]\n${paid
     }
 
     window.addEventListener('paste', (event) => {
-      const target = getActiveImageTarget();
-      if (!target) return;
+      const isReviewsActive = !document.getElementById('section-reviews')?.classList.contains('hidden');
       const clipboard = event.clipboardData || window.clipboardData;
       const imageFiles = extractImagesFromClipboard(clipboard);
+      if (isReviewsActive && imageFiles.length > 0) {
+        event.preventDefault();
+        setReviewScreenshotFromFile(imageFiles[0]);
+        showToast('📸 후기 캡처 이미지가 카드뉴스에 적용되었습니다!');
+        return;
+      }
+      const target = getActiveImageTarget();
+      if (!target) return;
       if (imageFiles.length > 0) {
         event.preventDefault();
         imageFiles.forEach(f => addImageFileToStore(f, target));
@@ -5054,6 +5214,475 @@ ${d.lunarBadgeText || ('양력 ' + d.solarDateText + ' ' + d.timeText)}
       }
     }
 
+    // ==================== 8. 소중한 후기 보관함 & 1080×1080 후기 카드뉴스 엔진 ====================
+    let reviewCardTheme = 'navy';
+    let currentReviewScreenshotDataUrl = '';
+    let currentReviewScreenshotImgObj = null;
+    let preciousReviews = [];
+
+    function getDefaultSampleReviews() {
+      const today = new Date().toISOString().slice(0, 10);
+      return [
+        {
+          id: 1734300001000,
+          date: today,
+          category: '출산 택일 · 2인 궁합',
+          clientLabel: '2027년 출산 예정 예비 부모님',
+          headline: '"답변 주셔서 진심으로 감사합니다"',
+          quote: '2027년 정미년 출산 택일을 고민하시던 예비 부모님께 아기의 타고난 기운 흐름과 성별에 따른 성장 운세, 그리고 산모님 건강을 최우선으로 살피는 현실 조언까지 정성껏 전해드렸더니 따뜻한 감사 인사를 남겨주셨습니다.',
+          screenshot: ''
+        }
+      ];
+    }
+
+    function loadPreciousReviews() {
+      try {
+        const raw = localStorage.getItem('saju30_precious_reviews');
+        if (raw === null) {
+          preciousReviews = getDefaultSampleReviews();
+          localStorage.setItem('saju30_precious_reviews', JSON.stringify(preciousReviews));
+        } else {
+          preciousReviews = JSON.parse(raw || '[]');
+        }
+      } catch (e) {
+        preciousReviews = [];
+      }
+    }
+
+    function persistPreciousReviews() {
+      try {
+        localStorage.setItem('saju30_precious_reviews', JSON.stringify(preciousReviews));
+      } catch (e) {
+        showToast('저장 공간이 부족합니다. 오래된 캡처 후기를 일부 정리한 뒤 다시 저장해 주세요.');
+      }
+    }
+
+    function setReviewCategoryPreset(cat) {
+      const el = document.getElementById('revCategoryInput');
+      if (el) el.value = cat;
+      renderReviewCardPreview();
+    }
+
+    function setReviewCardTheme(theme) {
+      reviewCardTheme = theme;
+      const map = {
+        navy: { id: 'revThemeNavy', active: 'px-2.5 py-1 rounded-lg bg-indigo-900 text-white transition' },
+        warm: { id: 'revThemeWarm', active: 'px-2.5 py-1 rounded-lg bg-amber-600 text-white transition' },
+        ivory: { id: 'revThemeIvory', active: 'px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 transition' }
+      };
+      Object.entries(map).forEach(([k, cfg]) => {
+        const b = document.getElementById(cfg.id);
+        if (b) {
+          b.className = (k === theme) ? cfg.active : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+      renderReviewCardPreview();
+    }
+
+    function compressImageDataUrl(dataUrl, maxWidth = 880) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve({ dataUrl: c.toDataURL('image/jpeg', 0.86), imgObj: img });
+        };
+        img.onerror = () => resolve({ dataUrl, imgObj: null });
+        img.src = dataUrl;
+      });
+    }
+
+    function setReviewScreenshotFromDataUrl(dataUrl) {
+      if (!dataUrl) {
+        clearReviewScreenshot();
+        return;
+      }
+      compressImageDataUrl(dataUrl, 880).then(({ dataUrl: compressed, imgObj }) => {
+        currentReviewScreenshotDataUrl = compressed;
+        currentReviewScreenshotImgObj = imgObj;
+        const box = document.getElementById('revScreenshotPreviewBox');
+        const thumb = document.getElementById('revScreenshotThumb');
+        const opt = document.getElementById('optIncludeReviewShotOnCard');
+        if (thumb) thumb.src = compressed;
+        if (box) box.classList.remove('hidden');
+        if (opt) opt.checked = true;
+        renderReviewCardPreview();
+      });
+    }
+
+    function setReviewScreenshotFromFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => setReviewScreenshotFromDataUrl(e.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function handleReviewScreenshotUpload(event) {
+      const file = event.target.files?.[0];
+      if (file) setReviewScreenshotFromFile(file);
+      event.target.value = '';
+    }
+
+    function clearReviewScreenshot() {
+      currentReviewScreenshotDataUrl = '';
+      currentReviewScreenshotImgObj = null;
+      const box = document.getElementById('revScreenshotPreviewBox');
+      const thumb = document.getElementById('revScreenshotThumb');
+      if (thumb) thumb.src = '';
+      if (box) box.classList.add('hidden');
+      renderReviewCardPreview();
+    }
+
+    function resetReviewForm() {
+      document.getElementById('revCategoryInput').value = '출산 택일 · 2인 궁합';
+      document.getElementById('revClientLabelInput').value = '';
+      document.getElementById('revDateInput').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('revHeadlineInput').value = '';
+      document.getElementById('revQuoteInput').value = '';
+      clearReviewScreenshot();
+      renderReviewCardPreview();
+      showToast('후기 입력창이 초기화되었습니다.');
+    }
+
+    function buildReviewPromoText(category, clientLabel, headline, quote) {
+      const nick = getCounselorName();
+      const catTag = category || '1:1 맞춤 사주 상담';
+      const who = clientLabel || '소중한 의뢰인';
+      const head = headline || '"진심 어린 풀이에 큰 위로를 받았습니다"';
+      const body = quote || '어려운 한자 용어 없이 쉬운 자연 물상 비유와 현실적인 행동 지침으로 한 분 한 분의 시간을 정성껏 읽어드립니다.';
+      return `[${nick} · 실제 상담 감사 후기]
+
+${head}
+(${who} · ${catTag})
+
+${body}
+
+한 분 한 분의 소중한 고민을 가볍게 여기지 않고, 지금 당장 움직일 수 있는 현실적인 기준과 따뜻한 위로를 담아 풀이해 드립니다. 궁금하신 점은 언제든 편하게 채팅 남겨주세요!`;
+    }
+
+    function drawReviewCardOnCanvas(canvas) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const nick = getCounselorName();
+      const fontSans = "'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+      const fontSerif = "'Noto Serif KR', Georgia, serif";
+
+      const category = (document.getElementById('revCategoryInput')?.value || '출산 택일 · 2인 궁합').trim();
+      const clientLabel = (document.getElementById('revClientLabelInput')?.value || '2027년 출산 예정 예비 부모님').trim();
+      const dateVal = (document.getElementById('revDateInput')?.value || new Date().toISOString().slice(0, 10)).trim();
+      const rawHeadline = (document.getElementById('revHeadlineInput')?.value || '"답변 주셔서 진심으로 감사합니다"').trim();
+      const quote = (document.getElementById('revQuoteInput')?.value || '2027년 정미년 출산 택일을 고민하시던 예비 부모님께 아기의 기운 흐름과 산모님 건강을 최우선으로 살피는 조언을 전해드렸더니, 이렇게 따뜻한 감사 인사를 남겨주셨습니다.').trim();
+      const showShot = Boolean(currentReviewScreenshotDataUrl && currentReviewScreenshotImgObj && (document.getElementById('optIncludeReviewShotOnCard')?.checked ?? true));
+
+      // 배경 그라데이션
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      let accentColor = '#fbbf24';
+      let subAccent = '#fde68a';
+      let titleColor = '#ffffff';
+      let bodyColor = '#e2e8f0';
+      let cardFill = 'rgba(255, 255, 255, 0.07)';
+      let cardStroke = 'rgba(251, 191, 36, 0.42)';
+
+      if (reviewCardTheme === 'navy') {
+        bg.addColorStop(0, '#0b1120');
+        bg.addColorStop(0.55, '#172038');
+        bg.addColorStop(1, '#1e1b4b');
+      } else if (reviewCardTheme === 'warm') {
+        bg.addColorStop(0, '#1c1917');
+        bg.addColorStop(0.55, '#292524');
+        bg.addColorStop(1, '#451a03');
+      } else {
+        // ivory theme
+        bg.addColorStop(0, '#fffbeb');
+        bg.addColorStop(0.55, '#fef3c7');
+        bg.addColorStop(1, '#fde68a');
+        accentColor = '#b45309';
+        subAccent = '#78350f';
+        titleColor = '#0f172a';
+        bodyColor = '#334155';
+        cardFill = 'rgba(255, 255, 255, 0.88)';
+        cardStroke = 'rgba(180, 83, 9, 0.35)';
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      // 외곽 장식 라인
+      ctx.strokeStyle = cardStroke;
+      ctx.lineWidth = 3;
+      drawCnRoundRect(ctx, 38, 38, 1004, 1004, 34);
+      ctx.stroke();
+
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+
+      // 상단 배지
+      ctx.font = `800 24px ${fontSans}`;
+      const badgeText = `★ REAL REVIEW · ${category}`;
+      const badgeW = Math.min(720, ctx.measureText(badgeText).width + 56);
+      drawCnRoundRect(ctx, 74, 72, badgeW, 56, 28);
+      ctx.fillStyle = reviewCardTheme === 'ivory' ? 'rgba(180, 83, 9, 0.12)' : 'rgba(251, 191, 36, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = cardStroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = accentColor;
+      ctx.fillText(badgeText, 102, 87);
+
+      // 우측 별점 5개
+      ctx.textAlign = 'right';
+      ctx.fillStyle = accentColor;
+      ctx.font = `900 30px ${fontSans}`;
+      ctx.fillText('★★★★★', 1006, 84);
+      ctx.textAlign = 'left';
+
+      // 헤드라인 (2줄까지 자동 줄바꿈)
+      const headline = rawHeadline.startsWith('"') ? rawHeadline : `"${rawHeadline}"`;
+      ctx.fillStyle = titleColor;
+      ctx.font = `900 50px ${fontSerif}`;
+      const headLines = wrapCanvasLines(ctx, headline, 932).slice(0, 2);
+      let yCursor = 158;
+      headLines.forEach(hl => {
+        ctx.fillText(hl, 74, yCursor);
+        yCursor += 66;
+      });
+
+      // 골드 구분 바
+      drawCnRoundRect(ctx, 74, yCursor + 8, 92, 8, 4);
+      ctx.fillStyle = accentColor;
+      ctx.fill();
+      yCursor += 36;
+
+      if (showShot) {
+        // 캡처 이미지 포함 레이아웃: 상단 요약 텍스트 + 하단 캡처 인증 프레임
+        ctx.fillStyle = bodyColor;
+        ctx.font = `500 28px ${fontSans}`;
+        const qLines = wrapCanvasLines(ctx, quote, 932).slice(0, 4);
+        qLines.forEach(ql => {
+          ctx.fillText(ql, 74, yCursor);
+          yCursor += 42;
+        });
+
+        const frameTop = Math.max(yCursor + 18, 475);
+        const frameH = 925 - frameTop;
+        const frameW = 932;
+
+        drawCnRoundRect(ctx, 74, frameTop, frameW, frameH, 24);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 캡처 이미지를 비율 유지하며 프레임 내부에 중앙 배치
+        const img = currentReviewScreenshotImgObj;
+        const pad = 16;
+        const availW = frameW - pad * 2;
+        const availH = frameH - pad * 2;
+        const scale = Math.min(availW / img.width, availH / img.height);
+        const drawW = Math.round(img.width * scale);
+        const drawH = Math.round(img.height * scale);
+        const drawX = 74 + Math.round((frameW - drawW) / 2);
+        const drawY = frameTop + Math.round((frameH - drawH) / 2);
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      } else {
+        // 텍스트 중심 고급 인용 카드 레이아웃
+        const cardTop = yCursor + 6;
+        const cardH = 918 - cardTop;
+        drawCnRoundRect(ctx, 74, cardTop, 932, cardH, 30);
+        ctx.fillStyle = cardFill;
+        ctx.fill();
+        ctx.strokeStyle = cardStroke;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // 큰 따옴표 장식
+        ctx.fillStyle = accentColor;
+        ctx.font = `900 72px ${fontSerif}`;
+        ctx.fillText('“', 110, cardTop + 22);
+
+        ctx.fillStyle = bodyColor;
+        ctx.font = `600 32px ${fontSans}`;
+        const maxLines = Math.max(4, Math.floor((cardH - 130) / 52));
+        const qLines = wrapCanvasLines(ctx, quote, 844).slice(0, maxLines);
+        let qy = cardTop + 88;
+        qLines.forEach(ql => {
+          ctx.fillText(ql, 118, qy);
+          qy += 52;
+        });
+      }
+
+      // 하단 의뢰인 & 상담가 서명 영역
+      ctx.strokeStyle = cardStroke;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(74, 948);
+      ctx.lineTo(1006, 948);
+      ctx.stroke();
+
+      ctx.fillStyle = subAccent;
+      ctx.font = `700 25px ${fontSans}`;
+      ctx.fillText(`${clientLabel}  ·  ${dateVal}`, 74, 974);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = accentColor;
+      ctx.font = `900 28px ${fontSerif}`;
+      ctx.fillText(`${nick} · 30초 사주 노트`, 1006, 971);
+      ctx.textAlign = 'left';
+    }
+
+    function renderReviewCardPreview() {
+      const canvas = document.getElementById('reviewCardCanvas');
+      if (canvas) drawReviewCardOnCanvas(canvas);
+
+      const category = document.getElementById('revCategoryInput')?.value || '출산 택일 · 2인 궁합';
+      const clientLabel = document.getElementById('revClientLabelInput')?.value || '2027년 출산 예정 예비 부모님';
+      const headline = document.getElementById('revHeadlineInput')?.value || '"답변 주셔서 진심으로 감사합니다"';
+      const quote = document.getElementById('revQuoteInput')?.value || '';
+      const promoBox = document.getElementById('revPromoScriptBox');
+      if (promoBox) {
+        promoBox.value = buildReviewPromoText(category, clientLabel, headline, quote);
+      }
+    }
+
+    function downloadReviewCardPNG() {
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = 1080;
+      offCanvas.height = 1080;
+      drawReviewCardOnCanvas(offCanvas);
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const safeNick = getCounselorName().replace(/[\/:*?"<>|]/g, '');
+      const fileName = `${safeNick}_소중한후기_${todayStr}.png`;
+
+      offCanvas.toBlob(blob => {
+        if (!blob) return showToast('후기 이미지 생성 중 오류가 발생했습니다.');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(`⭐ ${fileName} 저장 완료!`);
+      }, 'image/png', 1.0);
+    }
+
+    function copyReviewPromoScript() {
+      const txt = document.getElementById('revPromoScriptBox')?.value || '';
+      if (!txt.trim()) return showToast('복사할 홍보 멘트가 없습니다.');
+      navigator.clipboard.writeText(txt).then(() => showToast('당근·블로그 홍보 멘트가 복사되었습니다!'));
+    }
+
+    function savePreciousReview() {
+      const category = (document.getElementById('revCategoryInput')?.value || '출산 택일 · 2인 궁합').trim();
+      const clientLabel = (document.getElementById('revClientLabelInput')?.value || '소중한 의뢰인').trim();
+      const date = (document.getElementById('revDateInput')?.value || new Date().toISOString().slice(0, 10)).trim();
+      const headline = (document.getElementById('revHeadlineInput')?.value || '"진심으로 감사합니다"').trim();
+      const quote = (document.getElementById('revQuoteInput')?.value || '').trim();
+
+      if (!quote && !currentReviewScreenshotDataUrl) {
+        return showToast('후기 내용이나 감사 캡처 이미지를 입력해 주세요.');
+      }
+
+      const item = {
+        id: Date.now(),
+        date,
+        category,
+        clientLabel,
+        headline,
+        quote: quote || '소중한 감사 후기 캡처 인증입니다.',
+        screenshot: currentReviewScreenshotDataUrl || ''
+      };
+
+      preciousReviews.unshift(item);
+      persistPreciousReviews();
+      renderPreciousReviewsList();
+      renderReviewCardPreview();
+      showToast('⭐ 소중한 후기가 보관함에 저장되었습니다!');
+    }
+
+    function loadReviewIntoStudio(id) {
+      const item = preciousReviews.find(r => r.id === id);
+      if (!item) return;
+      document.getElementById('revCategoryInput').value = item.category || '';
+      document.getElementById('revClientLabelInput').value = item.clientLabel || '';
+      document.getElementById('revDateInput').value = item.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('revHeadlineInput').value = item.headline || '';
+      document.getElementById('revQuoteInput').value = item.quote || '';
+      if (item.screenshot) {
+        setReviewScreenshotFromDataUrl(item.screenshot);
+      } else {
+        clearReviewScreenshot();
+      }
+      renderReviewCardPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('🎨 선택한 후기를 1080×1080 카드뉴스에 불러왔습니다!');
+    }
+
+    function copySavedReviewPromo(id) {
+      const item = preciousReviews.find(r => r.id === id);
+      if (!item) return;
+      const txt = buildReviewPromoText(item.category, item.clientLabel, item.headline, item.quote);
+      navigator.clipboard.writeText(txt).then(() => showToast('해당 후기의 홍보 소개 멘트가 복사되었습니다!'));
+    }
+
+    function deletePreciousReview(id) {
+      preciousReviews = preciousReviews.filter(r => r.id !== id);
+      persistPreciousReviews();
+      renderPreciousReviewsList();
+      showToast('후기가 삭제되었습니다.');
+    }
+
+    function renderPreciousReviewsList() {
+      const listEl = document.getElementById('preciousReviewsList');
+      const countEl = document.getElementById('preciousReviewsCount');
+      if (countEl) countEl.textContent = String(preciousReviews.length);
+      if (!listEl) return;
+
+      if (preciousReviews.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full bg-slate-50 border border-dashed border-slate-300 rounded-xl p-6 text-center text-xs text-slate-500">아직 저장된 후기가 없습니다. 왼쪽에서 감사 후기나 캡처를 입력해 저장해 보세요!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = preciousReviews.map(r => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">${escapeHtmlSafe(r.category)}</span>
+              <span class="text-[11px] text-slate-400 font-semibold">${escapeHtmlSafe(r.date)}</span>
+            </div>
+            <p class="text-xs font-extrabold text-indigo-950">${escapeHtmlSafe(r.headline)}</p>
+            <p class="text-[11px] font-bold text-slate-600">${escapeHtmlSafe(r.clientLabel)}</p>
+            ${r.screenshot ? `<img src="${r.screenshot}" alt="후기 캡처" class="w-full h-36 object-cover rounded-xl border border-slate-200 bg-white" />` : ''}
+            <p class="text-xs text-slate-700 leading-relaxed line-clamp-3">${escapeHtmlSafe(r.quote)}</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-200/80">
+            <button type="button" onclick="loadReviewIntoStudio(${r.id})" class="px-2.5 py-1 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-[11px] font-bold transition">
+              🎨 카드로 불러오기
+            </button>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="copySavedReviewPromo(${r.id})" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold">
+                📋 멘트
+              </button>
+              <button type="button" onclick="deletePreciousReview(${r.id})" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">
+                🗑️
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     // ==================== 전체 데이터 백업 ====================
     function exportAllBackup() {
       const backup = {
@@ -5061,7 +5690,8 @@ ${d.lunarBadgeText || ('양력 ' + d.solarDateText + ' ' + d.timeText)}
         exportedAt: new Date().toISOString(),
         nickname: getCounselorName(),
         trustPitch: getTrustPitch(),
-        journalRows
+        journalRows,
+        preciousReviews
       };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
@@ -5096,6 +5726,20 @@ ${d.lunarBadgeText || ('양력 ' + d.solarDateText + ' ' + d.timeText)}
       renderJournalTable();
       restoreSavedTop5();
       renderAllCardNewsPreviews();
+
+      // 소중한 후기 초기화 및 첫 샘플 세팅
+      loadPreciousReviews();
+      renderPreciousReviewsList();
+      const revDateEl = document.getElementById('revDateInput');
+      if (revDateEl) revDateEl.value = today;
+      if (preciousReviews.length > 0) {
+        const first = preciousReviews[0];
+        document.getElementById('revCategoryInput').value = first.category || '출산 택일 · 2인 궁합';
+        document.getElementById('revClientLabelInput').value = first.clientLabel || '';
+        document.getElementById('revHeadlineInput').value = first.headline || '';
+        document.getElementById('revQuoteInput').value = first.quote || '';
+      }
+      renderReviewCardPreview();
     });
   </script>
 </body>
