@@ -237,7 +237,7 @@
     var m = readNum($('revMonthly'));
     var r = C.hourlyFromMonthly(m);
     var html = '';
-    html += row('시급 (월 209시간 기준)', won(Math.round(r.hourly209)) + ' · ' + (Math.round(r.hourly209 * 100) / 100).toLocaleString('ko-KR') + '원');
+    html += row('시급 (월 209시간 기준)', won(Math.round(r.hourly209)));
     html += row('일급 (8시간)', won(r.daily8));
     html += row('연봉 환산', won(r.annual));
     html += row('최저임금 대비', r.belowMinWage ? '미달' : '충족', r.belowMinWage ? 'is-total' : '');
