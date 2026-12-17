@@ -18,7 +18,8 @@
 
   var WEEKS_PER_MONTH = 365 / 7 / 12; // 4.3452주
 
-  function floor10(n) { return Math.floor(n / 10) * 10; }
+  // 10원 미만 절사. 부동소수 오차(예: 0.018을 곱해 25,199.9999…)로 10원이 깎이지 않도록 보정
+  function floor10(n) { return Math.floor((n + 1e-6) / 10) * 10; }
 
   /* ---------- 근로소득 간이세액표 ---------- */
   var TABLE = null;
