@@ -212,7 +212,7 @@
     var i = input || {};
     var sv = serviceInfo(i.entryDate, i.exitDate);
     var days3 = threeMonthDays(i.exitDate);
-    if (!sv || days3 <= 0) return null;
+    if (!sv || sv.totalDays <= 0 || days3 <= 0) return null;
     var months3 = Math.max(0, Math.round(i.months3 || 0));
     var avgDaily = months3 / days3;
     var amount = Math.floor(avgDaily * 30 * (sv.totalDays / 365));
