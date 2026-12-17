@@ -17,6 +17,7 @@
   };
 
   var WEEKS_PER_MONTH = 365 / 7 / 12; // 4.3452주
+  var MONTHLY_HOURS_40 = 209; // 주 40시간 + 주휴 8시간 기준 월 환산시간(고시 기준)
 
   // 10원 미만 절사. 부동소수 오차(예: 0.018을 곱해 25,199.9999…)로 10원이 깎이지 않도록 보정
   function floor10(n) { return Math.floor((n + 1e-6) / 10) * 10; }
@@ -254,7 +255,7 @@
     var holidayHours = eligible ? Math.min(8, weeklyHours / 40 * 8) : 0;
     var holidayPay = Math.floor(holidayHours * hourly);
     var weekWage = Math.floor(weeklyHours * hourly);
-    var monthlyHours = (weeklyHours + holidayHours) * WEEKS_PER_MONTH;
+    var monthlyHours = Math.round((weeklyHours + holidayHours) / 48 * MONTHLY_HOURS_40 * 10) / 10;
     var monthlyPay = Math.floor(monthlyHours * hourly);
     var dailyHours = weeklyHours / workDays;
     return {
@@ -291,6 +292,7 @@
   var api = {
     RATES: RATES,
     WEEKS_PER_MONTH: WEEKS_PER_MONTH,
+    MONTHLY_HOURS_40: MONTHLY_HOURS_40,
     floor10: floor10,
     rowIndex: rowIndex,
     incomeTax: incomeTax,
