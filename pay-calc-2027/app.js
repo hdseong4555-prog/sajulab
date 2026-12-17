@@ -22,6 +22,10 @@
     return (v < 0 ? '-' : '') + Math.abs(v).toLocaleString('ko-KR') + '원';
   }
 
+  function minus(n) {
+    return n > 0 ? '−' + won(n) : won(0);
+  }
+
   function pct(v) {
     return (v * 100).toFixed(1) + '%';
   }
@@ -112,15 +116,15 @@
 
     var html = '';
     html += row('세전 월급', won(r.gross));
-    html += row('비과세 식대' + (r.mealCapped ? ' (20만원 한도 적용)' : ''), '−' + won(r.meal));
+    html += row('비과세 식대' + (r.mealCapped ? ' (20만원 한도 적용)' : ''), minus(r.meal));
     html += row('과세 급여', won(r.taxable), 'is-total');
-    html += row('국민연금 (5%)', '−' + won(r.pension));
-    html += row('건강보험 (3.595%)', '−' + won(r.health));
-    html += row('장기요양보험 (13.90%)', '−' + won(r.ltc));
-    html += row('고용보험 (실업급여)', '−' + won(r.employ));
-    html += row('소득세 (간이세액표)', '−' + won(r.incomeTax));
-    html += row('지방소득세 (10%)', '−' + won(r.localTax));
-    html += row('공제 합계', '−' + won(r.deductions), 'is-total');
+    html += row('국민연금 (5%)', minus(r.pension));
+    html += row('건강보험 (3.595%)', minus(r.health));
+    html += row('장기요양보험 (13.90%)', minus(r.ltc));
+    html += row('고용보험 (실업급여)', minus(r.employ));
+    html += row('소득세 (간이세액표)', minus(r.incomeTax));
+    html += row('지방소득세 (10%)', minus(r.localTax));
+    html += row('공제 합계', minus(r.deductions), 'is-total');
     $('salaryRows').innerHTML = html;
 
     var warns = [];
@@ -170,9 +174,9 @@
     html += row('평균임금 산정기간', comma(r.threeMonthDays) + '일');
     html += row('1일 평균임금', won(r.avgDaily), 'is-total');
     html += row('퇴직금 (평균임금 × 30일 × 재직일수/365)', won(r.amount), 'is-total');
-    html += row('근속연수공제', '−' + won(r.serviceDeduction));
+    html += row('근속연수공제', minus(r.serviceDeduction));
     html += row('환산급여', won(r.converted));
-    html += row('환산급여공제', '−' + won(r.convertedDeduction));
+    html += row('환산급여공제', minus(r.convertedDeduction));
     html += row('과세표준', won(r.taxableBase), 'is-total');
     html += row('환산산출세액 (기본세율)', won(r.convertedTax));
     html += row('퇴직소득세', won(r.tax));
