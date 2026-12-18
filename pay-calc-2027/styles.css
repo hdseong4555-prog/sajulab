@@ -168,20 +168,18 @@ main {
 
 .hero-sub strong { color: var(--text-soft); font-weight: 700; }
 
-/* ---------- 광고 슬롯 ---------- */
+/* ---------- 광고 슬롯 ----------
+   ads.js의 AD_CONFIG에 광고 ID를 넣기 전에는 hidden 상태라서
+   빈 여백이나 점선 박스가 보이지 않습니다. ID를 채우면 ads.js가
+   hidden을 풀고 광고 코드(AdSense <ins.adsbygoogle> / AdFit <ins.kakao_ad_area>)를 생성합니다. */
 .ad-slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 92px;
-  margin: 6px 0 16px;
-  border: 1px dashed var(--line-strong);
-  border-radius: 12px;
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: .16em;
+  margin: 14px 0;
+  text-align: center;
+  overflow: hidden;
 }
+
+.ad-slot[hidden] { display: none !important; }
+.ad-slot ins { margin: 0 auto; }
 
 /* ---------- 탭 ---------- */
 .tabs {
@@ -576,6 +574,83 @@ table.rates td:first-child { text-align: left; font-weight: 600; white-space: no
 
 .link-title { font-size: 14.5px; font-weight: 700; }
 .link-url { color: var(--muted); font-size: 12px; }
+
+/* ---------- 하단 추천 박스 (자체 상품 CTA) ---------- */
+.cta-product {
+  padding: 15px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.cta-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cta-name {
+  margin: 9px 0 4px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.cta-name span {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cta-desc {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cta-status {
+  display: inline-block;
+  margin: 11px 0 0;
+  padding: 7px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.cta-btn {
+  display: inline-block;
+  margin: 11px 0 0;
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta-links { margin-top: 12px; }
+
+.inline-cta {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.inline-cta:active { text-decoration: underline; }
 
 /* ---------- 푸터 ---------- */
 .footer {
