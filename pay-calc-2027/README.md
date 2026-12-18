@@ -9,11 +9,13 @@
 
 | 파일 | 역할 |
 | --- | --- |
-| `index.html` | 화면·SEO 메타태그·구조화 데이터(JSON-LD)·광고 슬롯 |
+| `index.html` | 화면·SEO 메타태그·OG 태그·구조화 데이터(JSON-LD)·광고 슬롯·하단 CTA |
 | `styles.css` | 모바일 우선 UI, 다크/라이트 자동 + 수동 전환 |
 | `calc.js` | 계산 엔진(순수 함수, DOM 없음) |
 | `table.js` | 근로소득 간이세액표 원본 데이터(646구간 × 가족 1~11명) |
 | `app.js` | 입력·탭·결과 렌더링 |
+| `ads.js` | 광고 설정(`window.AD_CONFIG`)과 슬롯 로더(애드센스·카카오 애드핏) |
+| `og-image.png` | SNS·메신저 공유 미리보기 이미지(1200×630) |
 | `sitemap.xml` | 검색엔진 제출용 |
 
 ## 계산 근거
@@ -30,38 +32,34 @@
 
 ## 광고 넣는 방법
 
-`index.html`에서 `<!-- 광고 슬롯 -->` 주석을 찾으면 두 곳(`data-slot="top"`, `data-slot="bottom"`)이 있습니다.
-각 `<div class="ad-slot">…</div>` 안의 `<span>AD</span>`를 지우고 광고 코드를 붙여 넣으면 됩니다.
+광고 슬롯은 `index.html`의 `<aside class="ad-slot" data-ad-slot="top">`와 `data-ad-slot="bottom"` 두 곳입니다.
+둘 다 기본 상태가 `hidden`이라 광고 ID를 넣기 전에는 **화면에 아무것도 보이지 않습니다**(빈 여백·점선 박스 없음).
+광고 ID는 `ads.js` 맨 위 `window.AD_CONFIG`에만 채우면 됩니다(가짜·임시 ID 금지).
 
-**애드센스**
+**① 구글 애드센스 — 한 줄로 켜기**
 
-```html
-<div class="ad-slot" data-slot="top">
-  <ins class="adsbygoogle"
-       style="display:block"
-       data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-       data-ad-slot="0000000000"
-       data-ad-format="auto"
-       data-full-width-responsive="true"></ins>
-  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-</div>
+```js
+adsenseClient: "ca-pub-1234567890123456",
 ```
 
-`<head>`에 애드센스 공통 스크립트(`pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-…`)도 함께 넣어야 합니다.
+게시자 ID만 넣으면 상단·하단 슬롯에 광고 단위가 자동으로 붙고 애드센스 스크립트가 로드됩니다.
+광고 단위 ID를 직접 지정하려면 `adsenseSlotTop` / `adsenseSlotBottom`에 숫자 ID를 넣으세요.
+게시자 ID만 넣고 단위 ID를 비워 두면 자동 광고(오토 ads) 스크립트만 로드됩니다.
 
-**카카오 애드핏**
+**② 카카오 애드핏 — 단위 ID 넣기**
 
-```html
-<div class="ad-slot" data-slot="top">
-  <ins class="kakao_ad_area" style="display:none;"
-       data-ad-unit="DAN-XXXXXXXXXXXX"
-       data-ad-width="320"
-       data-ad-height="100"></ins>
-  <script type="text/javascript" src="//t1.daumcdn.net/kas/static/ba.min.js" async></script>
-</div>
+```js
+adfitUnitTop: "DAN-XXXXXXXXXXXX",
+adfitUnitBottom: "DAN-YYYYYYYYYYYY",
 ```
 
-광고가 붙기 전에는 점선 테두리의 `AD` 자리표시자가 보입니다. 광고 코드를 넣은 뒤 `.ad-slot`의 점선·배경을 지우려면 `styles.css`의 `.ad-slot` 규칙에서 `border`, `background`, `min-height`를 제거하세요.
+단위 ID를 넣으면 `t1.daumcdn.net/kas/static/ba.min.js`가 자동 로드되고 `<ins class="kakao_ad_area">`가 생성됩니다.
+광고 폭·높이는 `adfitWidth`(기본 320) · `adfitHeight`(기본 100)로 바꿀 수 있습니다.
+
+**③ 광고 코드를 직접 붙여넣고 싶을 때**
+
+`<aside class="ad-slot" data-ad-slot="top">…</aside>` 안에 애드센스/애드핏 코드를 직접 넣으면 `ads.js`가 자동 생성을 건너뛰고 그 영역을 그대로 보여 줍니다.
+우선순위는 애드센스 → 애드핏이며, 둘 다 비어 있으면 외부 스크립트를 불러오지 않습니다.
 
 ## 갱신이 필요할 때
 

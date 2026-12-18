@@ -1,0 +1,8 @@
+# sajulab (GitHub Pages 프로젝트 사이트)
+# 참고: 크롤러는 도메인 루트(https://hdseong4555-prog.github.io/robots.txt)만 읽습니다.
+# 이 파일은 저장소 경로 기준 안내용이며, 검색엔진에는 아래 sitemap.xml을 제출하세요.
+User-agent: *
+Allow: /sajulab/
+Disallow: /sajulab/backup/
+
+Sitemap: https://hdseong4555-prog.github.io/sajulab/sitemap.xml
