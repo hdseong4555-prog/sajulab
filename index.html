@@ -154,7 +154,7 @@
                 </button>
               </div>
             </div>
-            <textarea id="freeQuestionInput" rows="6" oninput="saveDraftState()" onpaste="handlePasteImage(event, 'free')" placeholder="예시1) 1995년 음력 8월 14일 여자입니다. 연말인데 남자친구랑 결혼 이야기가 안 나와서 고민이에요.&#10;예시2) 타로로 상대방 속마음 봤는데 연인, 완드 8번, 은둔자 나왔어요.&#10;예시3) 어젯밤 맑은 강물에서 큰 황금 잉어 두 마리를 잡는 꿈을 꿨어요.&#10;(※ 캡처한 사진은 화면 어디서든 Ctrl+V로 바로 붙여넣을 수 있습니다)" class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none leading-relaxed"></textarea>
+            <textarea id="freeQuestionInput" rows="6" oninput="saveDraftState()" onpaste="handlePasteImage(event, 'free')" placeholder="예시1) 1990년 음력 1월 1일 여자입니다. 연말인데 남자친구랑 결혼 이야기가 안 나와서 고민이에요.&#10;예시2) 타로로 상대방 속마음 봤는데 연인, 완드 8번, 은둔자 나왔어요.&#10;예시3) 어젯밤 맑은 강물에서 큰 황금 잉어 두 마리를 잡는 꿈을 꿨어요.&#10;(※ 캡처한 사진은 화면 어디서든 Ctrl+V로 바로 붙여넣을 수 있습니다)" class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none leading-relaxed"></textarea>
           </div>
 
           <!-- 캡처 이미지 첨부 -->
@@ -398,7 +398,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">생년월일시</label>
-              <input id="paidBirthInfo" type="text" oninput="saveDraftState(); syncPaidInlineChart();" placeholder="예: 1981.08.11 00:55" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="paidBirthInfo" type="text" oninput="saveDraftState(); syncPaidInlineChart();" placeholder="예: 1980.01.01 12:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>
 
@@ -421,7 +421,7 @@
               <span>🧭 PDF 감정서 첫머리에 사주 원국표 · 오행표 함께 수록</span>
             </label>
             <div id="partnerInputBox" class="hidden pt-1">
-              <input id="paidPartnerInfo" type="text" oninput="saveDraftState()" placeholder="상대방 성별 / 생년월일시 (예: 남성 양력 1974.01.07 10:00)" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs outline-none" />
+              <input id="paidPartnerInfo" type="text" oninput="saveDraftState()" placeholder="상대방 성별 / 생년월일시 (예: 남성 양력 1982.02.02 13:00)" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs outline-none" />
             </div>
           </div>
 
@@ -566,7 +566,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">생년월일</label>
-            <input id="msBirthDate" type="date" value="1981-08-11" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="msBirthDate" type="date" value="1980-01-01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -576,7 +576,7 @@
                 <span>시간모름</span>
               </label>
             </div>
-            <input id="msBirthTime" type="time" value="00:55" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="msBirthTime" type="time" value="12:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
@@ -4592,7 +4592,7 @@ ${part2Text.slice(-1600)}
       const d = ensureManseryeokDataFromPaidForm();
       if (!d) {
         box.classList.add('hidden');
-        if (notify) showToast('생년월일시(예: 1966-01-10 05:30)를 먼저 입력해 주세요.');
+        if (notify) showToast('생년월일시(예: 1980-01-01 12:00)를 먼저 입력해 주세요.');
         return;
       }
 
@@ -4676,7 +4676,7 @@ ${d.lunarBadgeText || ('양력 ' + d.solarDateText + ' ' + d.timeText)}
       const exists = journalRows.some(r => r.revenue === 29000 && r.channel.includes('첫 고객'));
       if (exists) return showToast('첫 유료 고객 기념 기록이 이미 등록되어 있습니다!');
       const today = new Date().toISOString().slice(0, 10);
-      journalRows.unshift({ id: Date.now(), date: today, channel: '당근 (첫 고객 홍길동님)', orders: 1, revenue: 29000, adSpend: 0 });
+      journalRows.unshift({ id: Date.now(), date: today, channel: '당근 (첫 고객)', orders: 1, revenue: 29000, adSpend: 0 });
       localStorage.setItem('saju30_journal', JSON.stringify(journalRows));
       renderJournalTable();
       showToast('🎉 첫 유료 고객(29,000원) 매출이 일지에 기록되었습니다!');
